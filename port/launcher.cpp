@@ -1487,10 +1487,8 @@ static const Opt* popt_find(const char* key)
     return NULL;
 }
 
-static void ready_check(void)
+static void saves_refresh(void)
 {
-    s_fsr_seen_n = gowa_fsr_seen(s_fsr_seen, 4);
-    game_refresh();
     s_rc.profiles = 0;
     if (saves_dir(s_rc.saves, sizeof s_rc.saves)) {
         /* The profiles of the release the game folder holds: another's (the EU disc's beside the US release's, in one
@@ -1506,6 +1504,13 @@ static void ready_check(void)
             FindClose(f);
         }
     }
+}
+
+static void ready_check(void)
+{
+    s_fsr_seen_n = gowa_fsr_seen(s_fsr_seen, 4);
+    game_refresh();
+    saves_refresh();
     gpu_detect();
     s_rc.pad = pad_connected(s_rc.pad_name, sizeof s_rc.pad_name);
     pb_state_read();
@@ -2268,7 +2273,8 @@ static float text_h(const wchar_t* s, IDWriteTextFormat* f, float w)
  * -----------------------------------------------------------------------*/
 enum {
     H_NAV = 1000, H_SEG = 2000, H_SW = 5000, H_DD = 6000, H_PSW = 7000, H_PRESET = 7500, H_TXT = 7700,
-    H_PLAY = 8000, H_SAVE, H_DEFAULTS, H_QUIT, H_KEYS, H_SAVES, H_SHADERS, H_GAME_BROWSE, H_GAME_AUTO, H_REPORT,
+    H_PLAY = 8000, H_SAVE, H_DEFAULTS, H_QUIT, H_KEYS, H_SAVES, H_EXPORT_SAVES, H_IMPORT_SAVES, H_SHADERS,
+    H_GAME_BROWSE, H_GAME_AUTO, H_REPORT,
     H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PREP_RETRY, H_PREP_STOP, H_KB_OK, H_KB_CANCEL, H_KB_DEFAULTS,
     H_UPDATE_OPEN, H_UPDATE_CLOSE, H_PREBUILD, H_MODS_OPEN, H_ANR_ZIP, H_ANR_STOP, H_DLSS_GET, H_DLSS_STOP, H_SUPPORT,
 #ifdef PORT_GAME_MODULE
@@ -2287,7 +2293,7 @@ static float s_mx = -1, s_my = -1;
 static int s_dd = -1;            /* the option whose list is open, or -1 */
 static D2D1_RECT_F s_dd_at;      /* the box it opened from */
 static int s_dd_top;             /* the first entry shown */
-static char s_toast[64];
+static char s_toast[256];
 static int s_toast_bad;          /* not good news: red, with a cross */
 static ULONGLONG s_toast_until;
 
@@ -3168,6 +3174,29 @@ static void draw_game_row(float x, float y, float w)
     }
 }
 
+static const float SAVES_ROW_H = 78.0f;
+static void draw_saves_row(float x, float y, float w)
+{
+    const wchar_t* names[3] = { L"Open folder", L"Export zip\x2026", L"Import zip\x2026" };
+    const int ids[3] = { H_SAVES, H_EXPORT_SAVES, H_IMPORT_SAVES };
+    float bws[3];
+    float total_bw = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        bws[i] = snap(text_w(names[i], s_tf_ui_b) + 28.0f);
+        if (bws[i] < 96.0f) bws[i] = 96.0f;
+        total_bw += bws[i];
+    }
+    const float gap = 10.0f;
+    float bx = x + w - total_bw - 2.0f * gap;
+    text(L"Save files", s_tf_ui_b, R(x, y + 16, bx - x - 12.0f, 22), C_TEXT);
+    for (int i = 0; i < 3; i++) {
+        w_button(names[i], R(bx, y + 10, bws[i], SEG_H), ids[i], B_PLAIN);
+        bx += bws[i] + gap;
+    }
+    char path[1100];
+    text(saves_dir(path, sizeof path) ? W(path) : L"(none)", s_tf_path, R(x, y + 50, w, 20), C_TEXT2);
+}
+
 /* --- the Trophies tab -------------------------------------------------------------------------------------------------
  * The game's own list (its TROPHY.TRP: under its update or the digital game's folder, else on its disc) in the game's
  * language, and what the player has won (the file the game keeps beside the saves): read when the tab is first shown,
@@ -3675,7 +3704,7 @@ static void draw_settings(int tab)
     for (int r = 0; r < nr; r++) ch += opt_row_h(*rows[r], rw);
     if (tab == T_CONTROLS) { klh = label_h(keys_desc, rw - 212, &kdh); ch += row_h(klh); }
     if (tab == T_PATCHES) ch += 34.0f;
-    if (tab == T_SYSTEM) ch += game_row_h();
+    if (tab == T_SYSTEM) ch += game_row_h() + SAVES_ROW_H;
     if (tab == T_TROPHIES) {
         tro_refresh();
         ch += tro_h();
@@ -3705,6 +3734,9 @@ static void draw_settings(int tab)
     if (tab == T_SYSTEM) {
         draw_game_row(rx, y, rw);
         y += game_row_h();
+        w_rule(rx, y, rw);
+        draw_saves_row(rx, y, rw);
+        y += SAVES_ROW_H;
         w_rule(rx, y, rw);
     }
     for (int r = 0; r < nr; r++) {
@@ -4836,6 +4868,304 @@ static int pick_file(const wchar_t* title, const wchar_t* kind, const wchar_t* s
     return ok;
 }
 
+/* A destination file to save to. 1 = picked. */
+static int pick_save_file(const wchar_t* title, const wchar_t* kind, const wchar_t* spec,
+                          const wchar_t* def_name, wchar_t* out, size_t n)
+{
+    IFileSaveDialog* d = NULL;
+    if (FAILED(CoCreateInstance(CLSID_FileSaveDialog, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&d)))) return 0;
+    COMDLG_FILTERSPEC f = { TW(kind), spec };
+    d->SetFileTypes(1, &f);
+    d->SetTitle(TW(title));
+    if (def_name && *def_name) d->SetFileName(def_name);
+    d->SetDefaultExtension(L"zip");
+    int ok = 0;
+    if (SUCCEEDED(d->Show(s_main))) {
+        IShellItem* it = NULL;
+        if (SUCCEEDED(d->GetResult(&it))) {
+            PWSTR p = NULL;
+            if (SUCCEEDED(it->GetDisplayName(SIGDN_FILESYSPATH, &p))) {
+                swprintf(out, n, L"%ls", p);
+                ok = 1;
+                CoTaskMemFree(p);
+            }
+            it->Release();
+        }
+    }
+    d->Release();
+    return ok;
+}
+
+static int ensure_dir_w(const std::wstring& path)
+{
+    if (path.empty()) return 0;
+    size_t i = 0;
+    if (path.size() >= 2 && path[1] == L':') i = 3;
+    else if (path.size() >= 2 && path[0] == L'\\' && path[1] == L'\\') {
+        i = path.find(L'\\', 2);
+        if (i != std::wstring::npos) i = path.find(L'\\', i + 1);
+        if (i == std::wstring::npos) return 0;
+        i++;
+    }
+    while (i <= path.size()) {
+        size_t sep = path.find_first_of(L"\\/", i);
+        if (sep == std::wstring::npos) sep = path.size();
+        if (sep > i) {
+            const std::wstring cur = path.substr(0, sep);
+            if (!CreateDirectoryW(cur.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return 0;
+        }
+        i = sep + 1;
+    }
+    return 1;
+}
+
+static int dir_has_files_w(const std::wstring& dir, int depth = 0)
+{
+    if (depth > 32) return 0;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileExW((dir + L"\\*").c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int found = 0;
+    do {
+        if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) { found = 1; break; }
+        if (dir_has_files_w(dir + L"\\" + fd.cFileName, depth + 1)) { found = 1; break; }
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return found;
+}
+
+/* If a zip holds one top-level "savedata" directory (e.g. zipped directly in Explorer), unwrap it. */
+static std::wstring unwrap_saves_root(const std::wstring& staging)
+{
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileExW((staging + L"\\*").c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
+    if (h == INVALID_HANDLE_VALUE) return staging;
+    int dirs = 0, files = 0;
+    std::wstring only_dir;
+    do {
+        if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { dirs++; only_dir = fd.cFileName; }
+        else files++;
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    if (files == 0 && dirs == 1 && !_wcsicmp(only_dir.c_str(), L"savedata"))
+        return staging + L"\\" + only_dir;
+    return staging;
+}
+
+static int move_tree_w(const std::wstring& src, const std::wstring& dst, int depth = 0)
+{
+    if (depth > 32 || !ensure_dir_w(dst)) return 0;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileExW((src + L"\\*").c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int ok = 1;
+    do {
+        if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        const std::wstring s = src + L"\\" + fd.cFileName;
+        const std::wstring d = dst + L"\\" + fd.cFileName;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (!move_tree_w(s, d, depth + 1)) { ok = 0; break; }
+        } else {
+            if (!MoveFileExW(s.c_str(), d.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)) {
+                ok = 0;
+                break;
+            }
+        }
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return ok;
+}
+
+enum { WM_SAVES_DONE = WM_APP + 35 };
+enum { SAVES_OP_EXPORT = 1, SAVES_OP_IMPORT = 2 };
+static struct {
+    HANDLE thread;
+    volatile LONG running;
+    int kind;
+    std::wstring sdir;
+    std::wstring path;
+    std::wstring backup_dir;
+    int ok;
+    char msg[256];
+} s_saves_op;
+
+static DWORD WINAPI export_saves_worker(LPVOID)
+{
+    char why[256] = "";
+    int files = 0;
+    const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), s_saves_op.path.c_str(), why, sizeof why, &files);
+    if (rc == 0 && files == 0) {
+        _wremove(s_saves_op.path.c_str());
+        s_saves_op.ok = 0;
+        snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "no save files to export");
+    } else if (rc != 0) {
+        s_saves_op.ok = 0;
+        snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", why[0] ? why : "export failed");
+    } else {
+        s_saves_op.ok = 1;
+        s_saves_op.msg[0] = 0;
+    }
+    InterlockedExchange(&s_saves_op.running, 0);
+    PostMessageA(s_main, WM_SAVES_DONE, 1, 0);
+    return 0;
+}
+
+static DWORD WINAPI import_saves_worker(LPVOID)
+{
+    s_saves_op.ok = 0;
+    s_saves_op.msg[0] = 0;
+    if (!ensure_dir_w(s_saves_op.backup_dir)) {
+        snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "could not create backup folder");
+    } else {
+        const std::wstring staging = s_saves_op.backup_dir + L"\\staging";
+        mods_remove_tree(staging, s_saves_op.backup_dir);
+        const std::string err = mods_unzip(s_saves_op.path, staging);
+        if (!err.empty()) {
+            mods_remove_tree(staging, s_saves_op.backup_dir);
+            snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", err.c_str());
+        } else if (!dir_has_files_w(staging)) {
+            mods_remove_tree(staging, s_saves_op.backup_dir);
+            snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "the zip holds no files");
+        } else {
+            SYSTEMTIME st;
+            GetLocalTime(&st);
+            wchar_t bname[64];
+            swprintf(bname, sizeof bname / sizeof bname[0], L"\\%ls-%04d%02d%02d-%02d%02d%02d.zip",
+                     L"pre-import", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+            const std::wstring bzip = s_saves_op.backup_dir + bname;
+            char why[256] = "";
+            int backed = 0;
+            const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), bzip.c_str(), why, sizeof why, &backed);
+            if (rc != 0) {
+                mods_remove_tree(staging, s_saves_op.backup_dir);
+                snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", why[0] ? why : "could not back up existing saves");
+            } else {
+                if (backed == 0) _wremove(bzip.c_str());
+                const std::wstring src_root = unwrap_saves_root(staging);
+                if (!move_tree_w(src_root, s_saves_op.sdir)) {
+                    mods_remove_tree(staging, s_saves_op.backup_dir);
+                    snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "could not copy imported files");
+                } else {
+                    mods_remove_tree(staging, s_saves_op.backup_dir);
+                    s_saves_op.ok = 1;
+                }
+            }
+        }
+    }
+    InterlockedExchange(&s_saves_op.running, 0);
+    PostMessageA(s_main, WM_SAVES_DONE, 1, 0);
+    return 0;
+}
+
+static void saves_op_end(void)
+{
+    if (s_saves_op.thread) {
+        WaitForSingleObject(s_saves_op.thread, 2000);
+        CloseHandle(s_saves_op.thread);
+        s_saves_op.thread = NULL;
+    }
+    if (s_saves_op.ok) {
+        if (s_saves_op.kind == SAVES_OP_IMPORT) saves_refresh();
+        toast(s_saves_op.kind == SAVES_OP_EXPORT ? "Saves exported to zip" : "Saves imported");
+    } else {
+        char b[320];
+        snprintf(b, sizeof b,
+                 s_saves_op.kind == SAVES_OP_EXPORT ? T("Save export: %s") : T("Save import: %s"),
+                 T(s_saves_op.msg[0] ? s_saves_op.msg : "failed"));
+        toast_bad(b);
+    }
+}
+
+static void export_saves(void)
+{
+    if (s_saves_op.running) { toast("Save operation in progress"); return; }
+    char sdir[1100];
+    if (!saves_dir(sdir, sizeof sdir)) { toast_bad("No saves folder configured"); return; }
+    const std::wstring sdir_w = W(sdir);
+    if (!dir_has_files_w(sdir_w)) { toast_bad("No save files to export"); return; }
+    wchar_t out_path[GAME_PATH_MAX] = {};
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    wchar_t def_name[64];
+    swprintf(def_name, sizeof def_name / sizeof def_name[0], L"%ls-%04d%02d%02d-%02d%02d.zip",
+             L"ascension-saves", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute);
+    if (!pick_save_file(L"Export save backup", L"Zip files", L"*.zip", def_name, out_path, GAME_PATH_MAX))
+        return;
+    if (s_saves_op.thread) { CloseHandle(s_saves_op.thread); s_saves_op.thread = NULL; }
+    s_saves_op.kind = SAVES_OP_EXPORT;
+    s_saves_op.sdir = sdir_w;
+    s_saves_op.path = out_path;
+    s_saves_op.backup_dir.clear();
+    s_saves_op.ok = 0;
+    s_saves_op.msg[0] = 0;
+    InterlockedExchange(&s_saves_op.running, 1);
+    s_saves_op.thread = CreateThread(NULL, 0, export_saves_worker, NULL, 0, NULL);
+    if (!s_saves_op.thread) {
+        InterlockedExchange(&s_saves_op.running, 0);
+        toast_bad("Could not start export");
+        return;
+    }
+    toast("Exporting saves\xE2\x80\xA6");
+}
+
+static int confirm_import_saves(void)
+{
+    static const wchar_t warn[] =
+        L"Importing saves replaces matching files in your save folder with the contents of this backup. "
+        L"A safety copy of your current saves will be saved first in save-backups\\.";
+    const task_dialog_fn td = task_dialog();
+    if (td) {
+        TASKDIALOG_BUTTON b[2] = { { 100, TW(L"Import saves") }, { 101, TW(L"Cancel") } };
+        TASKDIALOGCONFIG c = {};
+        c.cbSize = sizeof c;
+        c.hwndParent = s_main;
+        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW;
+        c.pszWindowTitle = TW(L"Import save backup");
+        c.pszMainIcon = TD_WARNING_ICON;
+        c.pszMainInstruction = TW(L"Import saves from this zip?");
+        c.pszContent = TW(warn);
+        c.cButtons = 2;
+        c.pButtons = b;
+        c.nDefaultButton = 101;
+        int pressed = 0;
+        if (FAILED(td(&c, &pressed, NULL, NULL))) return 0;
+        return pressed == 100;
+    }
+    return MessageBoxW(s_main, TW(warn), TW(L"Import save backup"), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES;
+}
+
+static void import_saves(void)
+{
+    if (s_saves_op.running) { toast("Save operation in progress"); return; }
+    char sdir[1100];
+    if (!saves_dir(sdir, sizeof sdir)) { toast_bad("No saves folder configured"); return; }
+    wchar_t in_path[GAME_PATH_MAX] = {};
+    if (!pick_file(L"Import save backup", L"Zip files", L"*.zip", in_path, GAME_PATH_MAX))
+        return;
+    if (!confirm_import_saves())
+        return;
+    const std::wstring sdir_w = W(sdir);
+    const size_t sep = sdir_w.find_last_of(L"\\/");
+    const std::wstring bdir = (sep != std::wstring::npos ? sdir_w.substr(0, sep) : sdir_w) + L"\\save-backups";
+    if (s_saves_op.thread) { CloseHandle(s_saves_op.thread); s_saves_op.thread = NULL; }
+    s_saves_op.kind = SAVES_OP_IMPORT;
+    s_saves_op.sdir = sdir_w;
+    s_saves_op.path = in_path;
+    s_saves_op.backup_dir = bdir;
+    s_saves_op.ok = 0;
+    s_saves_op.msg[0] = 0;
+    InterlockedExchange(&s_saves_op.running, 1);
+    s_saves_op.thread = CreateThread(NULL, 0, import_saves_worker, NULL, 0, NULL);
+    if (!s_saves_op.thread) {
+        InterlockedExchange(&s_saves_op.running, 0);
+        toast_bad("Could not start import");
+        return;
+    }
+    toast("Importing saves\xE2\x80\xA6");
+}
+
 /* --anr-get (main.cpp): anr_dl_run without the window, the player having asked on the command line. 0 = set up,
  * with the release in why; else why not. */
 extern "C" int gowa_anr_get(char* why, size_t n)
@@ -5017,6 +5347,7 @@ static void act(int id)
             if (kit_state() == 3) { toast_bad("No Kit folder to build the game's code with"); break; }
             if (kit_state() != 0) { s_tab = T_PLAY; kit_start(); break; }
 #endif
+            if (s_saves_op.running) { toast("Save operation in progress"); break; }
             /* The second link, if only the first was made. */
             if (s_game.g.state >= GAME_NO_ELF && GetFileAttributesW(s_game.link_hdd0) == INVALID_FILE_ATTRIBUTES)
                 game_link(s_game.link_hdd0, s_game.g.disc ? s_game.g.update : s_game.g.dir, NULL, 0);
@@ -5048,6 +5379,8 @@ static void act(int id)
             s_capture = -1;
             break;
         case H_SAVES: open_saves(); break;
+        case H_EXPORT_SAVES: export_saves(); break;
+        case H_IMPORT_SAVES: import_saves(); break;
         case H_UPDATE_OPEN: update_open(); break;
         case H_SUPPORT: ShellExecuteW(s_main, L"open", SUPPORT_PAGE, NULL, NULL, SW_SHOWNORMAL); break;
         case H_UPDATE_CLOSE: update_check_dismiss(&s_upd); break;
@@ -5362,6 +5695,10 @@ static LRESULT CALLBACK main_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         return 0;
     case WM_DLSS:
         if (w == 1) dlss_dl_end();
+        redraw();
+        return 0;
+    case WM_SAVES_DONE:
+        if (w == 1) saves_op_end();
         redraw();
         return 0;
     case WM_TIMER: {
@@ -5724,6 +6061,11 @@ extern "C" int gowa_launcher(void)
         WaitForSingleObject(s_anr_dl.thread, 15000);
         CloseHandle(s_anr_dl.thread);
         s_anr_dl.thread = NULL;
+    }
+    if (s_saves_op.thread) {
+        WaitForSingleObject(s_saves_op.thread, 15000);
+        CloseHandle(s_saves_op.thread);
+        s_saves_op.thread = NULL;
     }
     if (s_done == 1) {   /* the game opens on the monitor the launcher was on, and Ultrawide goes by that monitor */
         RECT lr;

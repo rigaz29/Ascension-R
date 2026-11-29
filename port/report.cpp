@@ -40,6 +40,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 #include <algorithm>
 #include <string>
 #include <utility>
@@ -884,14 +885,21 @@ static std::string windows_events(void)
 
 /* --- a zip file ------------------------------------------------------------------ */
 static uint32_t s_crc[256];
+static INIT_ONCE s_crc_once = INIT_ONCE_STATIC_INIT;
 
-static void crc_init(void)
+static BOOL CALLBACK crc_init_once(PINIT_ONCE, PVOID, PVOID*)
 {
     for (uint32_t i = 0; i < 256; i++) {
         uint32_t c = i;
         for (int k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
         s_crc[i] = c;
     }
+    return TRUE;
+}
+
+static void crc_init(void)
+{
+    InitOnceExecuteOnce(&s_crc_once, crc_init_once, NULL, NULL);
 }
 
 static uint32_t crc_of(const std::string& d)
@@ -1335,10 +1343,97 @@ int gowa_report_create(int with_saves, char* out, size_t n)
     return 0;
 }
 
+static void zip_walk_dir(Zip& z, const std::wstring& base, const std::wstring& rel_fs,
+                         const std::wstring& rel_zip, int* files, int depth)
+{
+    if (z.bad || depth > 32) {
+        if (depth > 32) z.bad = 1;
+        return;
+    }
+    const std::wstring full = rel_fs.empty() ? base : base + L"\\" + rel_fs;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileExW((full + L"\\*").c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
+    if (h == INVALID_HANDLE_VALUE) {
+        const DWORD err = GetLastError();
+        if (err != ERROR_FILE_NOT_FOUND && err != ERROR_PATH_NOT_FOUND) z.bad = 1;
+        return;
+    }
+    do {
+        if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        const std::wstring sub_fs = rel_fs.empty() ? std::wstring(fd.cFileName) : rel_fs + L"\\" + fd.cFileName;
+        const std::wstring sub_zip = rel_zip.empty() ? std::wstring(fd.cFileName) : rel_zip + L"/" + fd.cFileName;
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            zip_walk_dir(z, base, sub_fs, sub_zip, files, depth + 1);
+        } else {
+            if (z.e.size() >= 65535) { z.bad = 1; break; }
+            const std::wstring file_full = full + L"\\" + fd.cFileName;
+            HANDLE hf = CreateFileW(file_full.c_str(), GENERIC_READ,
+                                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+            if (hf == INVALID_HANDLE_VALUE) { z.bad = 1; break; }
+            LARGE_INTEGER sz;
+            const int size_ok = GetFileSizeEx(hf, &sz) && sz.QuadPart >= 0 && sz.QuadPart <= (100LL << 20) &&
+                                (uint64_t)z.at + (uint64_t)sz.QuadPart < 0xF0000000ULL;
+            if (!size_ok) {
+                CloseHandle(hf);
+                z.bad = 1;
+                break;
+            }
+            std::string data((size_t)sz.QuadPart, '\0');
+            DWORD got = 0;
+            const int read_ok = sz.QuadPart == 0 || (ReadFile(hf, &data[0], (DWORD)sz.QuadPart, &got, NULL) && got == (DWORD)sz.QuadPart);
+            CloseHandle(hf);
+            if (!read_ok) { z.bad = 1; break; }
+            const int n = WideCharToMultiByte(CP_UTF8, 0, sub_zip.c_str(), -1, NULL, 0, NULL, NULL);
+            if (n <= 1) { z.bad = 1; break; }
+            std::string rel_u8((size_t)n - 1, '\0');
+            WideCharToMultiByte(CP_UTF8, 0, sub_zip.c_str(), -1, &rel_u8[0], n, NULL, NULL);
+            zip_add(z, rel_u8, data, &fd.ftLastWriteTime);
+            if (files) (*files)++;
+        }
+        if (z.bad) break;
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+
+int gowa_zip_folder(const wchar_t* dir, const wchar_t* zip_path, char* why, size_t why_len, int* files_out)
+{
+    if (files_out) *files_out = 0;
+    if (!dir || !*dir || !zip_path || !*zip_path) {
+        if (why && why_len) snprintf(why, why_len, "invalid parameters");
+        return -1;
+    }
+    std::wstring base(dir);
+    while (base.size() > 3 && (base.back() == L'\\' || base.back() == L'/')) base.pop_back();
+    crc_init();
+    Zip z = {};
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    FILETIME ft;
+    SystemTimeToFileTime(&st, &ft);
+    FILETIME local;
+    FileTimeToLocalFileTime(&ft, &local);
+    FileTimeToDosDateTime(&local, &z.date, &z.time);
+    z.f = _wfopen(zip_path, L"wb");
+    if (!z.f) {
+        if (why && why_len) snprintf(why, why_len, "could not create destination zip file");
+        return -1;
+    }
+    int files = 0;
+    zip_walk_dir(z, base, std::wstring(), std::wstring(), &files, 0);
+    if (files_out) *files_out = files;
+    if (zip_end(z) != 0 || z.bad) {
+        if (why && why_len) snprintf(why, why_len, "error writing zip archive");
+        _wremove(zip_path);
+        return -1;
+    }
+    return 0;
+}
+
 #else   /* not Windows */
 void gowa_report_session_start(const char*) {}
 void gowa_where(const void*, char* out, size_t n) { if (n) out[0] = 0; }
 void gowa_freeze_watch_start(void) {}
 SessionEnd gowa_last_session(int* fg_stuck) { if (fg_stuck) *fg_stuck = 0; return SESSION_NONE; }
 int gowa_report_create(int, char*, size_t) { return -1; }
+int gowa_zip_folder(const wchar_t*, const wchar_t*, char*, size_t, int*) { return -1; }
 #endif
