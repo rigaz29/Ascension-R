@@ -68,6 +68,8 @@
     {"addr": "0x0040A66C", "fn": "gowa_sam_ssl",
      "note": "SamStateStart::connect (func_0040A560) about to read the SSL flag at +0x796 of the network settings in r4"},
     {"addr": "0x002CA2B4", "fn": "gowa_online_pass",
-     "note": "func_002CA2A8 returning in r3 the mask of the add-on content found installed; bit 0 is the Online Pass the online gate wants"}
+     "note": "func_002CA2A8 returning in r3 the mask of the add-on content found installed; bit 0 is the Online Pass the online gate wants"},
+    {"addr": "0x0065FB2C", "fn": "gowa_sound_stop",
+     "note": "func_0065FAD0, the sound engine's shutdown, after func_0066338C cleared its running bit and before it joins the client thread: r31 the engine (issue #67)"}
   ]
 }

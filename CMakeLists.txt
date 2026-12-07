@@ -301,6 +301,7 @@ add_executable(${PROJECT_NAME}
     port/cheats.cpp
     port/trophies.cpp
     port/vram_guard.cpp
+    port/sound_fix.cpp
     port/patches.cpp
     port/ultrawide.cpp
     port/online.cpp
