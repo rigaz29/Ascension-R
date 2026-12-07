@@ -1497,6 +1497,9 @@ static void title_environment(int pack_mods)
      * flips/s unchanged (docs/notes/2026-10-28-rendering-accuracy-plan.md, 3.4).
      * SPURS_BOOST_WID=none leaves every worker at normal priority. */
     env_default("SPURS_BOOST_WID", "7");
+    /* The same workload in the audio's gap count: at each gap, whether it was running, waiting for a worker or not
+     * asked for ([audio] lines, and the problem report's summary). */
+    env_default("AUDIO_SPU_WID", "7");
     /* [system] steady_audio (the launcher's "Steady audio", on by default): workload 7, the
      * title's audio, has a host worker of its own, as SPU 5, the only SPU the title lets it
      * run on (SPURS_LANE=7:5). SPU 5's own worker takes what the title's table gives it

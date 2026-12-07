@@ -554,6 +554,24 @@ static int fsr_of(const std::string& log, std::string* up, std::string* asked, s
 /* What a session's log says of ANR FG (rsx_anr.cpp's and rsx_fsr3.cpp's lines), in one line without the DLL's path:
  * its signer, size and SHA-256 or why it was not loaded, then whether it made frames, failed or stood aside. "" when the
  * session did not ask for it. */
+/* The session's audio gaps and the device's underruns, from its last "[audio] ..." line (cellAudio.c): its "since
+ * the start" totals, or nothing when it had none. */
+static std::string audio_of(const std::string& log)
+{
+    const size_t at = log.rfind("[audio] the last 5 s:");
+    if (at == std::string::npos) return std::string();
+    size_t end = log.find('\n', at);
+    if (end == std::string::npos) end = log.size();
+    const std::string l = log.substr(at, end - at);
+    const char key[] = "| since the start: ";
+    const size_t k = l.find(key);
+    if (k == std::string::npos) return std::string();
+    std::string s = l.substr(k + sizeof key - 1);
+    while (!s.empty() && (s.back() == '\r' || s.back() == ' ')) s.pop_back();
+    return s + " (gaps: blocks the game had not filled in time; running / waiting / not asked: what its audio work "
+               "on the SPUs was doing then)";
+}
+
 static std::string anr_of(const std::string& log)
 {
     auto line_of = [&](size_t at) {
@@ -1265,6 +1283,8 @@ int gowa_report_create(int with_saves, char* out, size_t n)
                         (fg.empty() ? "" : ", frame generation " + fg) + "\n";
             const std::string anr = anr_of(log);
             if (!anr.empty()) note += "  ANR FG: " + anr + "\n";
+            const std::string audio = audio_of(log);
+            if (!audio.empty()) note += "  Audio: " + audio + "\n";
             hide_in(log);
             name_frames(log);
             zip_add(z, "logs/" + name, log);
