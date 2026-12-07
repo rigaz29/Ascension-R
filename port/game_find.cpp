@@ -232,10 +232,50 @@ static void first_of(char* out, size_t n, const char* path)
 /* Whether dir has the game's files as 1.12 has them, and what it lacks in g. Their sizes first, and the ends only when
  * every one is there at its size: a folder that lacks some is told so without a byte of it read. A disc's update
  * (update) holds the files that come with the updates (game_file_update); a title with no list passes. */
+/* For a title with no list (the US and Asian discs): every archive in USRDIR, the disc's and its update's, begins as
+ * an archive does ("PSAR"). EXTRASCIN2.PSARC, the disc's one file over 4 GB, comes out of a FAT32 drive cut short
+ * and out of a split copy (.66600 parts) in pieces: the game then gives up at its start and closes (issues #25, #61). */
+static int archive_heads_check(const wchar_t* dir, int from_update, GameInfo* g)
+{
+    wchar_t pat[GAME_PATH_MAX + 32];
+    swprintf(pat, sizeof pat / sizeof pat[0], L"%ls\\USRDIR\\*.PSARC", dir);
+    WIN32_FIND_DATAW d;
+    HANDLE h = FindFirstFileW(pat, &d);
+    if (h == INVALID_HANDLE_VALUE) return 1;
+    int ok = 1;
+    do {
+        if (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        wchar_t p[GAME_PATH_MAX + 300];
+        swprintf(p, sizeof p / sizeof p[0], L"%ls\\USRDIR\\%ls", dir, d.cFileName);
+        char head[4] = {0};
+        DWORD got = 0;
+        HANDLE f = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                               FILE_ATTRIBUTE_NORMAL, NULL);
+        if (f != INVALID_HANDLE_VALUE) {
+            if (!ReadFile(f, head, 4, &got, NULL)) got = 0;
+            CloseHandle(f);
+        }
+        if (got != 4 || memcmp(head, "PSAR", 4)) {
+            char rel[300];
+            snprintf(rel, sizeof rel, "USRDIR/%ls", d.cFileName);
+            g->files_wrong++;
+            g->base_bad += !from_update;
+            first_of(g->first_wrong, sizeof g->first_wrong, rel);
+            ok = 0;
+        }
+    } while (FindNextFileW(h, &d));
+    FindClose(h);
+    return ok;
+}
+
 static int files_check(const wchar_t* dir, const wchar_t* update, GameInfo* g)
 {
     const TitleFiles* t = title_files(g->title_id);
-    if (!t) return 1;
+    if (!t) {
+        const int disc_ok = archive_heads_check(dir, 0, g);
+        const int update_ok = !update || archive_heads_check(update, 1, g);
+        return disc_ok && update_ok;
+    }
     g->files = t->n;
     wchar_t p[GAME_PATH_MAX + 96];
     for (int i = 0; i < t->n; i++) {
@@ -307,7 +347,10 @@ void game_files_text(const GameInfo* g, wchar_t* out, size_t n)
         break;
     }
     const int one = (g->files_missing ? g->files_missing : g->files_wrong) == 1;
-    if (!g->base_bad && g->files_missing) {
+    if (!g->files_missing && g->files_wrong && !_stricmp(name_shown(g->first_wrong), "EXTRASCIN2.PSARC")) {
+        /* the disc's one file over 4 GB (issues #25, #61) */
+        swprintf(out, n, TW(L"EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or in .66600 parts"));
+    } else if (!g->base_bad && g->files_missing) {
         swprintf(out, n, one ? TW(L"Not every update is installed: %d file missing, %hs first. Install 1.04 to 1.12, in order")
                              : TW(L"Not every update is installed: %d files missing, %hs first. Install 1.04 to 1.12, in order"),
                  g->files_missing, name_shown(g->first_missing));

@@ -2545,101 +2545,105 @@ msgstr "Compilando o código do jogo"
 msgid "ANR FG is Windows only"
 msgstr "ANR FG é só para Windows"
 
-#: game_find.cpp:279
+#: game_find.cpp:319
 msgid "%.1f GB"
 msgstr "%.1f GB"
 
-#: game_find.cpp:280
+#: game_find.cpp:320
 msgid "%.0f MB"
 msgstr "%.0f MB"
 
-#: game_find.cpp:281
+#: game_find.cpp:321
 msgid "%llu bytes"
 msgstr "%llu bytes"
 
-#: game_find.cpp:291
+#: game_find.cpp:331
 msgid "The disc (%hs) without its update to 1.12: install the updates 1.04 to 1.12 in RPCS3 (File, Install Packages, in that order), then Auto detect"
 msgstr "O disco (%hs) sem a atualização para 1.12: instale as atualizações 1.04 a 1.12 no RPCS3 (File, Install Packages, nessa ordem), depois Autodetectar"
 
-#: game_find.cpp:295
+#: game_find.cpp:335
 msgid "The update of %hs is in %ls, but not its disc: Browse to the disc's folder (the one holding PS3_GAME)"
 msgstr "A atualização de %hs está em %ls, mas não o disco dela: use Procurar até a pasta do disco (a que contém PS3_GAME)"
 
-#: game_find.cpp:299
+#: game_find.cpp:339
 msgid "RPCS3 has the disc as an ISO, %ls: open it (Mount), copy all of it into a folder, and Browse to that folder"
 msgstr "O RPCS3 tem o disco como ISO, %ls: abra-a (Montar), copie tudo para uma pasta e use Procurar até essa pasta"
 
-#: game_find.cpp:303
+#: game_find.cpp:343
 msgid "The disc's files in %ls are encrypted: a dump never decrypted. A decrypted copy is needed"
 msgstr "Os arquivos do disco em %ls estão criptografados: um dump nunca descriptografado. É preciso uma cópia descriptografada"
 
-#: game_find.cpp:311
+#: game_find.cpp:352
+msgid "EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or in .66600 parts"
+msgstr "EXTRASCIN2.PSARC está danificado. Tem mais de 4 GB: copie-o de novo inteiro, não para FAT32 nem em partes .66600"
+
+#: game_find.cpp:354
 msgid "Not every update is installed: %d file missing, %hs first. Install 1.04 to 1.12, in order"
 msgstr "Nem todas as atualizações estão instaladas: falta %d arquivo, primeiro %hs. Instale da 1.04 à 1.12, em ordem"
 
-#: game_find.cpp:312
+#: game_find.cpp:355
 msgid "Not every update is installed: %d files missing, %hs first. Install 1.04 to 1.12, in order"
 msgstr "Nem todas as atualizações estão instaladas: faltam %d arquivos, primeiro %hs. Instale da 1.04 à 1.12, em ordem"
 
-#: game_find.cpp:315
+#: game_find.cpp:358
 msgid "Not every update is installed: %d file differs, %hs first. Install 1.04 to 1.12, in order"
 msgstr "Nem todas as atualizações estão instaladas: %d arquivo difere, primeiro %hs. Instale da 1.04 à 1.12, em ordem"
 
-#: game_find.cpp:316
+#: game_find.cpp:359
 msgid "Not every update is installed: %d files differ, %hs first. Install 1.04 to 1.12, in order"
 msgstr "Nem todas as atualizações estão instaladas: %d arquivos diferem, primeiro %hs. Instale da 1.04 à 1.12, em ordem"
 
-#: game_find.cpp:321
+#: game_find.cpp:364
 msgid "Not the whole disc: %d of the game's %d files missing (%ls), %hs first. Copy all of the disc again"
 msgstr "Disco incompleto: faltam %d dos %d arquivos do jogo (%ls), primeiro %hs. Copie o disco inteiro de novo"
 
-#: game_find.cpp:326
+#: game_find.cpp:369
 msgid "Not the whole game: %d of its %d files missing (%ls), %hs first. Install the game again"
 msgstr "Jogo incompleto: faltam %d dos seus %d arquivos (%ls), primeiro %hs. Instale o jogo de novo"
 
-#: game_find.cpp:329
+#: game_find.cpp:372
 msgid "%d of the disc's files is not as the disc has it, %hs first. Copy all of the disc again"
 msgstr "%d arquivo do disco não está como no disco, primeiro %hs. Copie o disco inteiro de novo"
 
-#: game_find.cpp:330
+#: game_find.cpp:373
 msgid "%d of the disc's files are not as the disc has them, %hs first. Copy all of the disc again"
 msgstr "%d arquivos do disco não estão como no disco, primeiro %hs. Copie o disco inteiro de novo"
 
-#: game_find.cpp:333
+#: game_find.cpp:376
 msgid "%d of the game's files is not as version 1.12 has it, %hs first. Install the game again"
 msgstr "%d arquivo do jogo não está como na versão 1.12, primeiro %hs. Instale o jogo de novo"
 
-#: game_find.cpp:334
+#: game_find.cpp:377
 msgid "%d of the game's files are not as version 1.12 has them, %hs first. Install the game again"
 msgstr "%d arquivos do jogo não estão como na versão 1.12, primeiro %hs. Instale o jogo de novo"
 
 #. say
-#: game_find.cpp:936
+#: game_find.cpp:979
 msgid "A file is in the way"
 msgstr "Há um arquivo no caminho"
 
 #. say
-#: game_find.cpp:946
+#: game_find.cpp:989
 msgid "A real folder with files is in the way"
 msgstr "Há uma pasta real com arquivos no caminho"
 
 #. say
-#: game_find.cpp:965
+#: game_find.cpp:1008
 msgid "Not a folder"
 msgstr "Não é uma pasta"
 
 #. say
-#: game_find.cpp:968
+#: game_find.cpp:1011
 msgid "A link cannot lead to a network folder"
 msgstr "Um link não pode apontar para uma pasta de rede"
 
 #. say
-#: game_find.cpp:970 game_find.cpp:975 game_find.cpp:997
+#: game_find.cpp:1013 game_find.cpp:1018 game_find.cpp:1040
 msgid "Cannot make the link"
 msgstr "Não foi possível criar o link"
 
 #. say
-#: game_find.cpp:1010
+#: game_find.cpp:1053
 msgid "Cannot replace the link"
 msgstr "Não foi possível substituir o link"
 

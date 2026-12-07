@@ -2545,101 +2545,105 @@ msgstr "正在编译游戏代码"
 msgid "ANR FG is Windows only"
 msgstr "ANR FG 仅支持 Windows"
 
-#: game_find.cpp:279
+#: game_find.cpp:319
 msgid "%.1f GB"
 msgstr "%.1f GB"
 
-#: game_find.cpp:280
+#: game_find.cpp:320
 msgid "%.0f MB"
 msgstr "%.0f MB"
 
-#: game_find.cpp:281
+#: game_find.cpp:321
 msgid "%llu bytes"
 msgstr "%llu 字节"
 
-#: game_find.cpp:291
+#: game_find.cpp:331
 msgid "The disc (%hs) without its update to 1.12: install the updates 1.04 to 1.12 in RPCS3 (File, Install Packages, in that order), then Auto detect"
 msgstr "光盘（%hs）缺少到 1.12 的更新：请在 RPCS3 中按顺序安装 1.04 至 1.12 的更新（File > Install Packages），然后点击“自动检测”"
 
-#: game_find.cpp:295
+#: game_find.cpp:335
 msgid "The update of %hs is in %ls, but not its disc: Browse to the disc's folder (the one holding PS3_GAME)"
 msgstr "%hs 的更新位于 %ls，但缺少其光盘：请点击“浏览”选择光盘文件夹（包含 PS3_GAME 的那个）"
 
-#: game_find.cpp:299
+#: game_find.cpp:339
 msgid "RPCS3 has the disc as an ISO, %ls: open it (Mount), copy all of it into a folder, and Browse to that folder"
 msgstr "RPCS3 中的光盘是 ISO 文件（%ls）：请打开它（装载），将全部内容复制到一个文件夹，然后点击“浏览”选择该文件夹"
 
-#: game_find.cpp:303
+#: game_find.cpp:343
 msgid "The disc's files in %ls are encrypted: a dump never decrypted. A decrypted copy is needed"
 msgstr "%ls 中的光盘文件已加密：这是从未解密的转储。需要已解密的副本"
 
-#: game_find.cpp:311
+#: game_find.cpp:352
+msgid "EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or in .66600 parts"
+msgstr "EXTRASCIN2.PSARC 已损坏。它超过 4 GB：请完整地重新复制，不要复制到 FAT32，也不要分成 .66600 分卷"
+
+#: game_find.cpp:354
 msgid "Not every update is installed: %d file missing, %hs first. Install 1.04 to 1.12, in order"
 msgstr "更新未全部安装：缺少 %d 个文件，首个为 %hs。请按顺序安装 1.04 至 1.12"
 
-#: game_find.cpp:312
+#: game_find.cpp:355
 msgid "Not every update is installed: %d files missing, %hs first. Install 1.04 to 1.12, in order"
 msgstr "更新未全部安装：缺少 %d 个文件，首个为 %hs。请按顺序安装 1.04 至 1.12"
 
-#: game_find.cpp:315
+#: game_find.cpp:358
 msgid "Not every update is installed: %d file differs, %hs first. Install 1.04 to 1.12, in order"
 msgstr "更新未全部安装：%d 个文件不一致，首个为 %hs。请按顺序安装 1.04 至 1.12"
 
-#: game_find.cpp:316
+#: game_find.cpp:359
 msgid "Not every update is installed: %d files differ, %hs first. Install 1.04 to 1.12, in order"
 msgstr "更新未全部安装：%d 个文件不一致，首个为 %hs。请按顺序安装 1.04 至 1.12"
 
-#: game_find.cpp:321
+#: game_find.cpp:364
 msgid "Not the whole disc: %d of the game's %d files missing (%ls), %hs first. Copy all of the disc again"
 msgstr "光盘不完整：%d / %d 个游戏文件缺失（%ls），首个为 %hs。请重新复制整张光盘"
 
-#: game_find.cpp:326
+#: game_find.cpp:369
 msgid "Not the whole game: %d of its %d files missing (%ls), %hs first. Install the game again"
 msgstr "游戏不完整：%d / %d 个文件缺失（%ls），首个为 %hs。请重新安装游戏"
 
-#: game_find.cpp:329
+#: game_find.cpp:372
 msgid "%d of the disc's files is not as the disc has it, %hs first. Copy all of the disc again"
 msgstr "%d 个光盘文件与光盘上的不一致，首个为 %hs。请重新复制整张光盘"
 
-#: game_find.cpp:330
+#: game_find.cpp:373
 msgid "%d of the disc's files are not as the disc has them, %hs first. Copy all of the disc again"
 msgstr "%d 个光盘文件与光盘上的不一致，首个为 %hs。请重新复制整张光盘"
 
-#: game_find.cpp:333
+#: game_find.cpp:376
 msgid "%d of the game's files is not as version 1.12 has it, %hs first. Install the game again"
 msgstr "%d 个游戏文件与 1.12 版本不一致，首个为 %hs。请重新安装游戏"
 
-#: game_find.cpp:334
+#: game_find.cpp:377
 msgid "%d of the game's files are not as version 1.12 has them, %hs first. Install the game again"
 msgstr "%d 个游戏文件与 1.12 版本不一致，首个为 %hs。请重新安装游戏"
 
 #. say
-#: game_find.cpp:936
+#: game_find.cpp:979
 msgid "A file is in the way"
 msgstr "目标位置已有文件"
 
 #. say
-#: game_find.cpp:946
+#: game_find.cpp:989
 msgid "A real folder with files is in the way"
 msgstr "目标位置已有一个含文件的真实文件夹"
 
 #. say
-#: game_find.cpp:965
+#: game_find.cpp:1008
 msgid "Not a folder"
 msgstr "不是文件夹"
 
 #. say
-#: game_find.cpp:968
+#: game_find.cpp:1011
 msgid "A link cannot lead to a network folder"
 msgstr "链接不能指向网络文件夹"
 
 #. say
-#: game_find.cpp:970 game_find.cpp:975 game_find.cpp:997
+#: game_find.cpp:1013 game_find.cpp:1018 game_find.cpp:1040
 msgid "Cannot make the link"
 msgstr "无法创建链接"
 
 #. say
-#: game_find.cpp:1010
+#: game_find.cpp:1053
 msgid "Cannot replace the link"
 msgstr "无法替换链接"
 

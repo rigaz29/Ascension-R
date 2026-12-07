@@ -364,6 +364,32 @@ class GameFind(unittest.TestCase):
         lines = self.run_t("pair", emu, "files")[5].split("\n")
         self.assertEqual(lines[1].split(), ["5", "1", "0", "USRDIR/TPPS.PSARC"])
 
+    def _us_disc(self):
+        """The US disc (a title with no list of files) and its update, every archive beginning as one does."""
+        disc = make_disc(self.p("dumps", "BCUS98232"), title_id="BCUS98232")
+        emu = make_rpcs3(self.p("emu"), title_id="BCUS98232", disc=self.p("dumps", "BCUS98232"))
+        for d in (os.path.join(disc, "USRDIR"), os.path.join(emu, "dev_hdd0", "game", "BCUS98232", "USRDIR")):
+            for n in os.listdir(d):
+                if n.upper().endswith(".PSARC"):
+                    Path(d, n).write_bytes(b"PSAR" + bytes(28))
+        Path(disc, "USRDIR", "EXTRASCIN2.PSARC").write_bytes(b"PSAR" + bytes(60))
+        return disc, emu
+
+    def test_a_us_disc_whose_archives_begin_as_archives(self):
+        _, emu = self._us_disc()
+        self.assertEqual(self.run_t("pair", emu, "files")[1], "no_elf")
+
+    def test_a_us_disc_with_a_broken_extrascin2(self):
+        # issues #25, #61: the disc's one file over 4 GB, cut short on FAT32 or left in pieces by a split copy
+        disc, emu = self._us_disc()
+        Path(disc, "USRDIR", "EXTRASCIN2.PSARC").write_bytes(b"\x01\x11\x33\xf4" + bytes(60))
+        out = self.run_t("pair", emu, "files")
+        self.assertEqual(out[1:3], ["incomplete", "0"])
+        lines = out[5].split("\n")
+        self.assertEqual(lines[1].split()[:4], ["0", "0", "1", "USRDIR/EXTRASCIN2.PSARC"])
+        self.assertEqual(lines[2], "EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or "
+                                   "in .66600 parts")
+
     def test_a_disc_copied_in_part(self):
         disc = make_disc(self.p("dumps", "BCES01741"))
         emu = make_rpcs3(self.p("emu"), disc=self.p("dumps", "BCES01741"))
