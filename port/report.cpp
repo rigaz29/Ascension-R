@@ -1331,6 +1331,15 @@ int gowa_report_create(int with_saves, char* out, size_t n)
             note += "Multiplayer: multiplayer-node.log\n\n";
         }
     }
+    /* The code that ran with no lift of it, over the sessions (main.cpp, runtime/diag/missed_code.c): which SPU
+     * program a run into the interpreter was in (issue #75). */
+    {
+        std::string missed;
+        if (read_capped(dir + "\\missed_code.txt", missed, 256u << 10, 0) && !missed.empty()) {
+            hide_in(missed);
+            zip_add(z, "logs/missed_code.txt", missed);
+        }
+    }
     std::string ini;
     if (read_capped(ps3_settings_path(), ini, 1u << 20, 0) && !ini.empty()) {
         hide_in(ini);
