@@ -378,6 +378,8 @@ static Opt s_opt[] = {
       "The rage meter stays full." },
     { T_CHEATS, "cheats", "infinite_jumps", "off", "Infinite double jumps", 1, SW,
       "Kratos can jump again in the air, as often as he likes." },
+    { T_TROPHIES, "trophies", "notices", "on", "Trophy notices", 1, SW,
+      "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here." },
     { T_MODS, "mods", "use", "on", "Use mods", 1, SW,
       "Off: the game as it is, every mod left out. Below, each one is switched on its own." },
     { T_MODS, "mods", "dump_textures", "off", "Write out the game's textures", 1, SW,

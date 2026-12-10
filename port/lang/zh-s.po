@@ -178,7 +178,7 @@ msgstr "144 fps"
 msgid "Unlocked"
 msgstr "不限"
 
-#: launcher.cpp:168 launcher.cpp:169 launcher.cpp:3040
+#: launcher.cpp:168 launcher.cpp:169 launcher.cpp:3042
 msgid "Bilinear"
 msgstr "双线性"
 
@@ -270,7 +270,7 @@ msgstr "高质量"
 msgid "High"
 msgstr "高"
 
-#: launcher.cpp:201 launcher.cpp:4910
+#: launcher.cpp:201 launcher.cpp:4912
 msgid "ANR FG (beta)"
 msgstr "ANR FG（测试版）"
 
@@ -362,11 +362,11 @@ msgstr "XInput"
 msgid "24% (XInput's)"
 msgstr "24%（XInput 默认）"
 
-#: launcher.cpp:229 launcher.cpp:493
+#: launcher.cpp:229 launcher.cpp:495
 msgid "Cross"
 msgstr "×按钮"
 
-#: launcher.cpp:229 launcher.cpp:494
+#: launcher.cpp:229 launcher.cpp:496
 msgid "Circle"
 msgstr "○按钮"
 
@@ -503,7 +503,7 @@ msgid "In windowed mode. The game draws 720p; the picture is scaled to the windo
 msgstr "用于窗口化模式。游戏以 720p 绘制，画面会缩放到窗口大小。"
 
 #. text
-#: launcher.cpp:258 launcher.cpp:3089
+#: launcher.cpp:258 launcher.cpp:3091
 msgid "VSync"
 msgstr "垂直同步"
 
@@ -687,7 +687,7 @@ msgstr "对比度"
 msgid "Lit surfaces and highlights stand out more; deep shadows keep their detail, black and white kept."
 msgstr "受光表面和高光更突出；深色阴影保留细节，黑色与白色保持不变。"
 
-#: launcher.cpp:329 launcher.cpp:4744
+#: launcher.cpp:329 launcher.cpp:4746
 msgid "Frame generation"
 msgstr "帧生成"
 
@@ -752,7 +752,7 @@ msgid "At the start the game waits until the pipelines kept from earlier session
 msgstr "启动时，游戏会等待之前运行时保存的管线编译完成，这样游玩过程中就不会再编译：只需片刻，更新 GPU 驱动后需要几秒。"
 
 #. check_line
-#: launcher.cpp:355 launcher.cpp:2980
+#: launcher.cpp:355 launcher.cpp:2982
 msgid "Pixel shaders built ahead"
 msgstr "提前编译像素着色器"
 
@@ -849,1707 +849,1715 @@ msgid "Kratos can jump again in the air, as often as he likes."
 msgstr "Kratos 可以在空中不限次数地再次跳跃。"
 
 #: launcher.cpp:381
+msgid "Trophy notices"
+msgstr "奖杯通知"
+
+#: launcher.cpp:382
+msgid "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here."
+msgstr "获得奖杯时在游戏画面上显示通知。关闭后，奖杯仍会获得、保存并列在这里。"
+
+#: launcher.cpp:383
 msgid "Use mods"
 msgstr "启用模组"
 
-#: launcher.cpp:382
+#: launcher.cpp:384
 msgid "Off: the game as it is, every mod left out. Below, each one is switched on its own."
 msgstr "关：保持游戏原样，不加载任何模组。可在下方单独开关每个模组。"
 
-#: launcher.cpp:383
+#: launcher.cpp:385
 msgid "Write out the game's textures"
 msgstr "导出游戏纹理"
 
-#: launcher.cpp:384
+#: launcher.cpp:386
 msgid "For making texture mods: each texture the game loads goes once into textures-dump beside the settings, named by the id a picture in its place takes. The game is slower while it is on."
 msgstr "用于制作纹理模组：游戏加载的每个纹理都会导出一次到设置文件旁的 textures-dump 中，以替换它的图片所用的 id 命名。开启时游戏会变慢。"
 
 #. text
-#: launcher.cpp:386 launcher.cpp:2625 launcher.cpp:3107
+#: launcher.cpp:388 launcher.cpp:2627 launcher.cpp:3109
 msgid "Multiplayer"
 msgstr "多人游戏"
 
-#: launcher.cpp:387
+#: launcher.cpp:389
 msgid "Auto: the game finds other players itself, as torrents find their peers: no host. Host: this PC runs the matchmaking, for its own game and the players who join it. Join: play through a host's PC. Then Multi-Player on the game's title screen, and Quick Play."
 msgstr "自动：游戏像 BT 下载寻找节点一样自行寻找其他玩家，无需主机。主机：由本机负责匹配，供本机的游戏和加入的玩家使用。加入：通过主机的电脑游玩。然后在游戏标题画面选择多人游戏（Multi-Player），再选快速游戏（Quick Play）。"
 
-#: launcher.cpp:390
+#: launcher.cpp:392
 msgid "Online ID"
 msgstr "线上 ID"
 
-#: launcher.cpp:391
+#: launcher.cpp:393
 msgid "Your name in the game: 3 to 16 letters, digits, - and _, starting with a letter. Every player needs their own."
 msgstr "你在游戏中的名字：3 到 16 个字母、数字、- 和 _，须以字母开头。每位玩家都需要自己的名字。"
 
-#: launcher.cpp:393
+#: launcher.cpp:395
 msgid "Host's address"
 msgstr "主机地址"
 
-#: launcher.cpp:394
+#: launcher.cpp:396
 msgid "To join: the address the host's Multiplayer tab shows, or the host's name."
 msgstr "加入时填写：主机的“多人游戏”页显示的地址，或主机的名称。"
 
-#: launcher.cpp:395
+#: launcher.cpp:397
 msgid "Always relayed"
 msgstr "始终中转"
 
-#: launcher.cpp:396
+#: launcher.cpp:398
 msgid "Your game's traffic goes by the host's PC (Host, Join) or the players' nodes (Auto) instead of straight to the other players: for a network where joining works and playing does not."
 msgstr "你的游戏流量经由主机的电脑（主机、加入）或玩家的节点（自动）中转，而不是直接发给其他玩家：适用于能加入但无法正常游玩的网络。"
 
-#: launcher.cpp:398
+#: launcher.cpp:400
 msgid "Open the port on the router"
 msgstr "在路由器上开放端口"
 
-#: launcher.cpp:399
+#: launcher.cpp:401
 msgid "Auto: asks the router (UPnP) to let other players reach this PC, as torrent clients do. Players who can be reached carry for the ones who cannot."
 msgstr "自动模式下：像 BT 客户端一样，请求路由器（UPnP）允许其他玩家连接到本机。可被连接的玩家会为无法被连接的玩家中转。"
 
-#: launcher.cpp:401
+#: launcher.cpp:403
 msgid "Help others connect"
 msgstr "帮助他人连接"
 
-#: launcher.cpp:402
+#: launcher.cpp:404
 msgid "Auto: two players who cannot reach each other may talk through your PC (a few pairs at most)."
 msgstr "自动模式下：两位无法互相连接的玩家可以通过你的电脑通信（最多几对）。"
 
-#: launcher.cpp:403
+#: launcher.cpp:405
 msgid "Community nodes"
 msgstr "社区节点"
 
-#: launcher.cpp:404
+#: launcher.cpp:406
 msgid "Auto: nodes anyone can run on a reachable PC (scripts\\mp_p2p.py community), which introduce players and carry for them: address:port, a comma between."
 msgstr "自动模式下：任何人都能在可被连接的电脑上运行的节点（scripts\\mp_p2p.py community），负责介绍玩家并为其中转：格式为 地址:端口，多个之间用英文逗号分隔。"
 
-#: launcher.cpp:406
+#: launcher.cpp:408
 msgid "Launcher language"
 msgstr "启动器语言"
 
-#: launcher.cpp:407
+#: launcher.cpp:409
 msgid "The language of this window. Windows language follows Windows' display language, and English where this window has no translation. The game's own text and speech are the next row's."
 msgstr "此窗口的语言。“Windows 语言”跟随 Windows 的显示语言，此窗口没有对应翻译时使用英语。游戏本身的文字和语音在下一行设置。"
 
-#: launcher.cpp:409
+#: launcher.cpp:411
 msgid "Language"
 msgstr "游戏语言"
 
-#: launcher.cpp:410
+#: launcher.cpp:412
 msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it."
 msgstr "游戏的语言：文字和语音。欧版光盘在首次启动时询问并采用它（按×按钮选此语言，按△按钮选希腊语），之后一直保持。"
 
-#: launcher.cpp:412
+#: launcher.cpp:414
 msgid "Esc closes the game"
 msgstr "Esc 关闭游戏"
 
-#: launcher.cpp:413
+#: launcher.cpp:415
 msgid "Esc is not a PS3 button; off leaves it free."
 msgstr "Esc 不是 PS3 按钮；设为关时不占用此键。"
 
-#: launcher.cpp:414
+#: launcher.cpp:416
 msgid "Select + Start closes the game"
 msgstr "Select + Start 关闭游戏"
 
-#: launcher.cpp:415
+#: launcher.cpp:417
 msgid "Held together for a second, the controller's Select and Start ask whether to close the game."
 msgstr "同时按住控制器的 Select 和 Start 一秒钟，会询问是否关闭游戏。"
 
-#: launcher.cpp:416
+#: launcher.cpp:418
 msgid "Save backups"
 msgstr "存档备份"
 
-#: launcher.cpp:417
+#: launcher.cpp:419
 msgid "Copies kept of a save before the game writes over it."
 msgstr "游戏覆盖存档前为其保留的副本数。"
 
-#: launcher.cpp:418
+#: launcher.cpp:420
 msgid "Steady audio"
 msgstr "稳定音频"
 
-#: launcher.cpp:419
+#: launcher.cpp:421
 msgid "Runs the game's sound on a thread of its own, so heavy fights do not break it up."
 msgstr "在独立的线程上运行游戏声音，激烈战斗时不会断断续续。"
 
-#: launcher.cpp:420
+#: launcher.cpp:422
 msgid "Speakers"
 msgstr "扬声器"
 
-#: launcher.cpp:421
+#: launcher.cpp:423
 msgid "Auto follows the output device; 7.1 for Windows Sonic or Dolby Atmos for Headphones. Surround also needs the game's Sound Mode (Options, Audio) on 5.1 or 7.1."
 msgstr "“自动”跟随输出设备；使用 Windows Sonic 或 Dolby Atmos for Headphones 时选 7.1。环绕声还需要将游戏的声音模式（选项 > 音频）设为 5.1 或 7.1。"
 
-#: launcher.cpp:423
+#: launcher.cpp:425
 msgid "Bypass sound effects"
 msgstr "绕过音效处理"
 
-#: launcher.cpp:424
+#: launcher.cpp:426
 msgid "The game's sound skips Windows' and the sound card's effects (equalizers, loudness, virtual surround), where the device has a way past them."
 msgstr "在设备支持绕过的情况下，游戏声音会跳过 Windows 和声卡的音效处理（均衡器、响度、虚拟环绕声）。"
 
-#: launcher.cpp:426
+#: launcher.cpp:428
 msgid "Precompile music"
 msgstr "预编译音乐"
 
-#: launcher.cpp:427
+#: launcher.cpp:429
 msgid "Music on the screen that builds the shaders at a version's first start, made by the program."
 msgstr "每个版本首次启动时，编译着色器画面上播放的音乐，由程序生成。"
 
-#: launcher.cpp:428
+#: launcher.cpp:430
 msgid "Optimise for this PC"
 msgstr "针对本机优化"
 
-#: launcher.cpp:429
+#: launcher.cpp:431
 msgid "When the game's code is built, a training copy first plays the opening by itself, muted, in a window of its own (leave it open), and the build then uses what it counted: 2-3% more frames on the test laptop. It adds about 15 minutes to each build; if anything goes wrong there, the build goes on without it. Turned on after a build, Play builds the game's code again with it."
 msgstr "编译游戏代码时，先由一个训练副本在单独的窗口中静音自动运行开场部分（请勿关闭该窗口），然后编译会利用它统计的数据：在测试笔记本上帧数提升 2-3%。每次编译约多花 15 分钟；这一步出错时，编译会跳过它继续进行。如果在编译后才开启此项，“开始游戏”会用它重新编译游戏代码。"
 
-#: launcher.cpp:433
+#: launcher.cpp:435
 msgid "Show this window at start"
 msgstr "启动时显示此窗口"
 
-#: launcher.cpp:434
+#: launcher.cpp:436
 msgid "When off, hold Shift while the game starts to bring it back."
 msgstr "关闭后，在游戏启动时按住 Shift 可让此窗口重新显示。"
 
-#: launcher.cpp:435
+#: launcher.cpp:437
 msgid "Check for updates"
 msgstr "检查更新"
 
-#: launcher.cpp:436
+#: launcher.cpp:438
 msgid "At most every six hours, asks GitHub whether a newer release is out, and says so here with a link to it."
 msgstr "最多每六小时向 GitHub 查询一次是否有新版本发布，如有，会在此处提示并附上链接。"
 
-#: launcher.cpp:454
+#: launcher.cpp:456
 msgid "The PS3's SPU anti-aliasing, whose picture this port never shows, does no work: about 5% faster, and the bloom stays. AMD FSR and frame generation take the game's order without MLAA, which has no bloom or motion blur."
 msgstr "PS3 的 SPU 抗锯齿（本移植版从不显示其画面）不再运行：速度提升约 5%，泛光依然保留。AMD FSR 和帧生成会采用游戏中不含 MLAA 的渲染路径，该路径没有泛光和动态模糊。"
 
-#: launcher.cpp:457
+#: launcher.cpp:459
 msgid "The blur of what lies outside the camera's focus."
 msgstr "镜头焦点以外区域的模糊。"
 
-#: launcher.cpp:458
+#: launcher.cpp:460
 msgid "No blur of what moves fast. With AMD FSR or frame generation it never reaches the screen anyway, and they keep its draws, for what moves."
 msgstr "快速移动的物体不再模糊。使用 AMD FSR 或帧生成时它本来就不会显示在屏幕上，而它们会保留其绘制，用来判断哪些物体在移动。"
 
-#: launcher.cpp:460
+#: launcher.cpp:462
 msgid "Keeps the triangles the game drops as too thin for its 720p grid. For Internal resolution above 720p: at 720p it only adds geometry (3% slower at the first level, 11% at the gate)."
 msgstr "保留游戏因在 720p 网格下过细而丢弃的三角形。适用于“内部分辨率”高于 720p 时：在 720p 下只会增加几何体（第一关慢 3%，大门处慢 11%）。"
 
-#: launcher.cpp:463
+#: launcher.cpp:465
 msgid "No dynamic shadows: the biggest saving, about 25% faster in the Megaera fight."
 msgstr "无动态阴影：节省最多，在 Megaera 战中速度提升约 25%。"
 
-#: launcher.cpp:489
+#: launcher.cpp:491
 msgid "D-pad up"
 msgstr "方向按钮上"
 
-#: launcher.cpp:489
+#: launcher.cpp:491
 msgid "Left stick up"
 msgstr "左摇杆向上"
 
-#: launcher.cpp:490
+#: launcher.cpp:492
 msgid "D-pad down"
 msgstr "方向按钮下"
 
-#: launcher.cpp:490
+#: launcher.cpp:492
 msgid "Left stick down"
 msgstr "左摇杆向下"
 
-#: launcher.cpp:491
+#: launcher.cpp:493
 msgid "D-pad left"
 msgstr "方向按钮左"
 
-#: launcher.cpp:491
+#: launcher.cpp:493
 msgid "Left stick left"
 msgstr "左摇杆向左"
 
-#: launcher.cpp:492
+#: launcher.cpp:494
 msgid "D-pad right"
 msgstr "方向按钮右"
 
-#: launcher.cpp:492
+#: launcher.cpp:494
 msgid "Left stick right"
 msgstr "左摇杆向右"
 
-#: launcher.cpp:493
+#: launcher.cpp:495
 msgid "Right stick up"
 msgstr "右摇杆向上"
 
-#: launcher.cpp:494
+#: launcher.cpp:496
 msgid "Right stick down"
 msgstr "右摇杆向下"
 
-#: launcher.cpp:495
+#: launcher.cpp:497
 msgid "Square"
 msgstr "□按钮"
 
-#: launcher.cpp:495
+#: launcher.cpp:497
 msgid "Right stick left"
 msgstr "右摇杆向左"
 
-#: launcher.cpp:496
+#: launcher.cpp:498
 msgid "Triangle"
 msgstr "△按钮"
 
-#: launcher.cpp:496
+#: launcher.cpp:498
 msgid "Right stick right"
 msgstr "右摇杆向右"
 
-#: launcher.cpp:500
+#: launcher.cpp:502
 msgid "Start"
 msgstr "START 按钮"
 
-#: launcher.cpp:500
+#: launcher.cpp:502
 msgid "Select"
 msgstr "SELECT 按钮"
 
-#: launcher.cpp:649
+#: launcher.cpp:651
 msgid "in the multiplayer menu"
 msgstr "在多人游戏菜单中"
 
-#: launcher.cpp:649
+#: launcher.cpp:651
 msgid "looking for a match"
 msgstr "正在寻找对局"
 
-#: launcher.cpp:650
+#: launcher.cpp:652
 msgid "in a match"
 msgstr "对局中"
 
 #. snprintf
-#: launcher.cpp:759
+#: launcher.cpp:761
 msgid "Could not write %s."
 msgstr "无法写入 %s。"
 
-#: launcher.cpp:902
+#: launcher.cpp:904
 msgid "Stopping…"
 msgstr "正在停止…"
 
-#: launcher.cpp:903
+#: launcher.cpp:905
 msgid "Starting…"
 msgstr "正在启动…"
 
-#: launcher.cpp:905
+#: launcher.cpp:907
 msgid "%ls · about %ld min left"
 msgstr "%ls · 约剩 %ld 分钟"
 
-#: launcher.cpp:906
+#: launcher.cpp:908
 msgid "%ls · about a minute left"
 msgstr "%ls · 约剩 1 分钟"
 
-#: launcher.cpp:915
+#: launcher.cpp:917
 msgid "Once, on this PC: about 25 minutes"
 msgstr "在本机只需一次：约 25 分钟"
 
-#: launcher.cpp:915
+#: launcher.cpp:917
 msgid "Once, on this PC: about 10 minutes"
 msgstr "在本机只需一次：约 10 分钟"
 
-#: launcher.cpp:918
+#: launcher.cpp:920
 msgid "Not built: %ls"
 msgstr "未编译：%ls"
 
-#: launcher.cpp:927
+#: launcher.cpp:929
 msgid "The game's code is partly built"
 msgstr "游戏代码已部分编译"
 
-#: launcher.cpp:928
+#: launcher.cpp:930
 msgid "Build goes on where it stopped"
 msgstr "“编译”会从中断处继续"
 
-#: launcher.cpp:930
+#: launcher.cpp:932
 msgid "The game's code is not built yet"
 msgstr "游戏代码尚未编译"
 
-#: launcher.cpp:934
+#: launcher.cpp:936
 msgid "The game's code is from another version"
 msgstr "游戏代码来自其他版本"
 
-#: launcher.cpp:935
+#: launcher.cpp:937
 msgid "Again, on this PC: about 25 minutes"
 msgstr "需在本机重新编译：约 25 分钟"
 
-#: launcher.cpp:935
+#: launcher.cpp:937
 msgid "Again, on this PC: about 10 minutes"
 msgstr "需在本机重新编译：约 10 分钟"
 
-#: launcher.cpp:938
+#: launcher.cpp:940
 msgid "The game's code is built without Optimise for this PC"
 msgstr "游戏代码编译时未开启“针对本机优化”"
 
-#: launcher.cpp:939
+#: launcher.cpp:941
 msgid "Again with it: about 25 minutes"
 msgstr "开启后重新编译：约 25 分钟"
 
 #. toast_bad
-#: launcher.cpp:942 launcher.cpp:5019
+#: launcher.cpp:944 launcher.cpp:5021
 msgid "No Kit folder to build the game's code with"
 msgstr "没有用于编译游戏代码的 Kit 文件夹"
 
-#: launcher.cpp:968
+#: launcher.cpp:970
 msgid " Stopping…"
 msgstr " 正在停止…"
 
-#: launcher.cpp:977
+#: launcher.cpp:979
 msgid "Downloading RPCS3: %.1f of %.1f MB, no data for %d s%ls"
 msgstr "正在下载 RPCS3：%.1f / %.1f MB，已 %d 秒没有数据%ls"
 
-#: launcher.cpp:980
+#: launcher.cpp:982
 msgid "Downloading RPCS3: no answer from the server for %d s%ls"
 msgstr "正在下载 RPCS3：服务器已 %d 秒无响应%ls"
 
-#: launcher.cpp:984
+#: launcher.cpp:986
 msgid ", %ld reconnected"
 msgstr "，已重连 %ld 次"
 
-#: launcher.cpp:985
+#: launcher.cpp:987
 msgid "Downloading RPCS3: %.1f of %.1f MB, %.1f MB/s, about %d s left%ls%ls"
 msgstr "正在下载 RPCS3：%.1f / %.1f MB，%.1f MB/s，约剩 %d 秒%ls%ls"
 
-#: launcher.cpp:988
+#: launcher.cpp:990
 msgid "Downloading RPCS3: %.1f of %.1f MB%ls"
 msgstr "正在下载 RPCS3：%.1f / %.1f MB%ls"
 
-#: launcher.cpp:990
+#: launcher.cpp:992
 msgid "Downloading RPCS3: connecting…%ls"
 msgstr "正在下载 RPCS3：正在连接…%ls"
 
-#: launcher.cpp:994
+#: launcher.cpp:996
 msgid "Checking the download…%ls"
 msgstr "正在校验下载…%ls"
 
-#: launcher.cpp:995
+#: launcher.cpp:997
 msgid "Unpacking RPCS3… %d s%ls"
 msgstr "正在解压 RPCS3… %d 秒%ls"
 
-#: launcher.cpp:996
+#: launcher.cpp:998
 msgid "Copying the game's files…%ls"
 msgstr "正在复制游戏文件…%ls"
 
-#: launcher.cpp:997
+#: launcher.cpp:999
 msgid "Decrypting the game… %d s%ls"
 msgstr "正在解密游戏… %d 秒%ls"
 
-#: launcher.cpp:998
+#: launcher.cpp:1000
 msgid "Checking the result…%ls"
 msgstr "正在检查结果…%ls"
 
-#: launcher.cpp:1067
+#: launcher.cpp:1069
 msgid "Not the whole game: see the System tab"
 msgstr "游戏不完整：请查看“系统”页"
 
-#: launcher.cpp:1068
+#: launcher.cpp:1070
 msgid "Not version 1.12: see the System tab"
 msgstr "不是 1.12 版本：请查看“系统”页"
 
-#: launcher.cpp:1069
+#: launcher.cpp:1071
 msgid "Set the game's folder first"
 msgstr "请先设置游戏文件夹"
 
-#: launcher.cpp:1074
+#: launcher.cpp:1076
 msgid "Not set"
 msgstr "未设置"
 
-#: launcher.cpp:1077
+#: launcher.cpp:1079
 msgid "%ls  ·  update: %ls"
 msgstr "%ls  ·  更新：%ls"
 
-#: launcher.cpp:1098
+#: launcher.cpp:1100
 msgid "God of War: Ascension · %ls · %ls"
 msgstr "God of War: Ascension · %ls · %ls"
 
-#: launcher.cpp:1102
+#: launcher.cpp:1104
 msgid "That is %ls %ls. This port runs version 1.12: install the game's update first"
 msgstr "这是 %ls %ls。本移植版运行 1.12 版本：请先安装游戏更新"
 
-#: launcher.cpp:1106
+#: launcher.cpp:1108
 msgid "%ls %ls, but not the GOWA.elf this port was made from: it may not run"
 msgstr "%ls %ls，但不是本移植版所基于的 GOWA.elf：可能无法运行"
 
-#: launcher.cpp:1115
+#: launcher.cpp:1117
 msgid "To decrypt the game this needs the RPCS3 its update is installed in"
 msgstr "解密游戏需要安装了其更新的那个 RPCS3"
 
-#: launcher.cpp:1116
+#: launcher.cpp:1118
 msgid "To decrypt the game this needs RPCS3 and its license file (.rap)"
 msgstr "解密游戏需要 RPCS3 和游戏的许可证文件（.rap）"
 
-#: launcher.cpp:1117
+#: launcher.cpp:1119
 msgid "To decrypt the game this needs its license file (.rap)"
 msgstr "解密游戏需要游戏的许可证文件（.rap）"
 
-#: launcher.cpp:1118
+#: launcher.cpp:1120
 msgid "To decrypt the game this needs RPCS3"
 msgstr "解密游戏需要 RPCS3"
 
-#: launcher.cpp:1121
+#: launcher.cpp:1123
 msgid "That is %ls %ls. This port runs %ls 1.12"
 msgstr "这是 %ls %ls。本移植版运行 %ls 1.12"
 
-#: launcher.cpp:1124
+#: launcher.cpp:1126
 msgid "No game there. Auto detect looks on every disk, or Browse to its folder"
 msgstr "此处没有游戏。“自动检测”会搜索所有磁盘，也可以点击“浏览”选择游戏文件夹"
 
-#: launcher.cpp:1162
+#: launcher.cpp:1164
 msgid "Discrete: %s. Integrated: %s, slower, but it uses less power and makes less heat."
 msgstr "独立显卡：%s。集成显卡：%s，速度较慢，但更省电、发热更少。"
 
-#: launcher.cpp:1270 launcher.cpp:1273 launcher.cpp:1346
+#: launcher.cpp:1272 launcher.cpp:1275 launcher.cpp:1348
 msgid "graphics.anr_dll names no folder"
 msgstr "graphics.anr_dll 未指定文件夹"
 
-#: launcher.cpp:1280
+#: launcher.cpp:1282
 msgid "the zip was not unpacked: "
 msgstr "zip 文件未能解压："
 
-#: launcher.cpp:1286
+#: launcher.cpp:1288
 msgid "it holds no nvngx_dlssg.dll: pick ANR FG's full or addon zip"
 msgstr "其中没有 nvngx_dlssg.dll：请选择 ANR FG 的 full 或 addon zip 文件"
 
-#: launcher.cpp:1291
+#: launcher.cpp:1293
 msgid "the folder there could not be moved aside: is the game running?"
 msgstr "无法移开原有的文件夹：游戏是否正在运行？"
 
-#: launcher.cpp:1296
+#: launcher.cpp:1298
 msgid "its folder could not be put in place"
 msgstr "无法将其文件夹放到位"
 
 #. snprintf
-#: launcher.cpp:1316 launcher.cpp:4846
+#: launcher.cpp:1318 launcher.cpp:4848
 msgid "graphics.anr_dll is not a path"
 msgstr "graphics.anr_dll 不是有效路径"
 
-#: launcher.cpp:1349
+#: launcher.cpp:1351
 msgid "no folder could be made for the download"
 msgstr "无法为下载创建文件夹"
 
-#: launcher.cpp:1358
+#: launcher.cpp:1360
 msgid "its DLL is not signed by Apex Compute, Inc., so it was taken out again"
 msgstr "其 DLL 未经 Apex Compute, Inc. 签名，因此已被移除"
 
 #. toast_bad
-#: launcher.cpp:1389
+#: launcher.cpp:1391
 msgid "ANR FG: graphics.anr_dll is not a path"
 msgstr "ANR FG：graphics.anr_dll 不是有效路径"
 
 #. toast_bad
-#: launcher.cpp:1396
+#: launcher.cpp:1398
 msgid "ANR FG: the download could not start"
 msgstr "ANR FG：无法开始下载"
 
 #. toast
-#: launcher.cpp:1397
+#: launcher.cpp:1399
 msgid "Downloading ANR FG: the Play tab shows how far"
 msgstr "正在下载 ANR FG：可在“开始游戏”页查看进度"
 
-#: launcher.cpp:1406
+#: launcher.cpp:1408
 msgid "ANR FG %s is set up, signed by Apex Compute"
 msgstr "ANR FG %s 已安装，由 Apex Compute 签名"
 
-#: launcher.cpp:1409
+#: launcher.cpp:1411
 msgid "ANR FG: %s"
 msgstr "ANR FG：%s"
 
 #. toast_bad
-#: launcher.cpp:1442
+#: launcher.cpp:1444
 msgid "NVIDIA DLSS: the download could not start"
 msgstr "NVIDIA DLSS：无法开始下载"
 
 #. toast
-#: launcher.cpp:1443
+#: launcher.cpp:1445
 msgid "Downloading NVIDIA DLSS: the Play tab shows how far"
 msgstr "正在下载 NVIDIA DLSS：可在“开始游戏”页查看进度"
 
-#: launcher.cpp:1451
+#: launcher.cpp:1453
 msgid "NVIDIA DLSS %s is set up, signed by NVIDIA"
 msgstr "NVIDIA DLSS %s 已安装，由 NVIDIA 签名"
 
-#: launcher.cpp:1454
+#: launcher.cpp:1456
 msgid "NVIDIA DLSS: %s"
 msgstr "NVIDIA DLSS：%s"
 
-#: launcher.cpp:1532
+#: launcher.cpp:1534
 msgid "Smooth"
 msgstr "流畅"
 
-#: launcher.cpp:1532
+#: launcher.cpp:1534
 msgid "The default and the fastest: 720p sharpened by AMD FSR 1, SMAA; no dynamic shadows or motion blur."
 msgstr "默认且最快：720p，经 AMD FSR 1 锐化，SMAA；无动态阴影和动态模糊。"
 
-#: launcher.cpp:1539
+#: launcher.cpp:1541
 msgid "Balanced"
 msgstr "平衡"
 
-#: launcher.cpp:1539
+#: launcher.cpp:1541
 msgid "1080p by AMD FSR 1, dynamic shadows at 2x, full-size bloom, ambient occlusion; no motion blur."
 msgstr "1080p，经 AMD FSR 1 缩放，2x 动态阴影，全尺寸泛光，环境光遮蔽；无动态模糊。"
 
-#: launcher.cpp:1546
+#: launcher.cpp:1548
 msgid "Ultra"
 msgstr "超高"
 
-#: launcher.cpp:1546
+#: launcher.cpp:1548
 msgid "Every effect at its most: window resolution, SMAA, 4x shadows, ambient occlusion and bloom. The slowest."
 msgstr "所有效果开到最高：窗口分辨率、SMAA、4x 阴影、环境光遮蔽和泛光。速度最慢。"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Play"
 msgstr "开始游戏"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Graphics"
 msgstr "图形"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Display"
 msgstr "显示"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Controls"
 msgstr "控制"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Game patches"
 msgstr "游戏补丁"
 
-#: launcher.cpp:2624
+#: launcher.cpp:2626
 msgid "Cheats"
 msgstr "作弊"
 
-#: launcher.cpp:2625
+#: launcher.cpp:2627
 msgid "Mods"
 msgstr "模组"
 
-#: launcher.cpp:2625
+#: launcher.cpp:2627
 msgid "Trophies"
 msgstr "奖杯"
 
-#: launcher.cpp:2625
+#: launcher.cpp:2627
 msgid "System"
 msgstr "系统"
 
-#: launcher.cpp:2629
+#: launcher.cpp:2631
 msgid "How the picture is scaled, smoothed and filtered."
 msgstr "画面的缩放、平滑和过滤方式。"
 
-#: launcher.cpp:2629
+#: launcher.cpp:2631
 msgid "The window, its pace and the frame rate display."
 msgstr "窗口、帧率节奏和帧率显示。"
 
-#: launcher.cpp:2630
+#: launcher.cpp:2632
 msgid "Controller and keyboard."
 msgstr "手柄和键盘。"
 
-#: launcher.cpp:2630
+#: launcher.cpp:2632
 msgid "Switches that change what the game draws, for speed."
 msgstr "改变游戏绘制内容以提升速度的开关。"
 
-#: launcher.cpp:2631
+#: launcher.cpp:2633
 msgid "For an easier fight. The game reads these when it starts; multiplayer turns them off until the next start."
 msgstr "让战斗更轻松。游戏在启动时读取这些设置；多人游戏会将其关闭，直到下次启动。"
 
-#: launcher.cpp:2632
+#: launcher.cpp:2634
 msgid "Files that change the game, from the mods folder. The game reads them when it starts."
 msgstr "模组文件夹中用于修改游戏的文件。游戏在启动时读取它们。"
 
-#: launcher.cpp:2633
+#: launcher.cpp:2635
 msgid "What you have won, from the game's own trophy list."
 msgstr "你已获得的奖杯，来自游戏自身的奖杯列表。"
 
-#: launcher.cpp:2634
+#: launcher.cpp:2636
 msgid "Play with other players: found by the game itself, or through a host."
 msgstr "与其他玩家一起游玩：由游戏自行寻找，或通过主机连接。"
 
-#: launcher.cpp:2635
+#: launcher.cpp:2637
 msgid "The game's folder, language, saves and this window."
 msgstr "游戏文件夹、语言、存档和此窗口。"
 
 #. text
-#: launcher.cpp:2697
+#: launcher.cpp:2699
 msgid "Support"
 msgstr "支持"
 
-#: launcher.cpp:2702
+#: launcher.cpp:2704
 msgid "%ls available ›"
 msgstr "%ls 可用 ›"
 
-#: launcher.cpp:2715
+#: launcher.cpp:2717
 msgid "Built %ls"
 msgstr "构建于 %ls"
 
 #. side_link
-#: launcher.cpp:2738 launcher.cpp:4671 launcher.cpp:4681 launcher.cpp:4704
+#: launcher.cpp:2740 launcher.cpp:4673 launcher.cpp:4683 launcher.cpp:4706
 msgid "Report a problem"
 msgstr "报告问题"
 
 #. side_link
-#: launcher.cpp:2739 launcher.cpp:4263
+#: launcher.cpp:2741 launcher.cpp:4265
 msgid "Clear shaders"
 msgstr "清除着色器"
 
-#: launcher.cpp:2741
+#: launcher.cpp:2743
 msgid "Build all shaders now"
 msgstr "立即编译全部着色器"
 
-#: launcher.cpp:2742
+#: launcher.cpp:2744
 msgid "Building shaders %ld%%"
 msgstr "正在编译着色器 %ld%%"
 
-#: launcher.cpp:2743
+#: launcher.cpp:2745
 msgid "Reading the game's files"
 msgstr "正在读取游戏文件"
 
 #. side_link
-#: launcher.cpp:2745
+#: launcher.cpp:2747
 msgid "Open save folder"
 msgstr "打开存档文件夹"
 
-#: launcher.cpp:2829
+#: launcher.cpp:2831
 msgid "PS3 code recompiled to x86-64, drawn with Direct3D 12."
 msgstr "PS3 代码重编译为 x86-64，使用 Direct3D 12 绘制。"
 
 #. text
-#: launcher.cpp:2835
+#: launcher.cpp:2837
 msgid "NATIVE PC PORT · STATIC RECOMPILATION"
 msgstr "原生 PC 移植 · 静态重编译"
 
 #. draw_chip
-#: launcher.cpp:2851
+#: launcher.cpp:2853
 msgid "DIRECT3D 12"
 msgstr "DIRECT3D 12"
 
-#: launcher.cpp:2853
+#: launcher.cpp:2855
 msgid "INTERNAL: WINDOW"
 msgstr "内部分辨率：窗口"
 
-#: launcher.cpp:2854
+#: launcher.cpp:2856
 msgid "%ls INTERNAL"
 msgstr "内部分辨率 %ls"
 
 #. text
-#: launcher.cpp:2865
+#: launcher.cpp:2867
 msgid "NEW PRE-RELEASE"
 msgstr "新预发布版"
 
 #. text
-#: launcher.cpp:2865
+#: launcher.cpp:2867
 msgid "NEW RELEASE"
 msgstr "新版本"
 
-#: launcher.cpp:2867
+#: launcher.cpp:2869
 msgid "%ls is out"
 msgstr "%ls 已发布"
 
-#: launcher.cpp:2868
+#: launcher.cpp:2870
 msgid "Download"
 msgstr "下载"
 
 #. w_card
-#: launcher.cpp:2883
+#: launcher.cpp:2885
 msgid "READY CHECK"
 msgstr "就绪检查"
 
 #. check_line
-#: launcher.cpp:2886
+#: launcher.cpp:2888
 msgid "Looking for the game…"
 msgstr "正在查找游戏…"
 
 #. w_button
-#: launcher.cpp:2904 launcher.cpp:2976 launcher.cpp:3016 launcher.cpp:3031
+#: launcher.cpp:2906 launcher.cpp:2978 launcher.cpp:3018 launcher.cpp:3033
 msgid "Stop"
 msgstr "停止"
 
 #. w_button
-#: launcher.cpp:2909
+#: launcher.cpp:2911
 msgid "Log"
 msgstr "日志"
 
 #. w_button
-#: launcher.cpp:2910 launcher.cpp:3160
+#: launcher.cpp:2912 launcher.cpp:3162
 msgid "Try again"
 msgstr "重试"
 
 #. w_button
-#: launcher.cpp:2910 launcher.cpp:2983
+#: launcher.cpp:2912 launcher.cpp:2985
 msgid "Build"
 msgstr "编译"
 
 #. check_line
-#: launcher.cpp:2915
+#: launcher.cpp:2917
 msgid "Not decrypted yet (System tab)"
 msgstr "尚未解密（“系统”页）"
 
-#: launcher.cpp:2916
+#: launcher.cpp:2918
 msgid "Game files missing (System tab)"
 msgstr "游戏文件缺失（“系统”页）"
 
-#: launcher.cpp:2917
+#: launcher.cpp:2919
 msgid "Wrong game files (System tab)"
 msgstr "游戏文件不正确（“系统”页）"
 
 #. check_line
-#: launcher.cpp:2918
+#: launcher.cpp:2920
 msgid "Not version 1.12 (System tab)"
 msgstr "不是 1.12 版本（“系统”页）"
 
 #. check_line, toast_bad
-#: launcher.cpp:2919 launcher.cpp:4219
+#: launcher.cpp:2921 launcher.cpp:4221
 msgid "Game not found"
 msgstr "未找到游戏"
 
 #. w_button
-#: launcher.cpp:2920
+#: launcher.cpp:2922
 msgid "Find game"
 msgstr "查找游戏"
 
 #. check_line
-#: launcher.cpp:2922
+#: launcher.cpp:2924
 msgid "Game found, but not version 1.12"
 msgstr "已找到游戏，但不是 1.12 版本"
 
 #. check_line
-#: launcher.cpp:2923
+#: launcher.cpp:2925
 msgid "Game found, but another GOWA.elf"
 msgstr "已找到游戏，但 GOWA.elf 不同"
 
-#: launcher.cpp:2926
+#: launcher.cpp:2928
 msgid "Game found: %ls %ls"
 msgstr "已找到游戏：%ls %ls"
 
-#: launcher.cpp:2932
+#: launcher.cpp:2934
 msgid "Saves: %d profile"
 msgstr "存档：%d 个档案"
 
-#: launcher.cpp:2932
+#: launcher.cpp:2934
 msgid "Saves: %d profiles"
 msgstr "存档：%d 个档案"
 
-#: launcher.cpp:2933
+#: launcher.cpp:2935
 msgid "No saves yet: a new game makes one"
 msgstr "还没有存档：开始新游戏即会创建"
 
-#: launcher.cpp:2939
+#: launcher.cpp:2941
 msgid "Graphics: %ls"
 msgstr "显卡：%ls"
 
-#: launcher.cpp:2939
+#: launcher.cpp:2941
 msgid "no Direct3D adapter found"
 msgstr "未找到 Direct3D 适配器"
 
-#: launcher.cpp:2947
+#: launcher.cpp:2949
 msgid "Game patches: %d of %d on"
 msgstr "游戏补丁：已开启 %d / %d"
 
 #. check_line
-#: launcher.cpp:2954
+#: launcher.cpp:2956
 msgid "Keyboard and mouse (Controls tab)"
 msgstr "键盘和鼠标（“控制”页）"
 
-#: launcher.cpp:2957
+#: launcher.cpp:2959
 msgid "Controller: %ls, and %d more"
 msgstr "手柄：%ls，另有 %d 个"
 
-#: launcher.cpp:2958
+#: launcher.cpp:2960
 msgid "Controller: %ls"
 msgstr "手柄：%ls"
 
 #. check_line
-#: launcher.cpp:2963
+#: launcher.cpp:2965
 msgid "No controller found (Controls: controller only)"
 msgstr "未找到手柄（“控制”页：仅手柄）"
 
 #. check_line
-#: launcher.cpp:2964
+#: launcher.cpp:2966
 msgid "No controller: keyboard and mouse"
 msgstr "无手柄：使用键盘和鼠标"
 
-#: launcher.cpp:2972
+#: launcher.cpp:2974
 msgid "Building pixel shaders: %ld%%"
 msgstr "正在编译像素着色器：%ld%%"
 
-#: launcher.cpp:2974
+#: launcher.cpp:2976
 msgid "Building pixel shaders: reading the game"
 msgstr "正在编译像素着色器：读取游戏中"
 
 #. check_line
-#: launcher.cpp:2978
+#: launcher.cpp:2980
 msgid "Pixel shaders compiled as you play"
 msgstr "像素着色器在游玩时编译"
 
 #. check_line
-#: launcher.cpp:2982
+#: launcher.cpp:2984
 msgid "Pixel shaders partly built"
 msgstr "像素着色器已部分编译"
 
 #. check_line
-#: launcher.cpp:2982
+#: launcher.cpp:2984
 msgid "Pixel shaders not built yet"
 msgstr "像素着色器尚未编译"
 
-#: launcher.cpp:3003
+#: launcher.cpp:3005
 msgid " + ANR FG%hs%hs"
 msgstr " + ANR FG%hs%hs"
 
-#: launcher.cpp:3006
+#: launcher.cpp:3008
 msgid " + FSR frames"
 msgstr " + FSR 帧生成"
 
-#: launcher.cpp:3006
+#: launcher.cpp:3008
 msgid " + DLSS frames"
 msgstr " + DLSS 帧生成"
 
-#: launcher.cpp:3006
+#: launcher.cpp:3008
 msgid " + Reflex"
 msgstr " + Reflex"
 
-#: launcher.cpp:3011
+#: launcher.cpp:3013
 msgid "Downloading ANR FG %hs: %lld%%"
 msgstr "正在下载 ANR FG %hs：%lld%%"
 
-#: launcher.cpp:3013
+#: launcher.cpp:3015
 msgid "Downloading ANR FG %hs"
 msgstr "正在下载 ANR FG %hs"
 
 #. check_line
-#: launcher.cpp:3018
+#: launcher.cpp:3020
 msgid "ANR FG's files are not here yet"
 msgstr "尚缺少 ANR FG 的文件"
 
 #. w_button
-#: launcher.cpp:3019
+#: launcher.cpp:3021
 msgid "Get ANR"
 msgstr "获取 ANR"
 
 #. check_line
-#: launcher.cpp:3021
+#: launcher.cpp:3023
 msgid "DLSS needs an RTX card: AMD FSR instead"
 msgstr "DLSS 需要 RTX 显卡：改用 AMD FSR"
 
 #. check_line
-#: launcher.cpp:3022
+#: launcher.cpp:3024
 msgid "DLSS frame generation needs an RTX 40 or newer: off"
 msgstr "DLSS 帧生成需要 RTX 40 或更新的显卡：已关闭"
 
-#: launcher.cpp:3026
+#: launcher.cpp:3028
 msgid "Downloading DLSS %hs: %lld%%"
 msgstr "正在下载 DLSS %hs：%lld%%"
 
-#: launcher.cpp:3028
+#: launcher.cpp:3030
 msgid "Downloading DLSS %hs"
 msgstr "正在下载 DLSS %hs"
 
 #. check_line
-#: launcher.cpp:3033
+#: launcher.cpp:3035
 msgid "DLSS frame generation's DLL is not here yet"
 msgstr "尚缺少 DLSS 帧生成的 DLL"
 
 #. check_line
-#: launcher.cpp:3034
+#: launcher.cpp:3036
 msgid "DLSS's DLL is not here yet"
 msgstr "尚缺少 DLSS 的 DLL"
 
 #. w_button
-#: launcher.cpp:3035
+#: launcher.cpp:3037
 msgid "Get DLSS"
 msgstr "获取 DLSS"
 
-#: launcher.cpp:3037
+#: launcher.cpp:3039
 msgid "Upscaling: NVIDIA DLSS (beta)%ls"
 msgstr "超分辨率：NVIDIA DLSS（测试版）%ls"
 
-#: launcher.cpp:3040
+#: launcher.cpp:3042
 msgid "Scaling: %ls%ls"
 msgstr "缩放：%ls%ls"
 
-#: launcher.cpp:3046 launcher.cpp:3047
+#: launcher.cpp:3048 launcher.cpp:3049
 msgid "Upscaling: AMD FSR %ls%ls"
 msgstr "超分辨率：AMD FSR %ls%ls"
 
-#: launcher.cpp:3048
+#: launcher.cpp:3050
 msgid "Upscaling: AMD FSR%ls"
 msgstr "超分辨率：AMD FSR%ls"
 
-#: launcher.cpp:3048
+#: launcher.cpp:3050
 msgid ", the newest the card has"
 msgstr "，显卡支持的最新版本"
 
 #. text
-#: launcher.cpp:3053
+#: launcher.cpp:3055
 msgid "GAME FOLDER"
 msgstr "游戏文件夹"
 
 #. text
-#: launcher.cpp:3055
+#: launcher.cpp:3057
 msgid "SETTINGS FILE"
 msgstr "设置文件"
 
 #. w_card
-#: launcher.cpp:3061
+#: launcher.cpp:3063
 msgid "YOUR SETUP"
 msgstr "你的设置"
 
 #. text
-#: launcher.cpp:3073
+#: launcher.cpp:3075
 msgid "Your own mix of game patches and graphics settings."
 msgstr "你自己搭配的游戏补丁和图形设置。"
 
 #. text
-#: launcher.cpp:3094
+#: launcher.cpp:3096
 msgid "Frame rate on screen"
 msgstr "屏幕显示帧率"
 
-#: launcher.cpp:3101
+#: launcher.cpp:3103
 msgid "Auto · %d online"
 msgstr "自动 · %d 人在线"
 
-#: launcher.cpp:3101
+#: launcher.cpp:3103
 msgid "Auto · starting"
 msgstr "自动 · 正在启动"
 
-#: launcher.cpp:3102
+#: launcher.cpp:3104
 msgid "Auto · did not start"
 msgstr "自动 · 未能启动"
 
 #. text
-#: launcher.cpp:3128
+#: launcher.cpp:3130
 msgid "Game folder"
 msgstr "游戏文件夹"
 
 #. w_button
-#: launcher.cpp:3129
+#: launcher.cpp:3131
 msgid "Browse…"
 msgstr "浏览…"
 
 #. w_button
-#: launcher.cpp:3130
+#: launcher.cpp:3132
 msgid "Auto detect"
 msgstr "自动检测"
 
-#: launcher.cpp:3135
+#: launcher.cpp:3137
 msgid "Searching: %ls"
 msgstr "正在搜索：%ls"
 
-#: launcher.cpp:3160
+#: launcher.cpp:3162
 msgid "Choose rpcs3.exe…"
 msgstr "选择 rpcs3.exe…"
 
-#: launcher.cpp:3160
+#: launcher.cpp:3162
 msgid "Download RPCS3"
 msgstr "下载 RPCS3"
 
-#: launcher.cpp:3160
+#: launcher.cpp:3162
 msgid "Choose .rap…"
 msgstr "选择 .rap…"
 
-#: launcher.cpp:3269
+#: launcher.cpp:3271
 msgid "Won %ls"
 msgstr "获得于 %ls"
 
-#: launcher.cpp:3270
+#: launcher.cpp:3272
 msgid "Won"
 msgstr "已获得"
 
 #. text
-#: launcher.cpp:3279
+#: launcher.cpp:3281
 msgid "The trophies come from the game's own files: once the game is found (System tab), they show here."
 msgstr "奖杯来自游戏自身的文件：找到游戏后（“系统”页），奖杯会显示在这里。"
 
-#: launcher.cpp:3283
+#: launcher.cpp:3285
 msgid "Platinum"
 msgstr "白金"
 
-#: launcher.cpp:3283
+#: launcher.cpp:3285
 msgid "Gold"
 msgstr "金"
 
-#: launcher.cpp:3283
+#: launcher.cpp:3285
 msgid "Silver"
 msgstr "银"
 
-#: launcher.cpp:3283
+#: launcher.cpp:3285
 msgid "Bronze"
 msgstr "铜"
 
-#: launcher.cpp:3297
+#: launcher.cpp:3299
 msgid "%d of %d won  ·  %d%%"
 msgstr "已获得 %d / %d  ·  %d%%"
 
 #. text
-#: launcher.cpp:3325
+#: launcher.cpp:3327
 msgid "Hidden trophy"
 msgstr "隐藏奖杯"
 
 #. text
-#: launcher.cpp:3326
+#: launcher.cpp:3328
 msgid "What it is for shows once it is won."
 msgstr "获得后才会显示获得条件。"
 
 #. text
-#: launcher.cpp:3327
+#: launcher.cpp:3329
 msgid "Won in the multiplayer, which this port does not have. The platinum does without it."
 msgstr "需在多人游戏中获得，本移植版没有这部分内容。白金奖杯不需要它。"
 
-#: launcher.cpp:3333
+#: launcher.cpp:3335
 msgid "Not in this port"
 msgstr "本移植版无法获得"
 
-#: launcher.cpp:3333
+#: launcher.cpp:3335
 msgid "Not won yet"
 msgstr "尚未获得"
 
 #. toast_bad
-#: launcher.cpp:3406
+#: launcher.cpp:3408
 msgid "The mods folder could not be made"
 msgstr "无法创建模组文件夹"
 
 #. text
-#: launcher.cpp:3450
+#: launcher.cpp:3452
 msgid "Mods folder"
 msgstr "模组文件夹"
 
 #. w_button
-#: launcher.cpp:3452
+#: launcher.cpp:3454
 msgid "Open folder…"
 msgstr "打开文件夹…"
 
 #. text
-#: launcher.cpp:3457
+#: launcher.cpp:3459
 msgid "No mods yet. Put a mod's folder or its .zip into the mods folder: it shows here, switched on."
 msgstr "还没有模组。将模组的文件夹或其 .zip 放入模组文件夹：它会显示在这里，并处于开启状态。"
 
-#: launcher.cpp:3473
+#: launcher.cpp:3475
 msgid "by "
 msgstr "作者："
 
-#: launcher.cpp:3473
+#: launcher.cpp:3475
 msgid "  ·  by "
 msgstr "  ·  作者："
 
-#: launcher.cpp:3489
+#: launcher.cpp:3491
 msgid "Not read: %ls"
 msgstr "未读取：%ls"
 
-#: launcher.cpp:3492
+#: launcher.cpp:3494
 msgid "%d file"
 msgstr "%d 个文件"
 
-#: launcher.cpp:3492
+#: launcher.cpp:3494
 msgid "%d files"
 msgstr "%d 个文件"
 
-#: launcher.cpp:3496
+#: launcher.cpp:3498
 msgid "%d of them from %ls, above"
 msgstr "其中 %d 个取自上方的 %ls"
 
-#: launcher.cpp:3507
+#: launcher.cpp:3509
 msgid "archive: %d file"
 msgstr "archive：%d 个文件"
 
-#: launcher.cpp:3507
+#: launcher.cpp:3509
 msgid "archive: %d files"
 msgstr "archive：%d 个文件"
 
-#: launcher.cpp:3510
+#: launcher.cpp:3512
 msgid "text: %d file"
 msgstr "text：%d 个文件"
 
-#: launcher.cpp:3510
+#: launcher.cpp:3512
 msgid "text: %d files"
 msgstr "text：%d 个文件"
 
-#: launcher.cpp:3511
+#: launcher.cpp:3513
 msgid ", packed when the game starts"
 msgstr "，游戏启动时打包"
 
-#: launcher.cpp:3515
+#: launcher.cpp:3517
 msgid "textures: %d picture"
 msgstr "textures：%d 张图片"
 
-#: launcher.cpp:3515
+#: launcher.cpp:3517
 msgid "textures: %d pictures"
 msgstr "textures：%d 张图片"
 
-#: launcher.cpp:3516
+#: launcher.cpp:3518
 msgid ", %d more by aliases.txt"
 msgstr "，另有 %d 张来自 aliases.txt"
 
-#: launcher.cpp:3518
+#: launcher.cpp:3520
 msgid "not read by this build yet:"
 msgstr "此版本尚不读取："
 
-#: launcher.cpp:3539
+#: launcher.cpp:3541
 msgid "At the last start the mods' archive and text were not packed: %ls"
 msgstr "上次启动时，模组的 archive 和 text 未能打包：%ls"
 
 #. text
-#: launcher.cpp:3545
+#: launcher.cpp:3547
 msgid "The first one in the list wins where two mods have the same file. Mods are files alone: the game's folder is never changed."
 msgstr "两个模组含有相同文件时，以列表中靠前的为准。模组只是文件：游戏文件夹永远不会被修改。"
 
 #. text
-#: launcher.cpp:3547
+#: launcher.cpp:3549
 msgid "Use mods is off: the game starts without any of them."
 msgstr "“启用模组”已关闭：游戏启动时不加载任何模组。"
 
-#: launcher.cpp:3568
+#: launcher.cpp:3570
 msgid "other players can reach it"
 msgstr "其他玩家可以连接到它"
 
-#: launcher.cpp:3569
+#: launcher.cpp:3571
 msgid "others reach it once introduced"
 msgstr "经介绍后其他玩家可以连接到它"
 
-#: launcher.cpp:3570
+#: launcher.cpp:3572
 msgid "others reach it only through another node"
 msgstr "其他玩家只能通过其他节点连接到它"
 
-#: launcher.cpp:3571
+#: launcher.cpp:3573
 msgid "how others reach it is not known yet"
 msgstr "尚不清楚其他玩家如何连接到它"
 
-#: launcher.cpp:3572
+#: launcher.cpp:3574
 msgid "Your node is on: %ls."
 msgstr "你的节点已开启：%ls。"
 
-#: launcher.cpp:3573
+#: launcher.cpp:3575
 msgid "Your node is starting…"
 msgstr "你的节点正在启动…"
 
-#: launcher.cpp:3574
+#: launcher.cpp:3576
 msgid "Your node did not start: %ls"
 msgstr "你的节点未能启动：%ls"
 
-#: launcher.cpp:3575
+#: launcher.cpp:3577
 msgid "Your node starts once your online ID is set."
 msgstr "设置线上 ID 后，你的节点就会启动。"
 
-#: launcher.cpp:3578
+#: launcher.cpp:3580
 msgid "Auto finds the other players through the BitTorrent DHT and on this PC's network: anyone who looks for Ascension-R players there can see this PC's address while this window or the game is open on Auto. Windows may ask to let Python through: allow it."
 msgstr "“自动”通过 BitTorrent DHT 和本机所在的网络寻找其他玩家：当此窗口或游戏以“自动”模式打开时，任何在其中寻找 Ascension-R 玩家的人都能看到本机地址。Windows 可能会询问是否允许 Python 通过防火墙：请允许。"
 
-#: launcher.cpp:3588
+#: launcher.cpp:3590
 msgid "Players on this PC's network join at %ls. From the internet: forward TCP 10070 and 10012 and TCP and UDP 36101 to this PC on its router and give them its internet address, or have everyone join one virtual network (Tailscale, ZeroTier, Radmin VPN) and give its address. Windows may ask to let Python through: allow it."
 msgstr "与本机处于同一网络的玩家通过 %ls 加入。通过互联网加入：在路由器上将 TCP 10070 和 10012 以及 TCP 和 UDP 36101 转发到本机，并把本机的公网地址告诉他们；或者让所有人加入同一个虚拟网络（Tailscale、ZeroTier、Radmin VPN），并告知本机在其中的地址。Windows 可能会询问是否允许 Python 通过防火墙：请允许。"
 
-#: launcher.cpp:3591
+#: launcher.cpp:3593
 msgid "this PC's address"
 msgstr "本机地址"
 
-#: launcher.cpp:3595
+#: launcher.cpp:3597
 msgid "The players you play with see your PC's address. Nothing goes to Sony's servers."
 msgstr "与你一起游玩的玩家能看到你电脑的地址。不会向索尼的服务器发送任何内容。"
 
-#: launcher.cpp:3631
+#: launcher.cpp:3633
 msgid "ONLINE NOW: %d"
 msgstr "当前在线：%d"
 
 #. text
-#: launcher.cpp:3635
+#: launcher.cpp:3637
 msgid "No other player yet. Players show up here while their launcher or game runs on Auto."
 msgstr "还没有其他玩家。当玩家的启动器或游戏以“自动”模式运行时，会显示在这里。"
 
-#: launcher.cpp:3644
+#: launcher.cpp:3646
 msgid " · through another node"
 msgstr " · 通过其他节点"
 
-#: launcher.cpp:3645
+#: launcher.cpp:3647
 msgid " · heard of from another node"
 msgstr " · 从其他节点得知"
 
-#: launcher.cpp:3650
+#: launcher.cpp:3652
 msgid "and %d more"
 msgstr "还有 %d 人"
 
-#: launcher.cpp:3674
+#: launcher.cpp:3676
 msgid "Which key or mouse button plays each PS3 button."
 msgstr "每个 PS3 按钮由哪个按键或鼠标按键操作。"
 
 #. w_label
-#: launcher.cpp:3721
+#: launcher.cpp:3723
 msgid "Keyboard keys"
 msgstr "键盘按键"
 
 #. w_button
-#: launcher.cpp:3722
+#: launcher.cpp:3724
 msgid "Edit keys…"
 msgstr "编辑按键…"
 
 #. text
-#: launcher.cpp:3730
+#: launcher.cpp:3732
 msgid "Off: drawn as on the PS3. The game reads these when it starts."
 msgstr "关：按 PS3 原样绘制。游戏在启动时读取这些设置。"
 
-#: launcher.cpp:3773
+#: launcher.cpp:3775
 msgid "no AA"
 msgstr "无抗锯齿"
 
-#: launcher.cpp:3775
+#: launcher.cpp:3777
 msgid "frame generation"
 msgstr "帧生成"
 
-#: launcher.cpp:3775
+#: launcher.cpp:3777
 msgid "ANR FG"
 msgstr "ANR FG"
 
-#: launcher.cpp:3776
+#: launcher.cpp:3778
 msgid "no cap"
 msgstr "不限帧率"
 
 #. w_button
-#: launcher.cpp:3786
+#: launcher.cpp:3788
 msgid "PLAY"
 msgstr "开始游戏"
 
-#: launcher.cpp:3787
+#: launcher.cpp:3789
 msgid "QUIT"
 msgstr "退出"
 
-#: launcher.cpp:3787
+#: launcher.cpp:3789
 msgid "SAVE"
 msgstr "保存"
 
 #. text_w, w_button
-#: launcher.cpp:3787 launcher.cpp:3893 launcher.cpp:3894
+#: launcher.cpp:3789 launcher.cpp:3895 launcher.cpp:3896
 msgid "DEFAULTS"
 msgstr "默认"
 
-#: launcher.cpp:3812
+#: launcher.cpp:3814
 msgid "%ls preset"
 msgstr "%ls预设"
 
-#: launcher.cpp:3813
+#: launcher.cpp:3815
 msgid "Custom setup"
 msgstr "自定义设置"
 
 #. text, glow_text
-#: launcher.cpp:3866 launcher.cpp:3867
+#: launcher.cpp:3868 launcher.cpp:3869
 msgid "KEYBOARD KEYS"
 msgstr "键盘按键"
 
 #. text
-#: launcher.cpp:3868
+#: launcher.cpp:3870
 msgid "Click an action, then press a key or a mouse button. Backspace clears it, Esc gives up. Edit ascension-r.ini to give an action more than one key."
 msgstr "点击一个操作，然后按下键盘按键或鼠标按键。Backspace 清除，Esc 取消。要为一个操作设置多个按键，请编辑 ascension-r.ini。"
 
 #. text
-#: launcher.cpp:3887
+#: launcher.cpp:3889
 msgid "Press a key or button"
 msgstr "请按下按键或鼠标按键"
 
 #. text
-#: launcher.cpp:3887
+#: launcher.cpp:3889
 msgid "(none)"
 msgstr "（无）"
 
 #. text_w, w_button
-#: launcher.cpp:3893 launcher.cpp:3896
+#: launcher.cpp:3895 launcher.cpp:3898
 msgid "CANCEL"
 msgstr "取消"
 
 #. w_button
-#: launcher.cpp:3895
+#: launcher.cpp:3897
 msgid "OK"
 msgstr "确定"
 
 #. toast_bad
-#: launcher.cpp:4164
+#: launcher.cpp:4166
 msgid "Stopped"
 msgstr "已停止"
 
 #. toast_bad
-#: launcher.cpp:4164
+#: launcher.cpp:4166
 msgid "The game could not be prepared"
 msgstr "无法准备好游戏"
 
 #. toast
-#: launcher.cpp:4175
+#: launcher.cpp:4177
 msgid "Game ready"
 msgstr "游戏已就绪"
 
-#: launcher.cpp:4188
+#: launcher.cpp:4190
 msgid "another release"
 msgstr "其他发行版本"
 
-#: launcher.cpp:4188
+#: launcher.cpp:4190
 msgid "not decrypted"
 msgstr "未解密"
 
-#: launcher.cpp:4188
+#: launcher.cpp:4190
 msgid "another build"
 msgstr "其他构建版本"
 
 #. toast
-#: launcher.cpp:4193
+#: launcher.cpp:4195
 msgid "Game found"
 msgstr "已找到游戏"
 
 #. toast
-#: launcher.cpp:4193
+#: launcher.cpp:4195
 msgid "Game folder set"
 msgstr "已设置游戏文件夹"
 
 #. toast_bad
-#: launcher.cpp:4196 launcher.cpp:4211
+#: launcher.cpp:4198 launcher.cpp:4213
 msgid "The game's folder could not be set"
 msgstr "无法设置游戏文件夹"
 
-#: launcher.cpp:4198
+#: launcher.cpp:4200
 msgid "Found %ls in %ls. This port runs %ls 1.12"
 msgstr "找到 %ls（位于 %ls）。本移植版运行 %ls 1.12"
 
 #. toast_bad
-#: launcher.cpp:4199
+#: launcher.cpp:4201
 msgid "Another release of the game"
 msgstr "游戏的其他发行版本"
 
 #. toast_bad
-#: launcher.cpp:4204
+#: launcher.cpp:4206
 msgid "The disc is an ISO"
 msgstr "光盘是 ISO 文件"
 
 #. toast_bad
-#: launcher.cpp:4204
+#: launcher.cpp:4206
 msgid "Found the update, not the disc"
 msgstr "找到了更新，但没有光盘"
 
 #. toast_bad
-#: launcher.cpp:4208
+#: launcher.cpp:4210
 msgid "Found the disc, not its update"
 msgstr "找到了光盘，但没有其更新"
 
 #. toast_bad
-#: launcher.cpp:4209
+#: launcher.cpp:4211
 msgid "The disc's files are encrypted"
 msgstr "光盘文件已加密"
 
 #. toast_bad
-#: launcher.cpp:4210
+#: launcher.cpp:4212
 msgid "Found the game, but not all of it"
 msgstr "找到了游戏，但不完整"
 
 #. toast_bad
-#: launcher.cpp:4210
+#: launcher.cpp:4212
 msgid "Found the game, but not 1.12's files"
 msgstr "找到了游戏，但不是 1.12 的文件"
 
-#: launcher.cpp:4213
+#: launcher.cpp:4215
 msgid "No game in %ls"
 msgstr "%ls 中没有游戏"
 
 #. toast_bad
-#: launcher.cpp:4214
+#: launcher.cpp:4216
 msgid "No game in that folder"
 msgstr "该文件夹中没有游戏"
 
 #. toast
-#: launcher.cpp:4216
+#: launcher.cpp:4218
 msgid "No better copy found"
 msgstr "未找到更好的副本"
 
-#: launcher.cpp:4218
+#: launcher.cpp:4220
 msgid "Not found on this PC. Browse to its folder (%ls)"
 msgstr "本机上未找到。请点击“浏览”选择游戏文件夹（%ls）"
 
 #. toast_bad
-#: launcher.cpp:4229 launcher.cpp:4339
+#: launcher.cpp:4231 launcher.cpp:4341
 msgid "No shader cache in the settings"
 msgstr "设置中没有着色器缓存"
 
 #. toast
-#: launcher.cpp:4256
+#: launcher.cpp:4258
 msgid "No compiled shaders to clear"
 msgstr "没有可清除的已编译着色器"
 
-#: launcher.cpp:4260
+#: launcher.cpp:4262
 msgid "Move %.0f MB of compiled shaders to the Recycle Bin?\n\nThe next start builds the vertex shaders first; the rest come as the game reaches them."
 msgstr "将 %.0f MB 已编译的着色器移到回收站？\n\n下次启动时会先编译顶点着色器；其余的会在游戏用到时再编译。"
 
 #. toast_bad
-#: launcher.cpp:4269
+#: launcher.cpp:4271
 msgid "Not cleared: is the game running?"
 msgstr "未清除：游戏是否正在运行？"
 
 #. toast
-#: launcher.cpp:4270
+#: launcher.cpp:4272
 msgid "Shaders cleared"
 msgstr "着色器已清除"
 
-#: launcher.cpp:4321
+#: launcher.cpp:4323
 msgid "Pixel shaders built: %u new, %u kept from before%s"
 msgstr "像素着色器已编译：新增 %u 个，保留之前的 %u 个%s"
 
-#: launcher.cpp:4321
+#: launcher.cpp:4323
 msgid ", some failed"
 msgstr "，部分失败"
 
-#: launcher.cpp:4325
+#: launcher.cpp:4327
 msgid "Shaders not built: %s"
 msgstr "着色器未编译：%s"
 
 #. toast
-#: launcher.cpp:4328
+#: launcher.cpp:4330
 msgid "Building shaders stopped"
 msgstr "着色器编译已停止"
 
 #. toast_bad
-#: launcher.cpp:4368 launcher.cpp:4391
+#: launcher.cpp:4370 launcher.cpp:4393
 msgid "Could not start building shaders"
 msgstr "无法开始编译着色器"
 
-#: launcher.cpp:4469
+#: launcher.cpp:4471
 msgid "it stopped (%lu)%ls"
 msgstr "已停止（%lu）%ls"
 
 #. toast_bad
-#: launcher.cpp:4488
+#: launcher.cpp:4490
 msgid "No Kit folder beside the program"
 msgstr "程序旁没有 Kit 文件夹"
 
 #. toast_bad
-#: launcher.cpp:4531 launcher.cpp:4554 launcher.cpp:4574
+#: launcher.cpp:4533 launcher.cpp:4556 launcher.cpp:4576
 msgid "Could not start the build"
 msgstr "无法开始编译"
 
 #. toast
-#: launcher.cpp:4579
+#: launcher.cpp:4581
 msgid "Building the game's code: about 25 minutes"
 msgstr "正在编译游戏代码：约 25 分钟"
 
 #. toast
-#: launcher.cpp:4579
+#: launcher.cpp:4581
 msgid "Building the game's code: about 10 minutes"
 msgstr "正在编译游戏代码：约 10 分钟"
 
 #. toast
-#: launcher.cpp:4601
+#: launcher.cpp:4603
 msgid "The game's code is built"
 msgstr "游戏代码已编译完成"
 
 #. toast
-#: launcher.cpp:4602
+#: launcher.cpp:4604
 msgid "Stopped: Build goes on from there"
 msgstr "已停止：“编译”会从此处继续"
 
 #. toast_bad
-#: launcher.cpp:4603
+#: launcher.cpp:4605
 msgid "The game's code could not be built"
 msgstr "游戏代码编译失败"
 
 #. toast_bad
-#: launcher.cpp:4624
+#: launcher.cpp:4626
 msgid "No build log yet"
 msgstr "还没有编译日志"
 
-#: launcher.cpp:4650
+#: launcher.cpp:4652
 msgid "The report is a zip file for you to attach to an issue on GitHub. The game sends nothing by itself.\n\nIt holds the logs of your last sessions, your button presses and the files the game opened in them, your settings, the log of building the game's code, this PC's hardware and driver versions, and Windows' records of crashes of this game.\n\nFolder paths and your Windows name are hidden. No game files are in it."
 msgstr "报告是一个 zip 文件，供你附加到 GitHub 上的 issue 中。游戏本身不会发送任何内容。\n\n其中包含你最近几次运行的日志、你在这些运行中的按键记录和游戏打开的文件、你的设置、编译游戏代码的日志、本机的硬件和驱动版本，以及 Windows 对本游戏崩溃的记录。\n\n文件夹路径和你的 Windows 用户名会被隐藏。其中不含任何游戏文件。"
 
-#: launcher.cpp:4657
+#: launcher.cpp:4659
 msgid "The report is a zip file for you to attach to an issue on GitHub. The game sends nothing by itself.\n\nIt holds the logs of your last sessions, your button presses and the files the game opened in them, your settings, this PC's hardware and driver versions, and Windows' records of crashes of this game.\n\nFolder paths and your Windows name are hidden. No game files are in it."
 msgstr "报告是一个 zip 文件，供你附加到 GitHub 上的 issue 中。游戏本身不会发送任何内容。\n\n其中包含你最近几次运行的日志、你在这些运行中的按键记录和游戏打开的文件、你的设置、本机的硬件和驱动版本，以及 Windows 对本游戏崩溃的记录。\n\n文件夹路径和你的 Windows 用户名会被隐藏。其中不含任何游戏文件。"
 
-#: launcher.cpp:4665
+#: launcher.cpp:4667
 msgid "Make the report"
 msgstr "生成报告"
 
-#: launcher.cpp:4673
+#: launcher.cpp:4675
 msgid "Make a problem report?"
 msgstr "生成问题报告？"
 
-#: launcher.cpp:4675
+#: launcher.cpp:4677
 msgid "Include my saves, so the problem can be loaded where it happened"
 msgstr "包含我的存档，以便在问题发生的位置加载"
 
 #. toast_bad
-#: launcher.cpp:4689
+#: launcher.cpp:4691
 msgid "Could not make the report"
 msgstr "无法生成报告"
 
-#: launcher.cpp:4695
+#: launcher.cpp:4697
 msgid "%ls\n\nAttach it to a new issue and say what happened and where you were in the game."
 msgstr "%ls\n\n请将它附加到新的 issue 中，并说明发生了什么，以及当时你在游戏中的位置。"
 
-#: launcher.cpp:4698
+#: launcher.cpp:4700
 msgid "Open GitHub"
 msgstr "打开 GitHub"
 
-#: launcher.cpp:4698
+#: launcher.cpp:4700
 msgid "Show the file"
 msgstr "显示文件"
 
-#: launcher.cpp:4706
+#: launcher.cpp:4708
 msgid "The report is ready"
 msgstr "报告已生成"
 
-#: launcher.cpp:4733
+#: launcher.cpp:4735
 msgid "The GPU stopped behind frame generation's swap chain (AMD FSR), which has happened at the start of the game on some PCs. Turning it off keeps everything else, FSR's scaling too. You can turn it on again in the Graphics tab."
 msgstr "GPU 在帧生成的交换链（AMD FSR）后面停止了响应，部分电脑在游戏开始时出现过这种情况。关闭帧生成会保留其他所有设置，包括 FSR 缩放。你可以在“图形”页重新开启。"
 
-#: launcher.cpp:4739
+#: launcher.cpp:4741
 msgid "Turn frame generation off"
 msgstr "关闭帧生成"
 
-#: launcher.cpp:4739
+#: launcher.cpp:4741
 msgid "Keep it on"
 msgstr "保持开启"
 
-#: launcher.cpp:4746
+#: launcher.cpp:4748
 msgid "The game froze in the last session, with frame generation on"
 msgstr "上次运行时，游戏在开启帧生成的情况下卡死"
 
-#: launcher.cpp:4753
+#: launcher.cpp:4755
 msgid "The game froze with frame generation on"
 msgstr "游戏在开启帧生成的情况下卡死"
 
 #. toast
-#: launcher.cpp:4759
+#: launcher.cpp:4761
 msgid "Frame generation is off"
 msgstr "帧生成已关闭"
 
 #. toast_bad
-#: launcher.cpp:4760
+#: launcher.cpp:4762
 msgid "Could not save the settings"
 msgstr "无法保存设置"
 
-#: launcher.cpp:4772
+#: launcher.cpp:4774
 msgid "The last session crashed. Make a report of it?"
 msgstr "上次运行时游戏崩溃了。要生成报告吗？"
 
-#: launcher.cpp:4773
+#: launcher.cpp:4775
 msgid "The last session lost the graphics device. Make a report of it?"
 msgstr "上次运行时丢失了图形设备。要生成报告吗？"
 
-#: launcher.cpp:4774
+#: launcher.cpp:4776
 msgid "The game froze in the last session. Make a report of it?"
 msgstr "上次运行时游戏卡死了。要生成报告吗？"
 
-#: launcher.cpp:4775
+#: launcher.cpp:4777
 msgid "The last session stopped without saying why. Make a report of it?"
 msgstr "上次运行意外停止，原因不明。要生成报告吗？"
 
-#: launcher.cpp:4794
+#: launcher.cpp:4796
 msgid "The game's folder: %ls, or a folder it is under"
 msgstr "游戏文件夹：%ls，或其所在的上级文件夹"
 
 #. snprintf
-#: launcher.cpp:4870
+#: launcher.cpp:4872
 msgid "no zip named"
 msgstr "未指定 zip 文件"
 
 #. pick_file
-#: launcher.cpp:4884
+#: launcher.cpp:4886
 msgid "ANR FG's zip (anr-fg-...-addon.zip, or -full.zip)"
 msgstr "ANR FG 的 zip 文件（anr-fg-...-addon.zip 或 -full.zip）"
 
 #. pick_file
-#: launcher.cpp:4884
+#: launcher.cpp:4886
 msgid "Zip files"
 msgstr "Zip 文件"
 
 #. toast
-#: launcher.cpp:4886
+#: launcher.cpp:4888
 msgid "ANR FG is in place: the game uses it from the next start"
 msgstr "ANR FG 已就位：游戏将从下次启动起使用它"
 
-#: launcher.cpp:4887
+#: launcher.cpp:4889
 msgid "ANR FG: "
 msgstr "ANR FG："
 
-#: launcher.cpp:4897
+#: launcher.cpp:4899
 msgid "ANR FG is Apex Neural Rendering's frame generation, by Apex Compute, in beta. It is not part of Ascension-R and has no licence of its own, so it is not in the download.\n\nAscension-R can download the newest release's addon zip (about 4 MB) from Apex Compute's own releases on GitHub (github.com/apex-compute/ANR), check it against the SHA-256 GitHub lists and Apex Compute's signature, and set it up in the anr folder beside the program. Nothing else is sent or installed."
 msgstr "ANR FG 是 Apex Compute 开发的 Apex Neural Rendering 帧生成技术，目前为测试版。它不属于 Ascension-R，也没有自己的许可证，因此不包含在下载内容中。\n\nAscension-R 可以从 Apex Compute 在 GitHub 上的官方发布页（github.com/apex-compute/ANR）下载最新版本的 addon zip（约 4 MB），根据 GitHub 列出的 SHA-256 和 Apex Compute 的签名进行校验，并安装到程序旁的 anr 文件夹中。不会发送或安装任何其他内容。"
 
-#: launcher.cpp:4905 launcher.cpp:4957
+#: launcher.cpp:4907 launcher.cpp:4959
 msgid "Download and set up"
 msgstr "下载并安装"
 
-#: launcher.cpp:4905
+#: launcher.cpp:4907
 msgid "Choose a zip I have"
 msgstr "选择已有的 zip 文件"
 
-#: launcher.cpp:4905 launcher.cpp:4957
+#: launcher.cpp:4907 launcher.cpp:4959
 msgid "Not now"
 msgstr "暂不"
 
-#: launcher.cpp:4912 launcher.cpp:4919
+#: launcher.cpp:4914 launcher.cpp:4921
 msgid "Download ANR FG?"
 msgstr "下载 ANR FG？"
 
-#: launcher.cpp:4941
+#: launcher.cpp:4943
 msgid "%ls%ls%ls %hs (%d MB)"
 msgstr "%ls%ls%ls %hs（%d MB）"
 
-#: launcher.cpp:4942
+#: launcher.cpp:4944
 msgid " and "
 msgstr " 和 "
 
-#: launcher.cpp:4945
+#: launcher.cpp:4947
 msgid "%ls Its DLL is NVIDIA's, under NVIDIA's RTX SDK license, so it is not in the download.\n\nAscension-R can download %ls from NVIDIA's own DLSS repository on GitHub (github.com/NVIDIA/DLSS), check it against the SHA-256 Ascension-R keeps and NVIDIA's signature, and put it in the dlss folder beside the program. Nothing else is sent or installed."
 msgstr "%ls其 DLL 属于 NVIDIA，受 NVIDIA RTX SDK 许可证约束，因此不包含在下载内容中。\n\nAscension-R 可以从 NVIDIA 在 GitHub 上的官方 DLSS 仓库（github.com/NVIDIA/DLSS）下载 %ls，根据 Ascension-R 保存的 SHA-256 和 NVIDIA 的签名进行校验，并放入程序旁的 dlss 文件夹中。不会发送或安装任何其他内容。"
 
-#: launcher.cpp:4949
+#: launcher.cpp:4951
 msgid "NVIDIA DLSS frame generation makes a frame between each two with NVIDIA's own model, on GeForce RTX 40 and newer cards."
 msgstr "NVIDIA DLSS 帧生成使用 NVIDIA 自己的模型在每两帧之间生成一帧，适用于 GeForce RTX 40 及更新的显卡。"
 
-#: launcher.cpp:4951
+#: launcher.cpp:4953
 msgid "NVIDIA DLSS builds the picture with NVIDIA's own model on GeForce RTX and other NVIDIA RTX cards."
 msgstr "NVIDIA DLSS 在 GeForce RTX 及其他 NVIDIA RTX 显卡上使用 NVIDIA 自己的模型构建画面。"
 
-#: launcher.cpp:4962
+#: launcher.cpp:4964
 msgid "NVIDIA DLSS (beta)"
 msgstr "NVIDIA DLSS（测试版）"
 
-#: launcher.cpp:4964 launcher.cpp:4971
+#: launcher.cpp:4966 launcher.cpp:4973
 msgid "Download NVIDIA DLSS?"
 msgstr "下载 NVIDIA DLSS？"
 
 #. toast
-#: launcher.cpp:5018
+#: launcher.cpp:5020
 msgid "The game's code is still being built"
 msgstr "游戏代码仍在编译中"
 
 #. toast_bad
-#: launcher.cpp:5037
+#: launcher.cpp:5039
 msgid "Multiplayer could not start"
 msgstr "多人游戏无法启动"
 
 #. toast
-#: launcher.cpp:5043 launcher.cpp:5442
+#: launcher.cpp:5045 launcher.cpp:5444
 msgid "Saved"
 msgstr "已保存"
 
 #. pick_file
-#: launcher.cpp:5066
+#: launcher.cpp:5068
 msgid "Choose rpcs3.exe"
 msgstr "选择 rpcs3.exe"
 
 #. toast
-#: launcher.cpp:5071
+#: launcher.cpp:5073
 msgid "Now choose the game's license file (.rap)"
 msgstr "现在请选择游戏的许可证文件（.rap）"
 
 #. pick_file
-#: launcher.cpp:5074
+#: launcher.cpp:5076
 msgid "The game's license file"
 msgstr "游戏的许可证文件"
 
 #. pick_file
-#: launcher.cpp:5074
+#: launcher.cpp:5076
 msgid "License file (*.rap)"
 msgstr "许可证文件 (*.rap)"
 
 #. toast
-#: launcher.cpp:5092
+#: launcher.cpp:5094
 msgid "Defaults back: Save or Play keeps them"
 msgstr "已恢复默认：点击“保存”或“开始游戏”即可保留"
 
-#: launcher.cpp:5503
+#: launcher.cpp:5505
 msgid "Multiplayer: cannot find gowa-host: is the address right?"
 msgstr "多人游戏：找不到 gowa-host：地址是否正确？"
 
-#: launcher.cpp:5522
+#: launcher.cpp:5524
 msgid "Compiling the game's code"
 msgstr "正在编译游戏代码"
 
 #. snprintf
-#: launcher.cpp:5743 launcher.cpp:5744
+#: launcher.cpp:5745 launcher.cpp:5746
 msgid "ANR FG is Windows only"
 msgstr "ANR FG 仅支持 Windows"
 

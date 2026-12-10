@@ -14,6 +14,7 @@
 #include "ps3recomp/libs/system/cellSysutil.h"
 #include "ps3recomp/libs/codec/stb_image.h"
 #include "rsx_d3d12_backend.h"
+#include "ps3emu/ps3_settings.h"
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -92,6 +93,13 @@ static void notice_add(const PS3TrophySet* set, int id)
 {
     const PS3TrophyEntry* t = ps3_trophy_set_entry(set, id);
     if (!t) return;
+    /* [trophies] notices (the launcher's Trophies tab, "Trophy notices"): off, a trophy is still won, kept and listed
+     * in the launcher, with no notice over the game (issue #53). */
+    static const int notices = ps3_settings_bool("trophies", "notices", "GOWA_TROPHY_NOTICES", 1);
+    if (!notices) {
+        printf("[trophies] %s: won, no notice (trophies.notices off)\n", t->name);
+        return;
+    }
     static std::once_flag started;
     static int threaded;
     std::call_once(started, [] {

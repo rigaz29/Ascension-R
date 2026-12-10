@@ -79,7 +79,8 @@ problems further in.
   reach each other play through a third player's PC or a community node. The cheats are off in multiplayer. The
   badge above and the website show about how many players are online on Auto, counted every 20 minutes.
 - **Trophies:** read from the game's own trophy list, in the game's language. A notice over the picture for each one
-  won, a Trophies page in the launcher, and the platinum once every single-player trophy is won.
+  won (Trophy notices in the Trophies tab turns it off), a Trophies page in the launcher, and the platinum once every
+  single-player trophy is won.
 - **Saves:** backups kept before the game writes over a save.
 - **Mods:** a `mods` folder beside the settings, which the launcher's Mods tab opens. A mod's folder or `.zip` dropped in shows on the
   launcher's Mods tab, where each one is switched on or off and ordered. Its files are read in place of the game's,
