@@ -34,6 +34,7 @@ static const uint32_t CREATURE_HEALTH = 0x214, CREATURE_MAX_HEALTH = 0x218, CREA
 static double s_taken = 1.0;   /* what a hit on Kratos takes, of what it would */
 static double s_dealt = 1.0;   /* what his hits on enemies take; below 0, all their health */
 static int s_max_orbs, s_infinite_magic, s_infinite_rage, s_infinite_jumps;
+static double s_orbs_gain = 1.0;   /* what red orbs Kratos picks up count for, of what they would (issue #49) */
 static volatile LONG s_off;    /* gowa_cheats_off: none from now on, whatever the settings say */
 
 /* Objects live on the title's heap. Anything else in an attacker's register is not a creature. */
@@ -90,8 +91,8 @@ extern "C" void gowa_cheats_off(const char* why)
 {
     if (InterlockedExchange(&s_off, 1)) return;
     const int any = s_taken != 1.0 || s_dealt != 1.0 || s_max_orbs || s_infinite_magic || s_infinite_rage ||
-                    s_infinite_jumps;
-    s_taken = s_dealt = 1.0;
+                    s_infinite_jumps || s_orbs_gain != 1.0;
+    s_taken = s_dealt = s_orbs_gain = 1.0;
     s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = 0;
     if (any) fprintf(stderr, "[cheats] off until the game is started again: %s\n", why);
 }
@@ -106,6 +107,8 @@ extern "C" void gowa_cheats_apply(void)
     if (ps3_settings_ieq(dealt, "kill")) s_dealt = -1.0;
     else s_dealt = atof(dealt) < 1.0 ? 1.0 : atof(dealt) > 100.0 ? 100.0 : atof(dealt);
     s_max_orbs = ps3_settings_bool("cheats", "max_orbs", "GOWA_CHEAT_MAX_ORBS", 0);
+    const double gain = atof(ps3_settings_str("cheats", "orbs_gain", "GOWA_CHEAT_ORBS_GAIN", "1"));
+    s_orbs_gain = gain < 1.0 ? 1.0 : gain > 100.0 ? 100.0 : gain;
     s_infinite_magic = ps3_settings_bool("cheats", "infinite_magic", "GOWA_CHEAT_INFINITE_MAGIC", 0);
     s_infinite_rage = ps3_settings_bool("cheats", "infinite_rage", "GOWA_CHEAT_INFINITE_RAGE", 0);
     s_infinite_jumps = ps3_settings_bool("cheats", "infinite_jumps", "GOWA_CHEAT_INFINITE_JUMPS", 0);
@@ -115,6 +118,7 @@ extern "C" void gowa_cheats_apply(void)
     else if (s_dealt != 1.0) fprintf(stderr, "[cheats] Kratos's damage x%.2f\n", s_dealt);
     if (s_infinite_rage) fprintf(stderr, "[cheats] infinite rage\n");
     if (s_max_orbs) fprintf(stderr, "[cheats] max red orbs\n");
+    else if (s_orbs_gain != 1.0) fprintf(stderr, "[cheats] red orbs picked up x%g\n", s_orbs_gain);
     if (s_infinite_magic) fprintf(stderr, "[cheats] infinite magic and items\n");
     if (s_infinite_jumps) fprintf(stderr, "[cheats] infinite double jumps\n");
 }
@@ -139,6 +143,21 @@ extern "C" void gowa_cheat_hit(ppu_context* ctx, uint32_t)
 extern "C" void gowa_cheat_orbs(ppu_context* ctx, uint32_t)
 {
     if (s_max_orbs) ctx->fpr[31] = ctx->fpr[1];
+}
+
+/* A meter adding to its value (func_005AC070, any meter: get, add, set through its vtable), just before the add:
+ * r3 the meter, f1 its value now, f31 what comes in. Red orbs picked up come here (7.5, 1.5 or 2 a time in the
+ * first fight); a level's start and a loaded profile set the meter straight (func_00247F20 from 0x5AC484 and 0xA2720),
+ * not through this add, so what a save holds is never multiplied. The red orbs' meter is the one whose set,
+ * vtable +0x0C, is func_00247F20; only what comes in is scaled, never what is spent. */
+extern "C" void gowa_cheat_orb_gain(ppu_context* ctx, uint32_t)
+{
+    if (s_orbs_gain == 1.0 || ctx->fpr[31] <= 0.0 || !on_heap(ctx->gpr[3])) return;
+    const uint32_t vt = vm_read32(ctx->gpr[3]);
+    if (!vt || vt >= 0x10000000u) return;
+    const uint32_t opd = vm_read32(vt + 0x0C);
+    if (!opd || opd >= 0x10000000u || vm_read32(opd) != 0x00247F20u) return;
+    ctx->fpr[31] *= s_orbs_gain;
 }
 
 extern "C" void gowa_cheat_magic(ppu_context* ctx, uint32_t)

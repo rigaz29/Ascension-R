@@ -49,6 +49,8 @@
      "note": "func_00154460, a hit from a message: the same call, the same registers"},
     {"addr": "0x00247F7C", "fn": "gowa_cheat_orbs",
      "note": "func_00247F20, the red orbs' meter (tPowerUpMeter) setting its value: f31 the value, f1 its maximum, just read"},
+    {"addr": "0x005AC0B4", "fn": "gowa_cheat_orb_gain",
+     "note": "func_005AC070, a meter adding to its value, at the fadds: r3 the meter, f1 its value, f31 what comes in"},
     {"addr": "0x00249694", "fn": "gowa_cheat_magic",
      "note": "func_00249648, the magic meter (tMagicMeterPlayer) setting its value: f31 the value, f1 its maximum, just read"},
     {"addr": "0x002481BC", "fn": "gowa_cheat_rage",

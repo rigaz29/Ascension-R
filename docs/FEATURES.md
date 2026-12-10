@@ -334,9 +334,10 @@ The [note](notes/2026-11-11-audio-output.md) has the details.
 
 ## Cheats
 
-The launcher's Cheats tab: Damage to Kratos (half, a quarter or none), Kratos's damage (2x, 5x or one hit), Max red orbs,
-Infinite magic and items, Infinite rage and Infinite double jumps. All are off by default and hook the title's own code, its
-damage, its meters and its jump ([note](notes/2026-11-07-cheats.md)).
+The launcher's Cheats tab: Damage to Kratos (half, a quarter or none), Kratos's damage (2x, 5x or one hit), Max red
+orbs, Red orbs picked up (2x, 3x, 5x or 10x: only what comes in, never what a save holds), Infinite magic and items,
+Infinite rage and Infinite double jumps. All are off by default and hook the title's own code, its damage, its meters
+and its jump ([note](notes/2026-11-07-cheats.md)).
 
 ## Mods
 

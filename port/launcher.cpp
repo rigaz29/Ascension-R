@@ -217,6 +217,8 @@ static const char* const k_taken[] = { "1", "0.5", "0.25", "0" };
 static const char* const k_taken_n[] = { "Normal", "Half", "Quarter", "None" };
 static const char* const k_dealt[] = { "1", "2", "5", "kill" };
 static const char* const k_dealt_n[] = { "Normal", "2x", "5x", "One hit" };
+static const char* const k_orbs[] = { "1", "2", "3", "5", "10" };
+static const char* const k_orbs_n[] = { "Normal", "2x", "3x", "5x", "10x" };
 static const char* const k_dev[] = { "auto", "pad", "keyboard" };
 static const char* const k_dev_n[] = { "Controller and keyboard", "Controller only", "Keyboard only" };
 static const char* const k_dev_s[] = { "Auto", "Controller", "Keyboard" };
@@ -372,6 +374,8 @@ static Opt s_opt[] = {
       "How much his hits take from an enemy. One hit: all of its health." },
     { T_CHEATS, "cheats", "max_orbs", "off", "Max red orbs", 1, SW,
       "The red orbs are held at the most the game allows, 1,000,000. A save made with this on keeps them." },
+    { T_CHEATS, "cheats", "orbs_gain", "1", "Red orbs picked up", 0, LIST(k_orbs, k_orbs_n), k_orbs_n,
+      "Each red orb Kratos picks up counts this many times. What he spends and what a save holds stay as they are." },
     { T_CHEATS, "cheats", "infinite_magic", "off", "Infinite magic and items", 1, SW,
       "The magic and item meters stay full." },
     { T_CHEATS, "cheats", "infinite_rage", "off", "Infinite rage", 1, SW,

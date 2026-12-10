@@ -15,12 +15,14 @@
  * copy's first vertex in its table (native/spu_edge_gpulight.c). 7: gowa_edge_prop, a mod's proportions
  * (port/edge_prop.c). 8: the multiplayer's hooks (port/online.cpp). 9: the Unlock FPS and MLAA path guards in the
  * data. 10: gowa_vram_manager and gowa_vram_manager_works, the VRAM manager's frames counted (port/vram_guard.cpp).
- * 11: gowa_vram_budget and gowa_vram_budget_init, a reserve in the VRAM pool for the levels' loads (port/vram_guard.cpp). */
-#define GAME_MODULE_ABI 12
+ * 11: gowa_vram_budget and gowa_vram_budget_init, a reserve in the VRAM pool for the levels' loads (port/vram_guard.cpp).
+ * 12: gowa_sound_stop (port/sound_fix.cpp). 13: gowa_cheat_orb_gain, the red orbs picked up (port/cheats.cpp). */
+#define GAME_MODULE_ABI 13
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
-    X(gowa_cheat_damage) X(gowa_cheat_hit) X(gowa_cheat_jump) X(gowa_cheat_magic) X(gowa_cheat_orbs) X(gowa_cheat_rage)       \
+    X(gowa_cheat_damage) X(gowa_cheat_hit) X(gowa_cheat_jump) X(gowa_cheat_magic) X(gowa_cheat_orb_gain) X(gowa_cheat_orbs)   \
+    X(gowa_cheat_rage)                                                                                                        \
     X(gowa_poll_wait) X(gowa_wide_aspect) X(gowa_wide_fov) X(gowa_wide_framing)                                               \
     X(lv2_syscall) X(ppu_stdcx64) X(ppu_stwcx32) X(ppu_timebase_now) X(ps3_hle_call) X(ps3_indirect_call)                     \
     X(rsx_d3d12_kept_publish) X(rsx_d3d12_register_vertex_ring) X(rsx_d3d12_vertex_pass_publish) X(rsx_d3d12_vertex_pass_set) \
