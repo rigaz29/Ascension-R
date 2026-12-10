@@ -169,6 +169,8 @@ def main(argv):
                 share_tus_profile(tus, name_a, name_b)
             env_b = dict(env, PS3_NP_ONLINE_ID=name_b, PS3_NET_P2P_PORT="3659",
                          PS3_HDD1_ROOT=os.path.abspath(os.path.join(a.out, "hdd1-b")).replace("\\", "/"))
+            if env.get("PAD_FILE_B"):   # the second game's own closed-loop input (cellPad.c PAD_FILE)
+                env_b["PAD_FILE"] = env["PAD_FILE_B"]
             print("[mp_local] second player %s, dev_hdd0 %s, P2P port 3659, no mods, its own shader cache" %
                   (name_b, hdd0_b), flush=True)
             time.sleep(3)
