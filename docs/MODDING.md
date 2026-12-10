@@ -6,9 +6,34 @@ mod runs as a program.
 
 ## Where mods go
 
-- `mods\` beside `Ascension-R.exe`, or `build\mods\` in a build from source. `[mods] folder` in the settings names
-  another one. The Mods tab's **Open folder** makes the folder if it is not there yet.
+- `mods\` beside the settings: `%LOCALAPPDATA%\Ascension-R\mods`, beside `Ascension-R.exe` in a portable copy, or
+  `build\mods\` in a build from source. `[mods] folder` in the settings names another one. The Mods tab's **Open
+  folder** makes the folder if it is not there yet.
 - One folder or one `.zip` for each mod. A new one shows on the Mods tab, switched on, at the end of the list.
+
+## The mod tools
+
+`modtools` makes a mod's `.PATCH`, writes out every texture of the game and makes an upscaled pack of them (each is
+below). In a release, `modtools.bat` beside `Ascension-R.exe` runs it with the Kit's own Python: open a command prompt
+in that folder (type `cmd` in the Explorer's address bar there) and give it the command, for example
+
+```
+modtools extract textures-all
+```
+
+It finds your game and its update where the launcher set them up, so `--game` and `--updates` are only for another
+copy. In a build from source the same commands go to `python scripts\modtools.py`.
+
+`upscale` needs Pillow and NumPy, which the Kit's Python cannot take (it is the embeddable kind, without pip). Give it
+a Python of your own, from python.org or one you have already:
+
+```
+<your python.exe> -m pip install pillow numpy
+set MODTOOLS_PYTHON=<your python.exe>
+modtools upscale textures-all "%LOCALAPPDATA%\Ascension-R\mods\Upscaled"
+```
+
+`MODTOOLS_PYTHON` holds for that command prompt; `modtools.bat` runs the tools with it in place of the Kit's.
 
 ## A mod's layout
 
@@ -99,15 +124,15 @@ change; the Mods tab says what the last start made of each mod.
 loads it, the way its updates change their WADs, so a mod can bring that instead:
 
 ```
-python scripts\modtools.py patch <the mod's whole R_HERO00.AS> WAD/PS3_BE/R_HERO00.AS MyMod\archive
+modtools patch <the mod's whole R_HERO00.AS> WAD/PS3_BE/R_HERO00.AS MyMod\archive
 ```
 
-writes `MyMod\archive\WAD\PS3_BE\R_HERO00.AS.PATCH` and `R_HERO00.AS.PATCH.base` (the Kit's Python is
-`kit\python\python.exe`, its scripts `kit\scripts\`). The patch takes the ranges the mod's file has at the same place
-as the game's from the game's, and the rest from its own data: the body above is a 22.6 MB patch, the WAD that goes
-with it, 11.8 MB whole, 476 bytes. The script reads the game's file from the newest update that brings it whole, else
-from the disc's archives (`--game` names the disc's `PS3_GAME` folder, `--updates` the updates' `USRDIR`), and checks
-that the patch gives the mod's file back before it writes it.
+writes `MyMod\archive\WAD\PS3_BE\R_HERO00.AS.PATCH` and `R_HERO00.AS.PATCH.base` (`modtools` as in [The mod
+tools](#the-mod-tools)). The patch takes the ranges the mod's file has at the same place as the game's from the game's,
+and the rest from its own data: the body above is a 22.6 MB patch, the WAD that goes with it, 11.8 MB whole, 476 bytes.
+The script reads the game's file from the newest update that brings it whole, else from the disc's archives, those the
+game plays (`--game` names another `PS3_GAME` folder, `--updates` another `USRDIR`), and checks that the patch gives the
+mod's file back before it writes it.
 
 - **The `.base`** names the game's file the patch was made for: its size and SHA-1. As the game starts, the packer
   checks it against the game's own file, the one the patch would go over, and leaves the patch out when it is
@@ -204,22 +229,23 @@ MyMod\
   often bigger than the one the dump caught while playing; the port gives the others the same picture.
 
   ```
-  python scripts\modtools.py extract textures-all
+  modtools extract textures-all
   ```
 
-  (`--game` names the game's `PS3_GAME` folder and `--updates` its updates' `USRDIR`, where they are not the tree's
-  own.) What it cannot have are textures the game makes as it runs, and its other formats (A8R8G8B8, B8, X16); for
+  (it reads the game the launcher set up; `--game` names another `PS3_GAME` folder and `--updates` another
+  `USRDIR`.) What it cannot have are textures the game makes as it runs, and its other formats (A8R8G8B8, B8, X16); for
   those, play with the dump on and run `upscale` on that dump too.
 - **An upscaled pack of your own: `modtools.py upscale`.** On the extract, or on a dump made with **Write out the
   game's textures** on through the parts you want sharper:
 
   ```
-  python -m pip install pillow numpy
-  python scripts\modtools.py upscale <the textures-dump or extract folder> mods\Upscaled
+  modtools upscale <the textures-dump or extract folder> "%LOCALAPPDATA%\Ascension-R\mods\Upscaled"
   ```
 
+  (with a Python of your own that has Pillow and NumPy: [The mod tools](#the-mod-tools)).
+
   It makes each colour texture, normal map and texture with transparency in the dump twice as big (`--scale 3` or `4`
-  for more), as a DDS with its chain (BC1, or BC3 with alpha), into `mods\Upscaled\textures`, with a `mod.ini`.
+  for more), as a DDS with its chain (BC1, or BC3 with alpha), into `Upscaled\textures`, with a `mod.ini`.
   Masks, the font, copies of the frame, one-colour textures and ones under 64 texels a side (`--min-side`) are left
   out, and it says how many of each. Textures with the same texels are made once and the others named in
   `aliases.txt`. A texture that repeats is padded with its other side before upscaling, another with its own edge
@@ -231,7 +257,7 @@ MyMod\
   `{in_dir}`/`{out_dir}` for a folder of pictures at once (or `{in}`/`{out}` for one, `{scale}` the scale):
 
   ```
-  python scripts\modtools.py upscale <dump> mods\Upscaled --upscaler "C:\tools\realesrgan\realesrgan-ncnn-vulkan.exe -i {in_dir} -o {out_dir} -s 4 -n ultrasharp-4x"
+  modtools upscale <dump> mods\Upscaled --upscaler "C:\tools\realesrgan\realesrgan-ncnn-vulkan.exe -i {in_dir} -o {out_dir} -s 4 -n ultrasharp-4x"
   ```
 
   The model matters more than anything else here. Tried on the first levels' textures with realesrgan-ncnn-vulkan:
@@ -258,8 +284,8 @@ MyMod\
   ```
 
   A texture the folder has a picture of its own for keeps that one. A line whose picture is not in the folder, or
-  outside it, is left out, and the log says how many were and why the first one was. `python scripts\modtools.py
-  textures MyMod\textures` folds the pictures that are one file, byte for byte, into the list: the first by name
+  outside it, is left out, and the log says how many were and why the first one was. `modtools textures
+  MyMod\textures` folds the pictures that are one file, byte for byte, into the list: the first by name
   stays, the others' files go.
 - **Copies.** The game keeps many textures in more than one copy: whole, in an archive's stream or a WAD, and in a
   level's WAD as their levels from level 2 down, which it draws with as a texture of their own size until the whole

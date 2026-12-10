@@ -3,6 +3,8 @@
     modtools.py textures <the mod's textures folder> [--dry-run]
     modtools.py patch <the mod's whole file> <the entry> <the mod's archive folder> [--game <the game's folder>]
     modtools.py extract <a folder> [--game <the game's PS3_GAME folder>] [--updates <its updates' USRDIR>]
+
+In a release, modtools.bat beside Ascension-R.exe runs it with the Kit's own Python: modtools extract textures-all.
     modtools.py upscale <the textures dump> <the mod's folder> [--scale 2] [--upscaler lanczos|"<command>"] [...]
 
 textures: pictures that are one file byte for byte, kept once. The first by name stays; each other one's id goes
@@ -14,8 +16,9 @@ bring theirs: the ranges the mod's file has in common with the game's, at the sa
 the rest from the patch. The game puts it over its file as it loads it. Written into the archive folder at the
 entry's path, with <entry>.PATCH.base beside it: the game's file it is made for (its size and SHA-1), which
 modpack.py checks, leaving the patch out for a game whose file is another. The game's file is the newest update's
-that brings it whole, else the disc's: --game names the disc's PS3_GAME folder (default the tree's vfs\\PS3_GAME) and
---updates the updates' USRDIR (default the tree's gamedata\\dev_hdd0\\game\\<title>\\USRDIR).
+that brings it whole, else the disc's: --game names the disc's PS3_GAME folder and --updates the updates' USRDIR. By
+default both are the ones the game plays (game_paths): its settings file's [paths] vfs and hdd0, else the links the
+launcher makes beside that file, else the tree's own vfs\\PS3_GAME and gamedata\\dev_hdd0\\game\\<title>\\USRDIR.
 
 extract: every DXT texture of the game's files (the disc's archives, its updates over them: an update's whole file,
 or its .PATCH over the file it is made for), each as a DDS of its first level named as the dump names it,
@@ -60,6 +63,79 @@ MIN_COPY = 32       # a stretch in common shorter than this between two of the p
 
 class ModError(Exception):
     pass
+
+
+# ---------------------------------------------------------------------------
+# the game the port plays
+# ---------------------------------------------------------------------------
+
+def settings_file(root=None, local=None):
+    """The settings file Ascension-R.exe reads (port/main.cpp, default_settings_path): beside the program when one is
+    there, or the folder is a portable copy (portable.txt), else %LOCALAPPDATA%\\Ascension-R's. The program is beside
+    the kit folder in a release, in build\\ in a tree. None when there is none."""
+    root = root or gt.ROOT
+    local = os.environ.get("LOCALAPPDATA", "") if local is None else local
+    for d in (os.path.dirname(root), os.path.join(root, "build")):
+        if not os.path.isfile(os.path.join(d, "Ascension-R.exe")):
+            continue
+        if any(os.path.isfile(os.path.join(d, f)) for f in ("ascension-r.ini", "gowa.ini", "portable.txt")):
+            return next((p for p in (os.path.join(d, f) for f in ("ascension-r.ini", "gowa.ini"))
+                         if os.path.isfile(p)), None)
+        ini = os.path.join(local, "Ascension-R", "ascension-r.ini") if local else ""
+        return ini if ini and os.path.isfile(ini) else None
+    return None
+
+
+def settings_paths(ini):
+    """[paths] vfs and hdd0 of a settings file, each None when it has none."""
+    vals = {}
+    section = None
+    with open(ini, encoding="utf-8-sig", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line[0] in ";#":
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip().lower()
+            elif section == "paths" and "=" in line:
+                k, v = line.split("=", 1)
+                v = v.strip().strip('"')
+                if v:
+                    vals[k.strip().lower()] = os.path.join(os.path.dirname(ini), v)   # one that is whole stays whole
+    return vals.get("vfs"), vals.get("hdd0")
+
+
+def game_paths(root=None, local=None):
+    """The disc's PS3_GAME folder and its updates' USRDIR the game plays (either None when there is none): its settings
+    file's [paths] vfs and hdd0, else the links the launcher makes beside that file (vfs\\PS3_GAME,
+    gamedata\\dev_hdd0\\game\\<title>), else the tree's own folders."""
+    root = root or gt.ROOT
+    places = []
+    ini = settings_file(root, local)
+    if ini:
+        vfs, hdd0 = settings_paths(ini)
+        here = os.path.dirname(ini)
+        places.append((vfs or os.path.join(here, "vfs"), hdd0 or os.path.join(here, "gamedata", "dev_hdd0")))
+    places.append((os.path.join(root, "vfs"), os.path.join(root, "gamedata", "dev_hdd0")))
+    game = updates = None
+    for vfs, hdd0 in places:
+        g = os.path.join(vfs, "PS3_GAME")
+        if game is None and os.path.isdir(os.path.join(g, "USRDIR")):
+            game = g
+        if updates is None:
+            updates = next((u for u in (os.path.join(hdd0, "game", t, "USRDIR") for t in gt.TITLES)
+                            if os.path.isfile(os.path.join(u, "PATCHES"))), None)
+    return game, updates
+
+
+def game_and_updates(args):
+    """--game and --updates, each the one the game plays where it is not given."""
+    game, updates = game_paths()
+    game = args.game or game
+    if not game:
+        raise ModError("the game's folder is not known: start the game once from the launcher, or name its PS3_GAME "
+                       "folder with --game")
+    return game, args.updates or updates
 
 
 # ---------------------------------------------------------------------------
@@ -212,10 +288,8 @@ def cmd_patch(args):
     entry = entry_name(args.entry)
     if entry.endswith(".PATCH"):
         raise ModError("the entry is the game's file's name, without .PATCH")
-    disc = os.path.join(args.game or os.path.join(gt.ROOT, "vfs", "PS3_GAME"), "USRDIR")
-    updates = args.updates or next((u for u in (os.path.join(gt.ROOT, "gamedata", "dev_hdd0", "game", t, "USRDIR")
-                                                for t in gt.TITLES)
-                                    if os.path.isfile(os.path.join(u, "PATCHES"))), None)
+    game, updates = game_and_updates(args)
+    disc = os.path.join(game, "USRDIR")
     found = newest_whole(entry, disc, updates)
     if not found:
         raise ModError("neither the game's archives (%s) nor its updates (%s) have %s" % (disc, updates, entry))
@@ -510,13 +584,10 @@ def dds_of_level(fmt, w, h, level):
 
 
 def cmd_extract(args):
-    game = args.game or os.path.join(gt.ROOT, "vfs", "PS3_GAME")
+    game, updates = game_and_updates(args)
     disc = os.path.join(game, "USRDIR") if os.path.isdir(os.path.join(game, "USRDIR")) else game
     if not os.path.isdir(disc) or not any(f.upper().endswith(".PSARC") for f in os.listdir(disc)):
         raise ModError("no game's archives in %s (--game: the game's PS3_GAME folder)" % disc)
-    updates = args.updates or next((u for u in (os.path.join(gt.ROOT, "gamedata", "dev_hdd0", "game", t, "USRDIR")
-                                                for t in gt.TITLES)
-                                    if os.path.isfile(os.path.join(u, "PATCHES"))), None)
     os.makedirs(args.out, exist_ok=True)
     print("the disc's archives in %s; its updates %s" % (disc, updates or "not found: the disc's textures alone"))
     # Each texture's biggest copies (its other copies take their pictures through the port's table of copies), each
@@ -567,6 +638,14 @@ def imaging():
         import numpy
         from PIL import Image
     except ImportError:
+        here = os.path.dirname(sys.executable)
+        if any(f.endswith("._pth") for f in os.listdir(here)):   # an embeddable Python, as the Kit's is: no pip
+            raise ModError("upscale needs Pillow and NumPy, which the Kit's own Python cannot take. Run it with a Python "
+                           "of your own (python.org, or one you have already):\n"
+                           "  <your python> -m pip install pillow numpy\n"
+                           "  <your python> \"%s\" upscale <dump> <mod folder>\n"
+                           "or set MODTOOLS_PYTHON to that python.exe, and modtools.bat uses it."
+                           % os.path.abspath(__file__))
         raise ModError("upscale needs Python with Pillow and NumPy: python -m pip install pillow numpy")
     if not hasattr(Image, "Resampling"):
         raise ModError("upscale needs Pillow 9.1 or newer: python -m pip install -U pillow")
@@ -899,12 +978,12 @@ def main(argv=None):
     q.add_argument("file", help="the mod's whole file")
     q.add_argument("entry", help="its name in the archives: /WAD/PS3_BE/R_HERO00.AS")
     q.add_argument("archive", help="the mod's archive folder")
-    q.add_argument("--game", help="the game's PS3_GAME folder (default: the tree's)")
-    q.add_argument("--updates", help="the game's updates' USRDIR (default: the tree's gamedata)")
+    q.add_argument("--game", help="the game's PS3_GAME folder (default: the one the game plays)")
+    q.add_argument("--updates", help="the game's updates' USRDIR (default: the ones the game plays)")
     x = sub.add_parser("extract", help="every texture of the game's files, as the dump names them, without playing")
     x.add_argument("out", help="the folder to write them into (for upscale)")
-    x.add_argument("--game", help="the game's PS3_GAME folder (default: the tree's vfs\\PS3_GAME)")
-    x.add_argument("--updates", help="the game's updates' USRDIR (default: the tree's gamedata)")
+    x.add_argument("--game", help="the game's PS3_GAME folder (default: the one the game plays)")
+    x.add_argument("--updates", help="the game's updates' USRDIR (default: the ones the game plays)")
     x.add_argument("--verbose", action="store_true", help="say each archive as it is read")
     u = sub.add_parser("upscale", help="a mod of the dumped textures made bigger, as DDS")
     u.add_argument("dump", help="the textures dump (textures-dump beside the settings)")

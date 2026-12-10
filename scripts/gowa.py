@@ -408,6 +408,10 @@ KIT_TEXT = {
         "The kit folder beside Ascension-R.exe holds what builds it: Python @KIT_PYTHON@, clang and lld @KIT_LLVM@, and the\n"
         "scripts and sources of this port and of ps3recomp. Keep it there.\n"
         "\n"
+        "modtools.bat, beside Ascension-R.exe, runs the port's mod tools with that Python: in a command prompt in this\n"
+        "folder, modtools extract textures-all writes every texture of your game into textures-all, for a pack of your\n"
+        "own (docs/MODDING.md in the port's repository says what each tool does).\n"
+        "\n"
         "\n",
     "@KIT_UPDATE@\n":
         "The launcher then builds the game's code again, once, for the new version. A Kit unpacked over an older one\n"
@@ -1957,6 +1961,8 @@ def cmd_package(args):
     if kit:
         kit_dir = os.path.join(stage, "kit")
         cmd_kit_tree(argparse.Namespace(out=kit_dir, replace=False))
+        # the mod tools with the Kit's Python (scripts/modtools.py; docs/MODDING.md)
+        shutil.copy2(os.path.join(ROOT, "packaging", "modtools.bat"), stage)
         shutil.copyfile(os.path.join(kit_dir, "python", "LICENSE.txt"), os.path.join(lic, "Python.txt"))
         for part in KIT_LLVM_LICENSES:
             src = os.path.join(kit_dir, "llvm", "LICENSE-%s.TXT" % part)

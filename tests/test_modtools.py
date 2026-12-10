@@ -138,6 +138,55 @@ class GameFolder(unittest.TestCase):
         self.assertFalse(Path(arc, "WAD", "PS3_BE", "NONE.AS.PATCH").exists())
 
 
+class TheGamePlayed(unittest.TestCase):
+    """--game and --updates by default: the game the port plays, as its settings file and the launcher's links say."""
+
+    def tree(self, d):
+        def mk(*parts, file=None):
+            p = os.path.join(d, *parts)
+            os.makedirs(p if file is None else os.path.dirname(p), exist_ok=True)
+            if file is not None:
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(file)
+            return p
+        return mk
+
+    def test_a_release_reads_the_settings_in_localappdata(self):
+        with tempfile.TemporaryDirectory() as d:
+            mk = self.tree(d)
+            kit = mk("Ascension-R [x]", "kit")
+            mk("Ascension-R [x]", "Ascension-R.exe", file="")
+            game = mk("Games", "GoW Ascension")
+            mk("Games", "GoW Ascension", "PS3_GAME", "USRDIR")
+            mk("local", "Ascension-R", "ascension-r.ini", file="; comment\n[paths]\nvfs = %s\n\n[display]\nvfs = no\n" % game)
+            upd = mk("local", "Ascension-R", "gamedata", "dev_hdd0", "game", "BCES01741", "USRDIR")
+            mk("local", "Ascension-R", "gamedata", "dev_hdd0", "game", "BCES01741", "USRDIR", "PATCHES", file="")
+            self.assertEqual(mt.game_paths(kit, os.path.join(d, "local")), (os.path.join(game, "PS3_GAME"), upd))
+
+    def test_a_portable_copy_and_the_links_beside_its_settings(self):
+        with tempfile.TemporaryDirectory() as d:
+            mk = self.tree(d)
+            kit = mk("rel", "kit")
+            mk("rel", "Ascension-R.exe", file="")
+            mk("rel", "portable.txt", file="")
+            mk("rel", "ascension-r.ini", file="[paths]\nhdd0 = saves\\hdd0\n")
+            game = mk("rel", "vfs", "PS3_GAME")
+            mk("rel", "vfs", "PS3_GAME", "USRDIR")
+            upd = mk("rel", "saves", "hdd0", "game", "BCUS98232", "USRDIR")
+            mk("rel", "saves", "hdd0", "game", "BCUS98232", "USRDIR", "PATCHES", file="")
+            mk("local", "Ascension-R", "ascension-r.ini", file="[paths]\nvfs = C:\\nowhere\n")
+            self.assertEqual(mt.game_paths(kit, os.path.join(d, "local")), (game, upd))
+
+    def test_none_set_up_the_trees_own(self):
+        with tempfile.TemporaryDirectory() as d:
+            mk = self.tree(d)
+            root = mk("tree")
+            game = mk("tree", "vfs", "PS3_GAME")
+            mk("tree", "vfs", "PS3_GAME", "USRDIR")
+            self.assertEqual(mt.game_paths(root, os.path.join(d, "local")), (game, None))
+            self.assertEqual(mt.game_paths(mk("empty"), os.path.join(d, "local")), (None, None))
+
+
 class Textures(unittest.TestCase):
     def test_pictures_that_are_one_file_fold_into_aliases(self):
         with tempfile.TemporaryDirectory() as d:
