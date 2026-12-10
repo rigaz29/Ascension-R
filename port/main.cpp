@@ -1272,8 +1272,11 @@ static void default_settings_path(char* out, size_t n, const char* argv0)
  * Played from the launcher, the game's output went to its console and went
  * with it: a session that ended by itself left nothing to read. When stdout
  * is a console (not a file or a pipe a script reads), stdout and stderr now go
- * to <the settings' folder>\logs\session-<date>-<time>.log, the five newest
- * kept, and the console says where. How the session ended is in it: "[rsx]
+ * to <the settings' folder>\logs\session-<date>-<time>.log, and the console
+ * says where. The log opens with the launcher, so the five newest that ran the
+ * game are kept and, apart from them, the two newest that only opened the
+ * launcher: opening it a few times (#76: an update, a report) had pushed the
+ * session a report was for out. How the session ended is in it: "[rsx]
  * window closed", "[sysPrxForUser] sys_process_exit", "[quit]", or a crash's
  * code, address and stack ([crash], crash_report).
  *
@@ -1293,28 +1296,62 @@ static char s_log_path[1100];
 
 static int log_name_cmp(const void* a, const void* b) { return strcmp((const char*)a, (const char*)b); }
 
-/* The four newest files in dir matching pat kept, so five with this session's;
- * their names sort by time. */
-static void session_prune(const char* dir, const char* pat_name)
+/* Whether a session's log ran the game, not only the launcher: the runner's first line comes after the launcher's
+ * lines, near the top. */
+static int session_ran_game(const char* path)
 {
-    static char names[256][64];
+    FILE* f = fopen(path, "rb");
+    if (!f) return 0;
+    static char buf[1 << 20];
+    const size_t n = fread(buf, 1, sizeof buf, f);
+    fclose(f);
+    static const char mark[] = "=== ps3recomp game runner ===";
+    const size_t m = sizeof mark - 1;
+    for (size_t i = 0; i + m <= n; i++)
+        if (buf[i] == '=' && !memcmp(buf + i, mark, m)) return 1;
+    return 0;
+}
+
+/* The session logs kept before this session's opens: the four newest that ran the game and the two newest that did
+ * not (so five and two, or four and three, with this one), and a .pad only beside a log kept. Their names sort by
+ * time. */
+static void session_prune(const char* dir)
+{
+    static char names[512][64];
     int n = 0;
     char pat[1200];
-    snprintf(pat, sizeof pat, "%s\\%s", dir, pat_name);
+    snprintf(pat, sizeof pat, "%s\\session-*.log", dir);
     WIN32_FIND_DATAA fd;
     HANDLE h = FindFirstFileA(pat, &fd);
     if (h != INVALID_HANDLE_VALUE) {
         do {
-            if (n < 256 && strlen(fd.cFileName) < 64) snprintf(names[n++], 64, "%s", fd.cFileName);
+            if (n < 512 && strlen(fd.cFileName) < 64) snprintf(names[n++], 64, "%s", fd.cFileName);
         } while (FindNextFileA(h, &fd));
         FindClose(h);
     }
     qsort(names, (size_t)n, sizeof names[0], log_name_cmp);
-    for (int i = 0; i + 4 < n; i++) {
+    int games = 0, launchers = 0;
+    for (int i = n - 1; i >= 0; i--) {
         char p[1200];
         snprintf(p, sizeof p, "%s\\%s", dir, names[i]);
+        const int ran = session_ran_game(p);
+        if (ran ? games++ < 4 : launchers++ < 2) continue;
         DeleteFileA(p);
     }
+    snprintf(pat, sizeof pat, "%s\\session-*.pad", dir);
+    h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        char log[1200];
+        snprintf(log, sizeof log, "%s\\%s", dir, fd.cFileName);
+        const size_t len = strlen(log);
+        if (len < 4) continue;
+        memcpy(log + len - 4, ".log", 4);
+        if (GetFileAttributesA(log) != INVALID_FILE_ATTRIBUTES) continue;
+        memcpy(log + len - 4, ".pad", 4);
+        DeleteFileA(log);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
 }
 
 static void session_log(const char* settings_path)
@@ -1329,8 +1366,7 @@ static void session_log(const char* settings_path)
     if (sl) sl[1] = 0; else dir[0] = 0;
     strncat(dir, "logs", sizeof dir - strlen(dir) - 1);
     CreateDirectoryA(dir, NULL);
-    session_prune(dir, "session-*.log");
-    session_prune(dir, "session-*.pad");
+    session_prune(dir);
     SYSTEMTIME st;
     GetLocalTime(&st);
     snprintf(s_log_path, sizeof s_log_path, "%s\\session-%04u%02u%02u-%02u%02u%02u.log", dir, st.wYear, st.wMonth,

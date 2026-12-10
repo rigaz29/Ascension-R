@@ -757,6 +757,34 @@ static void hide_ips(std::string& s)
     }
 }
 
+/* The update's folder in a "Game: ..., its update 01.12 in <folder>" line (system_text, written at each session's
+ * start too): the target of the launcher's link, which the settings do not name, and by the time of a report the link
+ * may point elsewhere or be gone (#76 showed the player's RPCS3 folder). A folder still named by a drive or a share
+ * becomes <update folder>. */
+static void hide_update_folder(std::string& s)
+{
+    static const std::string game = "Game: ";
+    for (size_t p = 0; (p = s.find(game, p)) != std::string::npos;) {
+        size_t e = s.find('\n', p);
+        if (e == std::string::npos) e = s.size();
+        size_t end = e;
+        while (end > p && s[end - 1] == '\r') end--;
+        size_t u = s.find(", its update ", p);
+        if (u == std::string::npos || u >= end) u = s.find(", no update in ", p);
+        size_t in = u != std::string::npos && u < end ? s.find(" in ", u + 1) : std::string::npos;
+        if (in != std::string::npos && in < end) {
+            const size_t from = in + 4;
+            const bool drive = end - from >= 2 && s[from + 1] == ':';
+            const bool share = end - from >= 2 && (s[from] == '\\' || s[from] == '/') && s[from + 1] == s[from];
+            if (drive || share) {
+                s.replace(from, end - from, "<update folder>");
+                e = from + 15;
+            }
+        }
+        p = e;
+    }
+}
+
 static void hide_in(std::string& s)
 {
     hide_ips(s);
@@ -764,6 +792,7 @@ static void hide_in(std::string& s)
         for (size_t p = 0; (p = find_ci(s, h.first, p)) != std::string::npos; p += h.second.size())
             s.replace(p, h.first.size(), h.second);
     }
+    hide_update_folder(s);
     /* Any other account's folder: X:\Users\<name>. */
     static const std::string users = "users";
     for (size_t i = 0; (i = find_ci(s, users, i)) != std::string::npos;) {
