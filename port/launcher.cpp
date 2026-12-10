@@ -411,6 +411,8 @@ static Opt s_opt[] = {
       "this one, Triangle for Greek), and keeps it." },
     { T_SYSTEM, "system", "esc_quits", "off", "Esc closes the game", 1, SW,
       "Esc is not a PS3 button; off leaves it free." },
+    { T_SYSTEM, "system", "pad_quit", "on", "Select + Start closes the game", 1, SW,
+      "Held together for a second, the controller's Select and Start ask whether to close the game." },
     { T_SYSTEM, "system", "save_backups", "5", "Save backups", 0, LIST(k_bak, k_bak_n), k_bak_s,
       "Copies kept of a save before the game writes over it." },
     { T_SYSTEM, "system", "steady_audio", "on", "Steady audio", 1, SW,

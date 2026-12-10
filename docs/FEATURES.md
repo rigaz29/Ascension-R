@@ -308,6 +308,11 @@ Then A, B, X and Y stand where Cross, Circle, Square and Triangle are, and View 
 pictures, drawn by `scripts/button_icons.ps1`, in place of the game's button textures as a texture mod's are (below)
 ([note](notes/2026-11-18-mods-textures.md)).
 
+**Select + Start closes the game** (System tab, `system.pad_quit`, on): Select and Start held together for a second
+ask whether to close the game, over the picture as deleting a save asks, and Yes closes it as the window's close
+button does. Start reaches the game as it is pressed, so the game is usually in its own pause menu behind the
+question, and stays there on No. From the keyboard, **Esc closes the game** (`system.esc_quits`, off) does it at once.
+
 ## Sound
 
 The game's sound goes to Windows through WASAPI in shared mode, so the effects of Windows and of the sound card apply to
