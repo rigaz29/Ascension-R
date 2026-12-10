@@ -1802,33 +1802,50 @@ def kit_build_check(kit):
     The build goes into a folder named with accented letters, as a player's does when their Windows user name has
     them (it is in their AppData\\Local): two releases' Kits stopped there (issues #32 and #41) after this check had
     passed in plain letters. It shows where the code page is not UTF-8, as on this PC (cp1252): the Kit's Python
-    writes text in the code page unless it is told otherwise."""
+    writes text in the code page unless it is told otherwise.
+
+    The Kit itself runs from a folder with [ and ] in its name, a junction to it: a player's "God of War
+    [BCES01741]" made glob find none of the Kit's native sources and the DLL did not link (issue #82)."""
     import time
     root = os.path.join(ROOT, "logs", "kit-check")
+    link = os.path.join(root, "Ascension-R [kit]")
+
+    def unlink_kit():
+        if os.path.isjunction(link):
+            os.rmdir(link)   # the junction itself, not the Kit it points to
+
+    unlink_kit()
     shutil.rmtree(root, ignore_errors=True)
-    out = os.path.join(root, "Usuário é", "game-code")
+    os.makedirs(root)
+    subprocess.run(["cmd", "/c", "mklink", "/J", link, kit], check=True, stdout=subprocess.DEVNULL)
+    kit = link
+    out = os.path.join(root, "Usuário é [x]", "game-code")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("GOWA_", "PYTHON"))}
     env.update(GOWA_WORK=os.path.join(out, "work"), GOWA_ELF=need_elf())
     cmd = [os.path.join(kit, "python", "python.exe"), "-E", "-s", "-B", "-X", "utf8", os.path.join(kit, "scripts", "gowa.py"),
            "kit-build", "--out", out, "--keep-work"]
     say("the Kit as packaged builds the game's DLL, as the launcher has it do (about ten minutes)")
     t0 = time.monotonic()
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-                         env=env, cwd=kit, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
-    err, done, shown, last = "", False, -1, ""
-    for line in p.stdout:
-        if line.startswith("@progress"):
-            f = line.split(None, 3)
-            if int(f[1]) // 100 > shown:
-                shown = int(f[1]) // 100
-                say("  %3d%%  %s" % (int(f[1]) // 10, f[3].strip() if len(f) > 3 else ""))
-        elif line.startswith("@error "):
-            err = line[7:].strip()
-        elif line.startswith("@done"):
-            done = True
-        elif line.strip():
-            last = line.strip()
-    p.wait()
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                             errors="replace", env=env, cwd=kit,
+                             creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
+        err, done, shown, last = "", False, -1, ""
+        for line in p.stdout:
+            if line.startswith("@progress"):
+                f = line.split(None, 3)
+                if int(f[1]) // 100 > shown:
+                    shown = int(f[1]) // 100
+                    say("  %3d%%  %s" % (int(f[1]) // 10, f[3].strip() if len(f) > 3 else ""))
+            elif line.startswith("@error "):
+                err = line[7:].strip()
+            elif line.startswith("@done"):
+                done = True
+            elif line.strip():
+                last = line.strip()
+        p.wait()
+    finally:
+        unlink_kit()
     if not done:
         die("the Kit does not build the game's DLL: %s (%s)" % (err or "it stopped (%d): %s" % (p.returncode, last),
                                                                   os.path.join(out, "build.log")))
@@ -2037,12 +2054,18 @@ def kit_llvm():
     die("no clang-cl.exe and lld-link.exe: set llvm_bin in local.json")
 
 
+def glob_in(base, *parts, recursive=False):
+    """glob for parts under the folder base taken as it is: a player's folder can have [ and ] in its name ("God of
+    War [BCES01741]"), which glob reads as a set of letters and then finds nothing there (issue #82)."""
+    return glob.glob(os.path.join(glob.escape(base), *parts), recursive=recursive)
+
+
 def module_sources(out):
     """(kind, path) of every translation unit of the DLL, in the order CMake has them (PORT_GAME_MODULE)."""
     def listed(*pats):
         names = []
         for p in pats:
-            names += glob.glob(p)
+            names += glob_in(*p)
         return sorted(os.path.normpath(n) for n in names)
 
     gen = os.path.join(out, "generated_spu")
@@ -2054,12 +2077,12 @@ def module_sources(out):
     names = set(kit_native_sources()) | {"spu_g6_routines.c"}
     native = [os.path.join(out, "native", n) if n == "spu_g6_routines.c" else os.path.normpath(os.path.join(ROOT, "native", n))
               for n in sorted(names)]
-    spu = (generated + listed(os.path.join(spu_dir, "wwspm", "*.c"))
-           + listed(os.path.join(spu_dir, "jobmods", "*", "spu_recomp.c"), os.path.join(spu_dir, "jobmods", "jobmods_register.c"))
-           + listed(os.path.join(spu_dir, "picfrags", "*", "spu_recomp.c"), os.path.join(spu_dir, "picfrags", "pic_register.c"))
+    spu = (generated + listed((spu_dir, "wwspm", "*.c"))
+           + listed((spu_dir, "jobmods", "*", "spu_recomp.c"), (spu_dir, "jobmods", "jobmods_register.c"))
+           + listed((spu_dir, "picfrags", "*", "spu_recomp.c"), (spu_dir, "picfrags", "pic_register.c"))
            + native)
     return ([("c", os.path.join(ROOT, "port", "game_module.c"))]
-            + [("ppu", p) for p in listed(os.path.join(RECOMPILED, "*.c"), os.path.join(RECOMPILED, "*.cpp"))]
+            + [("ppu", p) for p in listed((RECOMPILED, "*.c"), (RECOMPILED, "*.cpp"))]
             + [("spu", p) for p in spu])
 
 
@@ -2104,7 +2127,7 @@ def module_flags(kind, src, pgo=None):
 
 def profile_runtime(llvm):
     """clang's profile runtime beside the Kit's clang (lib\\clang\\<version>\\lib\\windows), for the training build."""
-    libs = glob.glob(os.path.join(os.path.dirname(llvm), "lib", "clang", "*", "lib", "windows", "clang_rt.profile-x86_64.lib"))
+    libs = glob_in(os.path.dirname(llvm), "lib", "clang", "*", "lib", "windows", "clang_rt.profile-x86_64.lib")
     if len(libs) != 1:
         die("not one clang_rt.profile-x86_64.lib beside %s: %s" % (llvm, libs))
     return libs[0]
@@ -2113,11 +2136,11 @@ def profile_runtime(llvm):
 def module_headers_digest(out):
     """One digest of every header a translation unit can see, so an object is made again when one changes."""
     h = hashlib.sha256()
-    pats = [os.path.join(KIT_DIR, "**", "*.h"), os.path.join(ROOT, "port", "*.h"), os.path.join(ROOT, "native", "*.h"),
-            os.path.join(RECOMPILED, "*.h"), os.path.join(WORK, "spu", "**", "*.h"), os.path.join(out, "generated_spu", "**", "*.h"),
-            os.path.join(PS3RECOMP, "include", "**", "*.h"), os.path.join(PS3RECOMP, "runtime", "**", "*.h"),
-            os.path.join(PS3RECOMP, "libs", "video", "*.h")]
-    for p in sorted(set(n for pat in pats for n in glob.glob(pat, recursive=True))):
+    pats = [(KIT_DIR, "**", "*.h"), (ROOT, "port", "*.h"), (ROOT, "native", "*.h"),
+            (RECOMPILED, "*.h"), (WORK, "spu", "**", "*.h"), (out, "generated_spu", "**", "*.h"),
+            (PS3RECOMP, "include", "**", "*.h"), (PS3RECOMP, "runtime", "**", "*.h"),
+            (PS3RECOMP, "libs", "video", "*.h")]
+    for p in sorted(set(n for pat in pats for n in glob_in(*pat, recursive=True))):
         h.update(p.encode())
         with open(p, "rb") as f:
             h.update(hashlib.sha256(f.read()).digest())
@@ -2369,7 +2392,7 @@ def kit_native_sources(root=None):
     them by unpacking over it; in a source tree, all."""
     root = root or ROOT
     have = kit_files(root)
-    return sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, "native", "spu_*.c"))
+    return sorted(os.path.basename(p) for p in glob_in(root, "native", "spu_*.c")
                   if have is None or "native/" + os.path.basename(p) in have)
 
 
@@ -2992,9 +3015,9 @@ def cmd_kit_tree(args):
     rel.add(os.path.join("port", "game_module.c"))
     rel |= set(os.path.normpath(r) for r in KIT_PLAY)
     for d in KIT_PLAY_FOLDERS:
-        rel |= set(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, d, "*")) if os.path.isfile(p))
-    rel |= set(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(KIT_DIR, "**", "*"), recursive=True) if os.path.isfile(p))
-    rel |= set(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "native", "spu_*.c"))
+        rel |= set(os.path.relpath(p, ROOT) for p in glob_in(ROOT, d, "*") if os.path.isfile(p))
+    rel |= set(os.path.relpath(p, ROOT) for p in glob_in(KIT_DIR, "**", "*", recursive=True) if os.path.isfile(p))
+    rel |= set(os.path.relpath(p, ROOT) for p in glob_in(ROOT, "native", "spu_*.c")
                if os.path.basename(p) != "spu_g6_routines.c")   # written from the game at build time
     rel = sorted(os.path.normpath(r) for r in rel)
     bad = [r for r in rel if os.path.basename(r).lower() in KIT_NEVER or r.split(os.sep)[0] in check_repo.BAD_FOLDERS]
@@ -3042,7 +3065,7 @@ def cmd_kit_tree(args):
     missing = [n for n in KIT_LLVM_LICENSES if n not in have]
     if missing:
         say("not in the Kit yet: the LICENSE.TXT of %s (llvm-project, llvmorg-%s)" % (" and ".join(missing), ver))
-    inc = glob.glob(os.path.join(os.path.dirname(llvm), "lib", "clang", "*", "include"))
+    inc = glob_in(os.path.dirname(llvm), "lib", "clang", "*", "include")
     if len(inc) != 1:
         die("not one clang resource folder: %s" % inc)
     shutil.copytree(inc[0], os.path.join(out, "llvm", os.path.relpath(inc[0], os.path.dirname(llvm))))

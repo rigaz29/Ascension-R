@@ -7,7 +7,7 @@ Where the text is (docs/notes/2026-11-11-game-text.md): the MSGS_TXT table of R_
 from TPPS1.PSARC (1.06) to TPPS5.PSARC (1.11) replaces through a .WAD.PATCH, and the multiplayer R_LANG_<language>_MP
 the same way, with the same text. The game reads PATCHES, opens TPPS1 to TPPS<n>, and takes a .WAD.PATCH from the
 newest that has it. So `build` writes TPPS<n+1>.PSARC with both patches, and PATCHES holding n+1, as a mod: a folder
-of the mods folder (port/mods.h), its files\ laid out as USRDIR is, with a mod.ini. The game's folder is only read.
+of the mods folder (port/mods.h), its files\\ laid out as USRDIR is, with a mod.ini. The game's folder is only read.
 
 The export has a line for each line of text: `<id>.<k><TAB><text>`, k counting the entry's lines that have a letter.
 The subtitle cues (`[[S:...]]`), the `[[F:n]]` lines and lines of tokens alone stay out; `build` takes them from the
@@ -17,7 +17,7 @@ starting with # and empty lines skipped. `build` refuses a line that drops or ad
 that has a character the English text never uses (the font may lack it); curly quotes, dashes and the ellipsis
 become their ASCII forms. One line stays one line, so the table's counts stay right; `\\n` breaks a line inside one.
 
-A disc's text is in its update (RPCS3's dev_hdd0/game/<id>); its mod is no different, as files\ stands for whichever
+A disc's text is in its update (RPCS3's dev_hdd0/game/<id>); its mod is no different, as files\\ stands for whichever
 USRDIR the game reads. English is two
 languages to the game: EN, English (US), and EN-GB, English (UK); it shows the one the system language names.
 

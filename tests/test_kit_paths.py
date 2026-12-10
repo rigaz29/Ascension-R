@@ -46,5 +46,26 @@ class Shown(unittest.TestCase):
         self.assertNotIn("os.path.relpath(out, ROOT)", src)
 
 
+class Brackets(unittest.TestCase):
+    """A Kit in a folder with [ and ] in its name finds its files (issue #82): glob read "God of War [BCES01741]" as a
+    set of letters, found none of native/spu_*.c, and the game's DLL did not link."""
+
+    def test_the_native_sources_in_a_folder_with_brackets(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "God of War [BCES01741]", "kit")
+            os.makedirs(os.path.join(root, "native"))
+            for n in ("spu_edge_skin.c", "spu_g6_noise.c", "spu_edge_job.h"):
+                open(os.path.join(root, "native", n), "w").close()
+            with open(os.path.join(root, gowa.KIT_FILES), "w", encoding="utf-8") as f:
+                f.write("native/spu_edge_skin.c\nnative/spu_g6_noise.c\nnative/spu_edge_job.h\n")
+            self.assertEqual(gowa.kit_native_sources(root), ["spu_edge_skin.c", "spu_g6_noise.c"])
+            self.assertEqual(len(gowa.glob_in(os.path.join(d, "God of War [BCES01741]"), "kit", "native", "*.h")), 1)
+
+    def test_no_glob_takes_a_folder_unescaped(self):
+        src = (ROOT / "scripts" / "gowa.py").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"\bglob\.i?glob\((?!os\.path\.join\(glob\.escape)", src), [])
+
+
 if __name__ == "__main__":
     unittest.main()
