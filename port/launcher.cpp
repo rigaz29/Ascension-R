@@ -336,6 +336,10 @@ static Opt s_opt[] = {
       "Less input lag on NVIDIA GeForce GTX 900 and newer (beta): each frame starts as late as the GPU allows, so fewer "
       "frames wait their turn when the GPU is the slower part. Boost keeps the GPU's clocks up too. Not with frame "
       "generation. Takes effect at the next start." },   /* gpu_detect: shown with an NVIDIA GPU */
+    { T_GRAPHICS, "graphics", "anti_lag", "off", "AMD Anti-Lag 2", 1, SW,
+      "Less input lag on AMD Radeon RX 5000 and newer: each frame starts as late as the GPU allows, so fewer frames "
+      "wait their turn when the GPU is the slower part. Works with AMD FSR frame generation. Takes effect at the next "
+      "start." },   /* gpu_detect: shown with an AMD GPU (ps3recomp's rsx_al2.cpp) */
     { T_GRAPHICS, "graphics", "antialiasing", "smaa", "Anti-aliasing", 0, LIST(k_aa, k_aa_n), k_aa_s,
       "Smooths jagged edges after the game has drawn the frame. Costs next to nothing. AMD FSR scaling "
       "does this itself in play." },
@@ -1157,7 +1161,7 @@ static int gpu_first(IDXGIFactory6* f, DXGI_GPU_PREFERENCE pref, DXGI_ADAPTER_DE
 /* The GPU Windows calls fast and the one it calls low-power: what the renderer asks for
  * graphics.gpu, so the name shown is the one the game runs on. The same adapter twice is a PC with
  * one GPU, and the row is not shown. */
-static struct { char name[2][128]; char desc[1024]; int n; bool nvidia; } s_gpus;
+static struct { char name[2][128]; char desc[1024]; int n; bool nvidia, amd; } s_gpus;
 
 /* The Graphics card row's line, in the language shown. */
 static void gpu_desc(void)
@@ -1192,7 +1196,7 @@ static void gpu_detect(void)
 {
     s_gpus.n = 0;
     s_gpus.name[0][0] = 0;
-    s_gpus.nvidia = false;
+    s_gpus.nvidia = s_gpus.amd = false;
     IDXGIFactory6* f = NULL;
     if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&f))) && f) {
         DXGI_ADAPTER_DESC1 fast, low;
@@ -1200,16 +1204,20 @@ static void gpu_detect(void)
             WideCharToMultiByte(CP_UTF8, 0, fast.Description, -1, s_gpus.name[0], sizeof s_gpus.name[0], NULL, NULL);
             s_gpus.n = 1;
             s_gpus.nvidia = fast.VendorId == 0x10DE;
+            s_gpus.amd = fast.VendorId == 0x1002;
             if (gpu_first(f, DXGI_GPU_PREFERENCE_MINIMUM_POWER, &low) && memcmp(&fast.AdapterLuid, &low.AdapterLuid, sizeof(LUID))) {
                 WideCharToMultiByte(CP_UTF8, 0, low.Description, -1, s_gpus.name[1], sizeof s_gpus.name[1], NULL, NULL);
                 s_gpus.n = 2;
                 s_gpus.nvidia = s_gpus.nvidia || low.VendorId == 0x10DE;
+                s_gpus.amd = s_gpus.amd || low.VendorId == 0x1002;
             }
         }
         f->Release();
     }
     /* NVIDIA Reflex: only an NVIDIA GPU has it (a row set on stays in the file: the game says why it is off). */
     if (!s_gpus.nvidia) opt_find("graphics", "reflex")->tab = -1;
+    /* AMD Anti-Lag 2: only a Radeon has it (the same). */
+    if (!s_gpus.amd) opt_find("graphics", "anti_lag")->tab = -1;
     Opt* o = opt_find("graphics", "gpu");
     if (s_gpus.n == 2) gpu_desc();
     else o->tab = -1;
@@ -3009,7 +3017,10 @@ static void draw_play(void)
         swprintf(anr_tail, 48, TW(L" + ANR FG%hs%hs"), label.empty() ? "" : " ", label.c_str());
         const Opt* rx = opt_find("graphics", "reflex");
         const bool reflex = rx && rx->tab >= 0 && !ps3_settings_ieq(rx->cur, "off");
-        const wchar_t* tail = anr ? anr_tail : fgon ? L" + FSR frames" : dlssg ? L" + DLSS frames" : reflex ? L" + Reflex" : L"";
+        const Opt* al = opt_find("graphics", "anti_lag");
+        const bool al2 = al && al->tab >= 0 && ps3_settings_ieq(al->cur, "on");
+        const wchar_t* tail = anr ? anr_tail : fgon ? L" + FSR frames" : dlssg ? L" + DLSS frames" : reflex ? L" + Reflex"
+                            : al2 ? L" + Anti-Lag 2" : L"";
         wchar_t b[200];
         if (anr && s_anr_dl.running) {
             const long long total = s_anr_dl.p.total, done = s_anr_dl.p.done;

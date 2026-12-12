@@ -1948,6 +1948,7 @@ def cmd_package(args):
                     (os.path.join(third, "zstd", "LICENSE"), "Zstandard.txt"),
                     (os.path.join(third, "streamline", "license.txt"), "NVIDIA-Streamline.txt"),
                     (os.path.join(third, "streamline", "3rd-party-licenses.md"), "NVIDIA-Streamline-third-party.txt"),
+                    (os.path.join(third, "antilag2", "LICENSE.txt"), "AMD-Anti-Lag-2.txt"),
                     (os.path.join(ROOT, "third_party", "zlib", "LICENSE"), "zlib.txt"),
                     (os.path.join(ROOT, "third_party", "silkscreen", "OFL.txt"), "Silkscreen.txt"),
                     (os.path.join(ff, "COPYING.LGPLv2.1"), "FFmpeg-LGPL-2.1.txt"),
