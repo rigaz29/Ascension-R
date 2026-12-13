@@ -175,6 +175,11 @@ SRWLOCK s_lock = SRWLOCK_INIT;
 int s_state;                     /* 0 none (or it failed), 1 running (its variables in), 2 starting */
 std::string s_sig;               /* the settings of the node running or starting */
 HANDLE s_job;                    /* the node's: closed only by gowa_online_stop, so the node ends with this process */
+/* online\node.lock, open with no sharing while this process has a node (issue #80). Every Ascension-R of the same
+ * settings shares online\: a second one's node took other ports, wrote over game.env and tss.bin, cut node.log, and
+ * its node.stop (stop_locked) ended the first one's node too; each player was listed twice. So a node is started only
+ * by the process that holds the lock; the handle closes with the process however it ends. */
+HANDLE s_node_lock = INVALID_HANDLE_VALUE;
 std::vector<std::string> s_vars; /* the variables its game.env put in */
 char s_why[300];                 /* why the last start failed */
 HANDLE s_worker;                 /* the thread of a start under way */
@@ -323,6 +328,10 @@ void stop_locked(void)
         CloseHandle(s_job);
         s_job = NULL;
     }
+    if (s_node_lock != INVALID_HANDLE_VALUE) {
+        CloseHandle(s_node_lock);
+        s_node_lock = INVALID_HANDLE_VALUE;
+    }
     for (const std::string& v : s_vars) _putenv_s(v.c_str(), "");
     s_vars.clear();
     s_state = 0;
@@ -350,6 +359,17 @@ int start_with(const Args& a, char* why, size_t n)
     const int mode = a.mode;
     const std::wstring dir = a.dir;
     CreateDirectoryW(dir.c_str(), NULL);
+    /* The folder's node is this process's alone (s_node_lock): taken before any of its files is touched. */
+    struct Lock {
+        HANDLE h = INVALID_HANDLE_VALUE;
+        ~Lock() { if (h != INVALID_HANDLE_VALUE) CloseHandle(h); }
+    } lock;
+    lock.h = CreateFileW((dir + L"\\node.lock").c_str(), GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
+                         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    if (lock.h == INVALID_HANDLE_VALUE)
+        return fail(why, n, GetLastError() == ERROR_SHARING_VIOLATION
+                                ? "Multiplayer is on in another Ascension-R window: close that one first"
+                                : "Multiplayer: online\\node.lock could not be opened");
     const std::wstring env_file = dir + L"\\game.env", err_file = dir + L"\\node.error", out_file = dir + L"\\node.out";
     DeleteFileW(env_file.c_str());
     DeleteFileW(err_file.c_str());
@@ -433,6 +453,8 @@ int start_with(const Args& a, char* why, size_t n)
 
     AcquireSRWLockExclusive(&s_lock);
     s_job = job;   /* kept: the node ends with this process, or with gowa_online_stop */
+    s_node_lock = lock.h;   /* and the folder stays this process's until then */
+    lock.h = INVALID_HANDLE_VALUE;
     size_t at = 0;
     int vars = 0;
     while (at < env.size()) {
