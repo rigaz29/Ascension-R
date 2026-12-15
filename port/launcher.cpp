@@ -5036,9 +5036,20 @@ static void act(int id)
             if (kit_state() == 3) { toast_bad("No Kit folder to build the game's code with"); break; }
             if (kit_state() != 0) { s_tab = T_PLAY; kit_start(); break; }
 #endif
-            /* The second link, if only the first was made. */
-            if (s_game.g.state >= GAME_NO_ELF && GetFileAttributesW(s_game.link_hdd0) == INVALID_FILE_ATTRIBUTES)
-                game_link(s_game.link_hdd0, s_game.g.disc ? s_game.g.update : s_game.g.dir, NULL, 0);
+            /* The second link leads where the game was found: made if only the first was, and made again when it
+             * leads elsewhere. One left to an RPCS3 since moved or deleted had the game start from its disc without
+             * the update while the check above found the update in another RPCS3, and it hung at its first loading
+             * screen (issue #86). */
+            if (s_game.g.state >= GAME_NO_ELF) {
+                const wchar_t* second = s_game.g.disc ? s_game.g.update : s_game.g.dir;
+                wchar_t err[GAME_PATH_MAX + 64] = L"";
+                if (second[0] && !game_link(s_game.link_hdd0, second, err, sizeof err / sizeof err[0])) {
+                    swprintf(s_game.note, sizeof s_game.note / sizeof s_game.note[0], L"%ls", err);
+                    s_tab = T_PLAY;
+                    toast_bad("The game's folder could not be set");
+                    break;
+                }
+            }
             if (!save_all()) break;
             s_online_err[0] = 0;
             if (const char* p = gowa_online_problem()) {
