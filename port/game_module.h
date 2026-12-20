@@ -16,8 +16,9 @@
  * (port/edge_prop.c). 8: the multiplayer's hooks (port/online.cpp). 9: the Unlock FPS and MLAA path guards in the
  * data. 10: gowa_vram_manager and gowa_vram_manager_works, the VRAM manager's frames counted (port/vram_guard.cpp).
  * 11: gowa_vram_budget and gowa_vram_budget_init, a reserve in the VRAM pool for the levels' loads (port/vram_guard.cpp).
- * 12: gowa_sound_stop (port/sound_fix.cpp). 13: gowa_cheat_orb_gain, the red orbs picked up (port/cheats.cpp). */
-#define GAME_MODULE_ABI 13
+ * 12: gowa_sound_stop (port/sound_fix.cpp). 13: gowa_cheat_orb_gain, the red orbs picked up (port/cheats.cpp).
+ * 14: cellGcm_zpass_expect, a model's second copy (native/spu_edge_copy.c). */
+#define GAME_MODULE_ABI 14
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
@@ -32,7 +33,7 @@
     X(vm_read8) X(vm_read16) X(vm_read32) X(vm_read64) X(vm_write8) X(vm_write16) X(vm_write32) X(vm_write64)                 \
     X(gowa_vram_alloc) X(gowa_vram_cut) X(gowa_vram_move) X(gowa_vram_runs) X(gowa_vram_stream) X(gowa_vram_texture)    \
     X(gowa_vram_manager) X(gowa_vram_manager_works) X(gowa_vram_budget) X(gowa_vram_budget_init)                              \
-    X(gowa_edge_prop) X(gowa_game_log) X(gowa_online_pass) X(gowa_sam_ssl) X(gowa_tss_seen) X(gowa_sound_stop)
+    X(cellGcm_zpass_expect) X(gowa_edge_prop) X(gowa_game_log) X(gowa_online_pass) X(gowa_sam_ssl) X(gowa_tss_seen) X(gowa_sound_stop)
 
 /* The C runtime's, called by name. */
 #define GAME_MODULE_CRT(X) X(atexit) X(fputc) X(fwrite) X(memcmp) X(memcpy) X(memmove) X(sqrt) X(sqrtf)
