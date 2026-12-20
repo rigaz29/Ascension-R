@@ -1474,6 +1474,32 @@ static void env_default(const char* name, const char* value)
  * measured; they describe how libgcm and lv2 behave rather than that title, so
  * they are the starting point here. Check each when this title shows a problem
  * near it. */
+/* The folder, beside the settings, with an empty archive for each of the game's two archives of behind-the-scenes
+ * films that is not whole (game_films_stand_in); "" with both whole. */
+static std::string films_stand_in(void)
+{
+#ifdef _WIN32
+    const char* vfs = getenv("PS3_VFS_ROOT");
+    const char* title = getenv("PS3_TITLE");
+    const char* set = ps3_settings_path();
+    if (!vfs || !*vfs || !title || !set || !*set) return std::string();
+    const std::string game = std::string(vfs) + "\\PS3_GAME";
+    if (GetFileAttributesA(game.c_str()) == INVALID_FILE_ATTRIBUTES) return std::string();
+    char full[1100];
+    const DWORD k = GetFullPathNameA(set, sizeof full, full, NULL);
+    if (!k || k >= sizeof full) return std::string();
+    std::string out(full);
+    out.resize(out.find_last_of("\\/") + 1);
+    out += "films";
+    wchar_t g[GAME_PATH_MAX], o[GAME_PATH_MAX];
+    if (!MultiByteToWideChar(CP_ACP, 0, game.c_str(), -1, g, GAME_PATH_MAX) ||
+        !MultiByteToWideChar(CP_ACP, 0, out.c_str(), -1, o, GAME_PATH_MAX)) return std::string();
+    return game_films_stand_in(g, title, o) ? out : std::string();
+#else
+    return std::string();
+#endif
+}
+
 static void title_environment(int pack_mods)
 {
     /* Fire the flip handler when the flip completes, as hardware does, not when
@@ -1673,7 +1699,19 @@ static void title_environment(int pack_mods)
         if (pack_mods)
             gowa_textures_start(mods, ps3_settings_bool("mods", "dump_textures", "GOWA_DUMP_TEXTURES", 0)
                                           ? gowa_textures_dump_folder() : std::wstring());
-        env_default("PS3_MODS_DIRS", mods_dirs(mods).c_str());
+        std::string dirs = mods_dirs(mods);
+        if (const char* e = getenv("PS3_MODS_DIRS")) dirs = e;
+        /* After them, an empty archive for each of the behind-the-scenes films' two that is missing or broken: the
+         * game ends at its start without them (issues #25, #61, #89). */
+        if (pack_mods) {
+            const std::string f = films_stand_in();
+            if (!f.empty()) dirs += (dirs.empty() ? "" : "|") + f;
+        }
+#ifdef _WIN32
+        _putenv_s("PS3_MODS_DIRS", dirs.c_str());
+#else
+        setenv("PS3_MODS_DIRS", dirs.c_str(), 1);
+#endif
         env_default("GOWA_MOD_PROPORTIONS", mods_proportions(mods).c_str());
         if (!mods.mods.empty()) printf("[mods] %s\n", mods_summary(mods).c_str());
     }

@@ -1105,6 +1105,7 @@ static int game_status(wchar_t* b, size_t n)
 #ifdef PORT_GAME_MODULE
         if (s_kit.running) return kit_line(b, n);
 #endif
+        if (g.films_bad) { game_films_text(&g, b, n); return 0; }
         swprintf(b, n, TW(L"God of War: Ascension \x00B7 %ls \x00B7 %ls"), W(g.title_id), game_version());
         return 1;
     case GAME_OTHER_BUILD:
@@ -2935,6 +2936,8 @@ static void draw_play(void)
     } else if (s_game.g.state == GAME_OTHER_BUILD) {
         check_line(lx, y, lw, 0, s_game.g.other_version ? L"Game found, but not version 1.12"
                                                         : L"Game found, but another GOWA.elf");
+    } else if (s_game.g.films_bad) {
+        check_line(lx, y, lw, 0, L"Game found, without its extra films (System tab)");
     } else {
         wchar_t b[100];
         swprintf(b, 100, TW(L"Game found: %ls %ls"), s_game.g.title_id[0] ? W(s_game.g.title_id) : TW(L"GOWA.elf"), game_version());

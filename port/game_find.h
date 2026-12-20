@@ -44,10 +44,39 @@ struct GameInfo {
     int files, files_missing, files_wrong, base_bad;
     unsigned long long bytes_missing;
     char first_missing[64], first_wrong[64];
+    unsigned long long wrong_size, wrong_want;   /* first_wrong's bytes, and what they should be (0: not known) */
+    /* The behind-the-scenes films' archives (game_film_state) that are not as they should be, not counted in the ones
+     * above: the game plays without them. How many, the first one's name, its state and its bytes, as above. */
+    int films_bad, film_state;
+    char film[64];
+    unsigned long long film_size, film_want;
 };
 
 /* What GAME_INCOMPLETE is about, and what to install again, in a line for the player. */
 void game_files_text(const GameInfo* g, wchar_t* out, size_t n);
+
+/* USRDIR/EXTRASCIN1.PSARC and EXTRASCIN2.PSARC hold the behind-the-scenes films of the Extras menu and nothing else.
+ * The game opens both at its start and ends when one is missing or no archive (issues #25, #61, #89), so
+ * game_films_stand_in gives it an empty archive in the place of such a one. */
+enum { GAME_FILMS = 2 };
+enum FilmState {
+    FILM_OK,
+    FILM_MISSING,   /* not there */
+    FILM_BROKEN,    /* no archive: 0 bytes, a later part of a split copy, other data */
+    FILM_CUT,       /* an archive, but not all of it, or not the game's */
+};
+
+/* What the k-th (0, 1) of a title's two is in its folder (the one holding USRDIR); size and want (may be NULL): its
+ * bytes and what they should be, 0 when not known. */
+FilmState game_film_state(const wchar_t* dir, const char* title_id, int k, unsigned long long* size,
+                          unsigned long long* want);
+
+/* For each of the two that is not FILM_OK, an empty archive of its name in folder out (made when needed), and a line
+ * for the log. How many there are: 0, and out is not touched; -1, one could not be written. */
+int game_films_stand_in(const wchar_t* dir, const char* title_id, const wchar_t* out);
+
+/* GameInfo's films_bad in a line for the player. "" with none. */
+void game_films_text(const GameInfo* g, wchar_t* out, size_t n);
 
 /* Whether a file of the game's list ("USRDIR/TPPS1.PSARC", either slash, any case) comes with one of the game's
  * updates, 1.04 to 1.12: the TPPS archives and PATCHES, which names TPPS1 to TPPS5. Each update brings its own files

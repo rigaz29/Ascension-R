@@ -229,12 +229,160 @@ static void first_of(char* out, size_t n, const char* path)
     if (!out[0]) snprintf(out, n, "%s", path);
 }
 
+/* --- the behind-the-scenes films' archives --------------------------------------- */
+static const char* const k_films[GAME_FILMS] = { "USRDIR/EXTRASCIN1.PSARC", "USRDIR/EXTRASCIN2.PSARC" };
+
+/* An archive with one file of no bytes, /EXTRASCIN-STUB.TXT: what the disc's own TPPS.PSARC is. */
+static const unsigned char k_no_films[] = {
+    'P', 'S', 'A', 'R', 0, 1, 0, 4, 'z', 'l', 'i', 'b', 0, 0, 0, 0x60,   /* 1.4, zlib, the table's end */
+    0, 0, 0, 0x1e, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 2,                    /* an entry's bytes, entries, a block, paths */
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,                       /* the names: no MD5, */
+    0, 0, 0, 0, 0, 0, 0, 0, 0x13, 0, 0, 0, 0, 0x60,                       /* block 0, 19 bytes at 0x60 */
+    0xdc, 0xc1, 0xd7, 0x8c, 0xe7, 0x86, 0xc2, 0xd0, 0x8e, 0x39, 0x4b, 0xed, 0x88, 0x80, 0xf8, 0x26,   /* its name's MD5, */
+    0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x73,                          /* block 1, 0 bytes at 0x73 */
+    0, 0x13, 0, 0,                                                        /* the blocks' packed bytes */
+    '/', 'E', 'X', 'T', 'R', 'A', 'S', 'C', 'I', 'N', '-', 'S', 'T', 'U', 'B', '.', 'T', 'X', 'T',
+};
+
+static int film_of(const char* rel)
+{
+    for (int k = 0; k < GAME_FILMS; k++)
+        if (!_stricmp(rel, k_films[k])) return k;
+    return -1;
+}
+
+static unsigned long long be_n(const unsigned char* p, int n)
+{
+    unsigned long long v = 0;
+    while (n--) v = v << 8 | *p++;
+    return v;
+}
+
+/* Where a PSARC's last file ends by its table of contents: the size of a whole one. 0: not an archive, or one cut
+ * within its table. */
+static unsigned long long psarc_end(const wchar_t* path)
+{
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    unsigned char h[32];
+    DWORD got = 0;
+    unsigned long long end = 0;
+    if (ReadFile(f, h, sizeof h, &got, NULL) && got == sizeof h && !memcmp(h, "PSAR", 4)) {
+        const unsigned long long toc = be_n(h + 12, 4), entry = be_n(h + 16, 4), n = be_n(h + 20, 4), block = be_n(h + 24, 4);
+        if (toc > 32 && toc <= (16u << 20) && entry >= 30 && entry <= 256 && n && block && n * entry <= toc - 32) {
+            std::vector<unsigned char> t((size_t)toc - 32);
+            if (ReadFile(f, t.data(), (DWORD)t.size(), &got, NULL) && got == t.size()) {
+                const int w = block <= 65536 ? 2 : block <= 16777216 ? 3 : 4;   /* a packed block's size, in bytes */
+                const unsigned char* z = t.data() + n * entry;
+                const unsigned long long blocks = (t.size() - n * entry) / w;
+                end = toc;
+                for (unsigned long long i = 0; i < n && end; i++) {
+                    const unsigned char* e = t.data() + i * entry;
+                    unsigned long long left = be_n(e + 20, 5), at = be_n(e + 25, 5);
+                    for (unsigned long long b = be_n(e + 16, 4); left; b++) {
+                        if (b >= blocks) { end = at = 0; break; }
+                        const unsigned long long whole = left < block ? left : block, packed = be_n(z + b * w, w);
+                        at += packed ? packed : whole;   /* 0: a block stored as it is */
+                        left -= whole;
+                    }
+                    if (end && at > end) end = at;
+                }
+            }
+        }
+    }
+    CloseHandle(f);
+    return end;
+}
+
+FilmState game_film_state(const wchar_t* dir, const char* title_id, int k, unsigned long long* size,
+                          unsigned long long* want)
+{
+    unsigned long long s = 0, w = 0;
+    if (!size) size = &s;
+    if (!want) want = &w;
+    *size = *want = 0;
+    const TitleFiles* t = title_files(title_id);
+    const GameFile* f = NULL;
+    for (int i = 0; t && i < t->n; i++)
+        if (film_of(t->files[i].path) == k) f = &t->files[i];
+    if (t && !f) return FILM_OK;
+    if (f) *want = f->size;
+    wchar_t p[GAME_PATH_MAX + 96];
+    file_path(p, sizeof p / sizeof p[0], dir, k_films[k]);
+    WIN32_FILE_ATTRIBUTE_DATA a;
+    if (!GetFileAttributesExW(p, GetFileExInfoStandard, &a) || (a.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+        return FILM_MISSING;
+    *size = (unsigned long long)a.nFileSizeHigh << 32 | a.nFileSizeLow;
+    const unsigned long long end = psarc_end(p);
+    if (!end) return FILM_BROKEN;
+    if (!f) {
+        *want = end;
+        return *size < end ? FILM_CUT : FILM_OK;
+    }
+    char hex[65];
+    return *size == f->size && ends_sha256(p, f->size, hex) && !strcmp(hex, f->ends) ? FILM_OK : FILM_CUT;
+}
+
+static void films_check(const wchar_t* dir, GameInfo* g)
+{
+    for (int k = 0; k < GAME_FILMS; k++) {
+        unsigned long long size, want;
+        const FilmState s = game_film_state(dir, g->title_id, k, &size, &want);
+        if (s == FILM_OK || g->films_bad++) continue;
+        snprintf(g->film, sizeof g->film, "%s", k_films[k]);
+        g->film_state = s;
+        g->film_size = size;
+        g->film_want = want;
+    }
+}
+
+int game_films_stand_in(const wchar_t* dir, const char* title_id, const wchar_t* out)
+{
+    int n = 0, bad = 0;
+    for (int k = 0; k < GAME_FILMS; k++) {
+        unsigned long long size, want;
+        const FilmState s = game_film_state(dir, title_id, k, &size, &want);
+        wchar_t p[GAME_PATH_MAX + 96];
+        swprintf(p, sizeof p / sizeof p[0], L"%ls\\%hs", out, strrchr(k_films[k], '/') + 1);
+        if (s == FILM_OK) {
+            DeleteFileW(p);   /* a whole one now: the stand-in of an earlier start would take its place */
+            continue;
+        }
+        CreateDirectoryW(out, NULL);
+        HANDLE f = CreateFileW(p, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS,
+                               FILE_ATTRIBUTE_NORMAL, NULL);
+        DWORD put = 0;
+        int ok = f != INVALID_HANDLE_VALUE && WriteFile(f, k_no_films, sizeof k_no_films, &put, NULL) &&
+                 put == sizeof k_no_films;
+        if (f != INVALID_HANDLE_VALUE) CloseHandle(f);
+        /* Another copy of the game has it open: the same bytes are in it. */
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        if (!ok && GetFileAttributesExW(p, GetFileExInfoStandard, &a) && a.nFileSizeLow == sizeof k_no_films) ok = 1;
+        printf("[game] %s is %s (%llu bytes, %llu whole): %s\n", k_films[k],
+               s == FILM_MISSING ? "missing" : s == FILM_BROKEN ? "not an archive" : "not whole", size, want,
+               ok ? "an empty archive in its place, no behind-the-scenes films" : "its stand-in could not be written");
+        n++;
+        bad += !ok;
+    }
+    return bad ? -1 : n;
+}
+
 /* Whether dir has the game's files as 1.12 has them, and what it lacks in g. Their sizes first, and the ends only when
- * every one is there at its size: a folder that lacks some is told so without a byte of it read. A disc's update
- * (update) holds the files that come with the updates (game_file_update); a title with no list passes. */
-/* For a title with no list (the US and Asian discs): every archive in USRDIR, the disc's and its update's, begins as
- * an archive does ("PSAR"). EXTRASCIN2.PSARC, the disc's one file over 4 GB, comes out of a FAT32 drive cut short
- * and out of a split copy (.66600 parts) in pieces: the game then gives up at its start and closes (issues #25, #61). */
+ * every one is there at its size: a folder that lacks some is told so without a byte of them read. A disc's update
+ * (update) holds the files that come with the updates (game_file_update); a title with no list passes. The films'
+ * archives are looked at on their own (films_check): EXTRASCIN2.PSARC, the disc's one file over 4 GB, comes out of a
+ * FAT32 drive cut short and out of a split copy (.66600 parts) in pieces, and the game does without it. */
+/* For a title with no list (the US and Asian discs): every other archive in USRDIR, the disc's and its update's,
+ * begins as an archive does ("PSAR"). With one that does not, the game gives up at its start and closes (#61). */
+static void wrong_file(GameInfo* g, const char* rel, int base, unsigned long long size, unsigned long long want)
+{
+    if (!g->first_wrong[0]) { g->wrong_size = size; g->wrong_want = want; }
+    g->files_wrong++;
+    g->base_bad += base;
+    first_of(g->first_wrong, sizeof g->first_wrong, rel);
+}
+
 static int archive_heads_check(const wchar_t* dir, int from_update, GameInfo* g)
 {
     wchar_t pat[GAME_PATH_MAX + 32];
@@ -245,6 +393,9 @@ static int archive_heads_check(const wchar_t* dir, int from_update, GameInfo* g)
     int ok = 1;
     do {
         if (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        char rel[300];
+        snprintf(rel, sizeof rel, "USRDIR/%ls", d.cFileName);
+        if (film_of(rel) >= 0) continue;
         wchar_t p[GAME_PATH_MAX + 300];
         swprintf(p, sizeof p / sizeof p[0], L"%ls\\USRDIR\\%ls", dir, d.cFileName);
         char head[4] = {0};
@@ -256,11 +407,7 @@ static int archive_heads_check(const wchar_t* dir, int from_update, GameInfo* g)
             CloseHandle(f);
         }
         if (got != 4 || memcmp(head, "PSAR", 4)) {
-            char rel[300];
-            snprintf(rel, sizeof rel, "USRDIR/%ls", d.cFileName);
-            g->files_wrong++;
-            g->base_bad += !from_update;
-            first_of(g->first_wrong, sizeof g->first_wrong, rel);
+            wrong_file(g, rel, !from_update, (unsigned long long)d.nFileSizeHigh << 32 | d.nFileSizeLow, 0);
             ok = 0;
         }
     } while (FindNextFileW(h, &d));
@@ -271,6 +418,7 @@ static int archive_heads_check(const wchar_t* dir, int from_update, GameInfo* g)
 static int files_check(const wchar_t* dir, const wchar_t* update, GameInfo* g)
 {
     const TitleFiles* t = title_files(g->title_id);
+    films_check(dir, g);
     if (!t) {
         const int disc_ok = archive_heads_check(dir, 0, g);
         const int update_ok = !update || archive_heads_check(update, 1, g);
@@ -280,6 +428,7 @@ static int files_check(const wchar_t* dir, const wchar_t* update, GameInfo* g)
     wchar_t p[GAME_PATH_MAX + 96];
     for (int i = 0; i < t->n; i++) {
         const GameFile& f = t->files[i];
+        if (film_of(f.path) >= 0) continue;
         file_path(p, sizeof p / sizeof p[0], update && game_file_update(f.path) ? update : dir, f.path);
         WIN32_FILE_ATTRIBUTE_DATA a;
         if (!GetFileAttributesExW(p, GetFileExInfoStandard, &a) || (a.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
@@ -288,21 +437,17 @@ static int files_check(const wchar_t* dir, const wchar_t* update, GameInfo* g)
             g->base_bad += !game_file_update(f.path);
             first_of(g->first_missing, sizeof g->first_missing, f.path);
         } else if (((unsigned long long)a.nFileSizeHigh << 32 | a.nFileSizeLow) != f.size) {
-            g->files_wrong++;
-            g->base_bad += !game_file_update(f.path);
-            first_of(g->first_wrong, sizeof g->first_wrong, f.path);
+            wrong_file(g, f.path, !game_file_update(f.path), (unsigned long long)a.nFileSizeHigh << 32 | a.nFileSizeLow, f.size);
         }
     }
     if (g->files_missing || g->files_wrong) return 0;
     for (int i = 0; i < t->n; i++) {
         const GameFile& f = t->files[i];
+        if (film_of(f.path) >= 0) continue;
         file_path(p, sizeof p / sizeof p[0], update && game_file_update(f.path) ? update : dir, f.path);
         char hex[65];
-        if (!ends_sha256(p, f.size, hex) || strcmp(hex, f.ends)) {
-            g->files_wrong++;
-            g->base_bad += !game_file_update(f.path);
-            first_of(g->first_wrong, sizeof g->first_wrong, f.path);
-        }
+        if (!ends_sha256(p, f.size, hex) || strcmp(hex, f.ends))
+            wrong_file(g, f.path, !game_file_update(f.path), f.size, f.size);
     }
     return !g->files_wrong;
 }
@@ -319,6 +464,20 @@ static void bytes_text(unsigned long long b, wchar_t* out, size_t n)
     if (b >= 1000000000ull) swprintf(out, n, TW(L"%.1f GB"), (double)b / 1e9);
     else if (b >= 1000000ull) swprintf(out, n, TW(L"%.0f MB"), (double)b / 1e6);
     else swprintf(out, n, TW(L"%llu bytes"), b);
+}
+
+void game_films_text(const GameInfo* g, wchar_t* out, size_t n)
+{
+    out[0] = 0;
+    if (!g->films_bad) return;
+    const char* f = name_shown(g->film);
+    if (g->film_state == FILM_MISSING)
+        swprintf(out, n, TW(L"Playable, but no behind-the-scenes films: %hs is missing"), f);
+    else if (g->film_want && g->film_want != g->film_size)
+        swprintf(out, n, TW(L"Playable, but no behind-the-scenes films: %hs has %llu bytes, not %llu"), f,
+                 g->film_size, g->film_want);
+    else
+        swprintf(out, n, TW(L"Playable, but no behind-the-scenes films: %hs is broken (%llu bytes)"), f, g->film_size);
 }
 
 /* What to install: the updates 1.04 to 1.12, in that order, when only their files are at fault, else the game again.
@@ -347,10 +506,7 @@ void game_files_text(const GameInfo* g, wchar_t* out, size_t n)
         break;
     }
     const int one = (g->files_missing ? g->files_missing : g->files_wrong) == 1;
-    if (!g->files_missing && g->files_wrong && !_stricmp(name_shown(g->first_wrong), "EXTRASCIN2.PSARC")) {
-        /* the disc's one file over 4 GB (issues #25, #61) */
-        swprintf(out, n, TW(L"EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or in .66600 parts"));
-    } else if (!g->base_bad && g->files_missing) {
+    if (!g->base_bad && g->files_missing) {
         swprintf(out, n, one ? TW(L"Not every update is installed: %d file missing, %hs first. Install 1.04 to 1.12, in order")
                              : TW(L"Not every update is installed: %d files missing, %hs first. Install 1.04 to 1.12, in order"),
                  g->files_missing, name_shown(g->first_missing));
@@ -368,6 +524,10 @@ void game_files_text(const GameInfo* g, wchar_t* out, size_t n)
         bytes_text(g->bytes_missing, size, sizeof size / sizeof size[0]);
         swprintf(out, n, TW(L"Not the whole game: %d of its %d files missing (%ls), %hs first. Install the game again"),
                  g->files_missing, g->files, size, name_shown(g->first_missing));
+    } else if (g->wrong_want && g->wrong_want != g->wrong_size) {
+        swprintf(out, n, g->disc ? TW(L"Files not as the disc has them: %d, %hs first (%llu bytes, not %llu). Copy the disc again")
+                                 : TW(L"Files not as 1.12 has them: %d, %hs first (%llu bytes, not %llu). Install the game again"),
+                 g->files_wrong, name_shown(g->first_wrong), g->wrong_size, g->wrong_want);
     } else if (g->disc) {
         swprintf(out, n, one ? TW(L"%d of the disc's files is not as the disc has it, %hs first. Copy all of the disc again")
                              : TW(L"%d of the disc's files are not as the disc has them, %hs first. Copy all of the disc again"),
@@ -827,7 +987,8 @@ static int state_rank(GameState s, int other_version)
 
 int game_rank(const GameInfo* g)
 {
-    return state_rank(g->state, g->other_version);
+    /* The same copy with its films whole comes first. */
+    return 2 * state_rank(g->state, g->other_version) - !!g->films_bad;
 }
 
 GameState game_search(GameSearch* s, GameInfo* best)
@@ -864,7 +1025,7 @@ GameState game_search(GameSearch* s, GameInfo* best)
     }
     const int max_depth = s->under ? 12 : 9;
     const GameState enough = s->good_enough ? (GameState)s->good_enough : GAME_OK;
-    while (game_rank(best) < state_rank(enough, 0) && (!hot.empty() || !cold.empty())) {
+    while (game_rank(best) < 2 * state_rank(enough, 0) && (!hot.empty() || !cold.empty())) {
         if ((s->stop && *s->stop) || GetTickCount64() >= until) break;
         Dir d;
         if (!hot.empty()) { d = std::move(hot.back()); hot.pop_back(); }
@@ -1076,6 +1237,10 @@ extern "C" int gowa_find_game_cli(const char* under)
     if (g.state == GAME_INCOMPLETE) {
         wchar_t t[600];
         game_files_text(&g, t, sizeof t / sizeof t[0]);
+        printf("[find] says %ls\n", t);
+    } else if (g.films_bad) {
+        wchar_t t[600];
+        game_films_text(&g, t, sizeof t / sizeof t[0]);
         printf("[find] says %ls\n", t);
     }
     return g.state >= GAME_NO_ELF ? 0 : 1;

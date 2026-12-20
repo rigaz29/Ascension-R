@@ -70,9 +70,15 @@ int wmain(int argc, wchar_t** argv)
         if (!wcscmp(argv[1], L"pair") && argc > 3) {   /* pair <folder> files: what game_files_text says */
             wchar_t text[300] = L"-";
             if (g.state == GAME_INCOMPLETE) game_files_text(&g, text, 300);
+            else if (g.films_bad) game_films_text(&g, text, 300);
             printf("%d %d %d %s\n%ls\n", g.files, g.files_missing, g.files_wrong,
                    g.first_missing[0] ? g.first_missing : g.first_wrong[0] ? g.first_wrong : "-", text);
         }
+    }
+    else if (!wcscmp(argv[1], L"films")) {   /* films <PS3_GAME> <title> <out>: the stand-ins */
+        char id[16];
+        WideCharToMultiByte(CP_UTF8, 0, argv[3], -1, id, sizeof id, NULL, NULL);
+        printf("films %d\n", game_films_stand_in(argv[2], id, argv[4]));
     }
     else if (!wcscmp(argv[1], L"title")) {
         wchar_t ids[96];
@@ -137,6 +143,24 @@ TEST_DISC_DATA = {rel: (b"PSAR" + file_bytes(rel, size)[4:]) if rel.endswith("GA
 
 def update_file(rel):
     return rel.upper().startswith("USRDIR/TPPS") or rel.upper() == "USRDIR/PATCHES"
+
+
+def psarc(files):
+    """A PSARC of (name, bytes), its blocks stored as they are."""
+    names = "\n".join(n for n, _ in files).encode()
+    block, toc, body, z = 65536, b"", b"", []
+    datas = [names] + [d for _, d in files]
+    blocks = sum(-(-len(d) // block) for d in datas)
+    head = 32 + 30 * len(datas) + 2 * blocks
+    for d in datas:
+        toc += bytes(16) + struct.pack(">I", len(z)) + len(d).to_bytes(5, "big") + (head + len(body)).to_bytes(5, "big")
+        z += [len(d[i:i + block]) % block for i in range(0, len(d), block)]
+        body += d
+    return struct.pack(">4sI4sIIIII", b"PSAR", 0x10004, b"zlib", head, 30, len(datas), block, 2) + toc + \
+        b"".join(struct.pack(">H", x) for x in z) + body
+
+
+FILMS = psarc([("/CINEMATICS/BTS_A.M2V", bytes(150000)), ("/CINEMATICS/BTS_B.M2V", b"film" * 25)])
 
 
 def make_disc(root, title_id="BCES01741", encrypted=False):
@@ -372,23 +396,55 @@ class GameFind(unittest.TestCase):
             for n in os.listdir(d):
                 if n.upper().endswith(".PSARC"):
                     Path(d, n).write_bytes(b"PSAR" + bytes(28))
-        Path(disc, "USRDIR", "EXTRASCIN2.PSARC").write_bytes(b"PSAR" + bytes(60))
+        for k in "12":
+            Path(disc, "USRDIR", "EXTRASCIN%s.PSARC" % k).write_bytes(FILMS)
         return disc, emu
 
     def test_a_us_disc_whose_archives_begin_as_archives(self):
         _, emu = self._us_disc()
         self.assertEqual(self.run_t("pair", emu, "files")[1], "no_elf")
 
-    def test_a_us_disc_with_a_broken_extrascin2(self):
-        # issues #25, #61: the disc's one file over 4 GB, cut short on FAT32 or left in pieces by a split copy
+    def test_a_us_disc_with_another_archive_broken(self):
+        # issue #61's check, but for the films' archives
         disc, emu = self._us_disc()
-        Path(disc, "USRDIR", "EXTRASCIN2.PSARC").write_bytes(b"\x01\x11\x33\xf4" + bytes(60))
+        Path(disc, "USRDIR", "GAME.PSARC").write_bytes(b"PSAR" + bytes(28))
+        Path(disc, "USRDIR", "STAT.PSARC").write_bytes(b"\x01\x11\x33\xf4" + bytes(60))
         out = self.run_t("pair", emu, "files")
         self.assertEqual(out[1:3], ["incomplete", "0"])
-        lines = out[5].split("\n")
-        self.assertEqual(lines[1].split()[:4], ["0", "0", "1", "USRDIR/EXTRASCIN2.PSARC"])
-        self.assertEqual(lines[2], "EXTRASCIN2.PSARC is broken. It is over 4 GB: copy it again whole, not to FAT32 or "
-                                   "in .66600 parts")
+        self.assertEqual(out[5].split("\n")[1].split()[:4], ["0", "0", "1", "USRDIR/STAT.PSARC"])
+
+    def test_the_films_archives_broken(self):
+        # issues #25, #61, #89: EXTRASCIN2, the disc's one file over 4 GB, cut short on FAT32 or left in pieces by a
+        # split copy; the game plays without it
+        disc, emu = self._us_disc()
+        out = self.p("films")
+        film = Path(disc, "USRDIR", "EXTRASCIN2.PSARC")
+        stand_in = Path(out, "EXTRASCIN2.PSARC")
+        self.assertEqual(self.run_t("films", disc, "BCUS98232", out)[:2], ["films", "0"])
+        self.assertFalse(os.path.exists(out))
+        says = "Playable, but no behind-the-scenes films: EXTRASCIN2.PSARC "
+        for data, text in ((b"\x01\x11\x33\xf4" + bytes(60), "is broken (64 bytes)"),
+                           (b"", "is broken (0 bytes)"),
+                           (FILMS[:100], "is broken (100 bytes)"),
+                           (FILMS[:-1], "has %d bytes, not %d" % (len(FILMS) - 1, len(FILMS))),
+                           (None, "is missing")):
+            with self.subTest(text):
+                film.unlink() if data is None else film.write_bytes(data)
+                got = self.run_t("pair", emu, "files")
+                self.assertEqual(got[1], "no_elf")
+                self.assertEqual(got[5].split("\n")[2], says + text)
+                self.assertIn("films 1\n", " ".join(self.run_t("films", disc, "BCUS98232", out)) + "\n")
+                self.assertEqual(os.listdir(out), ["EXTRASCIN2.PSARC"])
+        # The stand-in is an archive itself, whole, and goes once the film's archive is whole again.
+        film.write_bytes(stand_in.read_bytes())
+        self.assertEqual(self.run_t("pair", emu, "files")[5].split("\n")[2], "-")
+        self.assertIn("films 0", " ".join(self.run_t("films", disc, "BCUS98232", out)))
+        self.assertEqual(os.listdir(out), [])
+
+    def test_a_title_whose_list_has_no_films(self):
+        make_disc(self.p("dumps", "BCES01741"))
+        emu = make_rpcs3(self.p("emu"), disc=self.p("dumps", "BCES01741"))
+        self.assertEqual(self.run_t("pair", emu, "files")[5].split("\n")[2], "-")
 
     def test_a_disc_copied_in_part(self):
         disc = make_disc(self.p("dumps", "BCES01741"))
@@ -540,7 +596,7 @@ class GameFind(unittest.TestCase):
         out = self.run_t("files", self.p("g"))
         self.assertEqual(out[1:5], ["incomplete", "5", "0", "1"])
         self.assertEqual(out[7], "USRDIR/ENGLISH.PSARC")
-        self.assertEqual(out[9], "1 of the game's files is not as version 1.12 has it, ENGLISH.PSARC first. "
+        self.assertEqual(out[9], "Files not as 1.12 has them: 1, ENGLISH.PSARC first (69999 bytes, not 70000). "
                                  "Install the game again")
 
     def test_the_update_missing(self):

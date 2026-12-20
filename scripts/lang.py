@@ -39,7 +39,7 @@ NOT_SHOWN |= {"MessageBoxA", "kb_set", "memcmp", "name_is", "CreateWindowExA"}
 # Functions whose strings are folder names matched on disk (game_find.cpp's search).
 NOT_SHOWN_FUNCS = {"sounds_like_games", "not_worth_it"}
 # Shown as they are in every language, or never shown: font names, a signer's name, the window's own name.
-KEEP = {"Segoe UI", "Silkscreen", "Bahnschrift", "Segoe Fluent Icons", "Segoe MDL2 Assets", "Apex Compute, Inc.",
+KEEP = {"USRDIR/EXTRASCIN1.PSARC", "USRDIR/EXTRASCIN2.PSARC", "Segoe UI", "Silkscreen", "Bahnschrift", "Segoe Fluent Icons", "Segoe MDL2 Assets", "Apex Compute, Inc.",
         "ASCENSION-R", "Kratos", "GOWA.elf", "Ascension-R %s\n", "English", "Bahasa Indonesia", "Español",
         "Português (Brasil)", "Deutsch", "简体中文", "繁體中文",
         "Русский", "FSR", "DLSS", "SMAA", "SDL3", "HDR", "LOCALAPPDATA", "APPDATA",
