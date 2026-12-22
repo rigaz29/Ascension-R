@@ -23,6 +23,12 @@
  * nothing when it is off. Done for this version: the file is of this build's form and <file>.done names this version.
  * Never while the game plays (it cost 7% of the frames beside it, docs/notes/2026-11-18-pixel-shader-prebuild-step2.md).
  *
+ * Last, the GPU driver's own cache (graphics.driver_warm, --warm-driver): the driver compiles what the two builds made
+ * once more, the first time each is used, and here that is done before play: under a minute for the vertex shaders on
+ * six cores, once for each version and again after a driver update, seconds when the driver has them. Enter or Start
+ * leaves the rest for the next start here too. Done: <shader cache>.warmed names this version, the GPU and its driver
+ * (precompile.cpp). If it fails it is not tried again until one of them changes.
+ *
  * GOWA_PRECOMPILE_FIRST=0 (graphics.precompile_first) leaves the gate out, for benches and scripts that bring their
  * own cache.
  *
@@ -55,6 +61,8 @@
 #include "precompile_music.h"
 extern "C" int rsx_d3d12_backend_open_monitor(int monitor[4], int work[4]);   /* rsx_d3d12_backend.h */
 extern "C" int rsx_d3d12_prebuilt_current(const char* cache);                   /* and the pixel shaders' file */
+extern "C" int gowa_warm_needed(void);                                          /* precompile.cpp */
+extern "C" void gowa_warm_give_up(const char* why);
 extern "C" int rsx_dxc_available(void);                                         /* rsx_dxc.h */
 
 /* ---------------------------------------------------------------------------
@@ -646,6 +654,7 @@ enum Phase { PH_START, PH_READ, PH_BUILD, PH_DONE, PH_ERROR };
 struct Progress {
     Phase phase = PH_START;
     int pixel = 0;                   /* the second build: the pixel shaders, which Enter or Start leaves for next time */
+    int warm = 0;                    /* the third, the same: the GPU driver's cache (pixel is 0) */
     int skipped = 0;                 /* and it was left */
     unsigned a = 0, n = 0;          /* reading: archive a of n */
     char name[64] = "";
@@ -744,11 +753,11 @@ static void compose(ULONGLONG t, const Progress& p)
     char title[64], pct[16] = "", left[96] = "", right[48] = "", foot[96];
     double frac = 0.0;
     uint32_t title_c = gold;
-    snprintf(foot, sizeof foot, p.pixel ? "Enter or Start: play now, the rest next time."
-                                        : "Once for each version. The game starts by itself.");
+    snprintf(foot, sizeof foot, p.pixel || p.warm ? "Enter or Start: play now, the rest next time."
+                                                  : "Once for each version. The game starts by itself.");
     switch (p.phase) {
     case PH_START:
-        snprintf(title, sizeof title, p.pixel ? "Pixel shaders" : "Getting ready");
+        snprintf(title, sizeof title, p.warm ? "Graphics driver" : p.pixel ? "Pixel shaders" : "Getting ready");
         break;
     case PH_READ:
         snprintf(title, sizeof title, "Reading the game's files");
@@ -756,9 +765,10 @@ static void compose(ULONGLONG t, const Progress& p)
         snprintf(left, sizeof left, "Archive %u of %u: %.40s", p.a, p.n, p.name);
         break;
     case PH_BUILD: {
-        snprintf(title, sizeof title, p.pixel ? "Building pixel shaders" : "Building shaders");
+        snprintf(title, sizeof title, p.warm ? "Preparing the graphics driver"
+                                              : p.pixel ? "Building pixel shaders" : "Building shaders");
         frac = p.total ? (double)p.done / p.total : 0.0;
-        if (p.total) snprintf(left, sizeof left, "%u of %u %s", p.done, p.total, p.pixel ? "programs" : "shaders");
+        if (p.total) snprintf(left, sizeof left, "%u of %u %s", p.done, p.total, p.pixel || p.warm ? "programs" : "shaders");
         else snprintf(left, sizeof left, "%u %s programs found", p.found, p.pixel ? "fragment" : "vertex");
         const double ms = (double)(GetTickCount64() - p.t_build);
         if (p.done >= 50 && p.done < p.total && ms > 3000.0) {
@@ -769,18 +779,23 @@ static void compose(ULONGLONG t, const Progress& p)
         break;
     }
     case PH_DONE:
-        snprintf(title, sizeof title, p.skipped ? "Pixel shaders: the rest later" : "Shaders ready");
+        snprintf(title, sizeof title, !p.skipped ? "Shaders ready" : p.warm ? "Graphics driver: the rest later"
+                                                                             : "Pixel shaders: the rest later");
         frac = p.skipped && p.total ? (double)p.done / p.total : 1.0;
         snprintf(left, sizeof left, "Starting the game%s", blink ? "..." : "");
-        if (p.skipped) snprintf(foot, sizeof foot, "The next start goes on, or Build in the launcher.");
+        if (p.skipped && p.warm) snprintf(foot, sizeof foot, "The next start goes on.");
+        else if (p.skipped) snprintf(foot, sizeof foot, "The next start goes on, or Build in the launcher.");
+        else if (p.warm) snprintf(foot, sizeof foot, "Again after a driver update. The game starts by itself.");
         else if (p.pixel) snprintf(foot, sizeof foot, "Once for each version. The game starts by itself.");
         break;
     case PH_ERROR:
-        snprintf(title, sizeof title, p.pixel ? "Pixel shaders not built" : "Shaders not built");
+        snprintf(title, sizeof title, p.warm ? "Graphics driver not prepared"
+                                              : p.pixel ? "Pixel shaders not built" : "Shaders not built");
         title_c = 0xFF6A4A;
         frac = p.total ? (double)p.done / p.total : 0.0;
         snprintf(left, sizeof left, "%.90s", p.why[0] ? p.why : "The build stopped");
-        snprintf(foot, sizeof foot, "The game starts all the same. The next start tries again.");
+        snprintf(foot, sizeof foot, p.warm ? "The game starts all the same."
+                                           : "The game starts all the same. The next start tries again.");
         break;
     }
     if (p.phase == PH_READ || p.phase == PH_BUILD || p.phase == PH_DONE)
@@ -805,12 +820,22 @@ static void compose(ULONGLONG t, const Progress& p)
 static HWND s_hwnd;
 static HANDLE s_ui_thread, s_ui_ready;
 static volatile LONG s_user_closed, s_close_now;
-static volatile LONG s_skip;     /* Enter or Start while the pixel shaders build: the game starts, they go on next time */
+static volatile LONG s_skip;     /* Enter or Start while the pixel shaders build, or the driver's cache: the game starts, they go on next time */
 static HANDLE s_child;
+static HANDLE s_warm_stop;       /* the driver's build is asked to end: killed, the driver would lose what it has yet to write */
+
+static ULONGLONG s_asked;        /* when; a driver that hangs does not hold the game: killed after 5 s (wnd_proc) */
+
+static void end_child(void)
+{
+    if (s_warm_stop) { s_asked = GetTickCount64(); SetEvent(s_warm_stop); }
+    else if (s_child) TerminateProcess(s_child, 1);
+}
+
 static ULONGLONG s_t0;
 
 /* A controller's Start, through XInput when the PC has it (most controllers on Windows): as Enter. XInputGetState is
- * slow on an empty slot, so it is asked a few times a second, and only while the pixel shaders build. */
+ * slow on an empty slot, so it is asked a few times a second, and only while there is something to leave. */
 static int pad_start_pressed(void)
 {
     typedef DWORD (WINAPI* GetStateFn)(DWORD, void*);
@@ -831,10 +856,10 @@ static int pad_start_pressed(void)
 static void skip_pixel(void)
 {
     EnterCriticalSection(&s_lock);
-    const int can = s_prog.pixel && (s_prog.phase == PH_START || s_prog.phase == PH_READ || s_prog.phase == PH_BUILD);
+    const int can = (s_prog.pixel || s_prog.warm) && (s_prog.phase == PH_START || s_prog.phase == PH_READ || s_prog.phase == PH_BUILD);
     LeaveCriticalSection(&s_lock);
     if (!can || InterlockedExchange(&s_skip, 1)) return;
-    if (s_child) TerminateProcess(s_child, 1);
+    end_child();
 }
 
 static void blit(HDC dc)
@@ -877,8 +902,12 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         HDC dc = GetDC(h);
         blit(dc);
         ReleaseDC(h, dc);
+        if (s_asked && s_child && GetTickCount64() - s_asked > 5000) {
+            s_asked = 0;
+            TerminateProcess(s_child, 1);
+        }
         static ULONGLONG polled;
-        if (p.pixel && !s_skip && GetTickCount64() - polled >= 150) {
+        if ((p.pixel || p.warm) && !s_skip && GetTickCount64() - polled >= 150) {
             polled = GetTickCount64();
             if (pad_start_pressed()) skip_pixel();
         }
@@ -906,7 +935,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         LeaveCriticalSection(&s_lock);
         if (ph == PH_DONE || ph == PH_ERROR) { DestroyWindow(h); return 0; }
         InterlockedExchange(&s_user_closed, 1);
-        if (s_child) TerminateProcess(s_child, 1);
+        end_child();
         return 0;
     }
     case WM_DESTROY:
@@ -1024,12 +1053,13 @@ static int marker_current(const std::string& cache)
     return !strcmp(line, want);
 }
 
-/* A line of either build: "precompile: ..." (precompile.cpp, the vertex shaders) or "prebuild: ..." (the pixel shaders),
- * which say the same things. */
+/* A line of a build: "precompile: ..." (precompile.cpp, the vertex shaders), "prebuild: ..." (the pixel shaders) or
+ * "warm: ..." (the driver's cache), which say the same things. */
 static void parse_line(const char* l)
 {
     if (!strncmp(l, "precompile: ", 12)) l += 12;
     else if (!strncmp(l, "prebuild: ", 10)) l += 10;
+    else if (!strncmp(l, "warm: ", 6)) l += 6;
     else return;
     unsigned a = 0, b = 0, c = 0;
     char name[64] = "";
@@ -1064,7 +1094,7 @@ static void set_phase(Phase ph, const char* why)
     LeaveCriticalSection(&s_lock);
 }
 
-/* A build (args: --precompile-shaders, or --prebuild-pixel-shaders), as a process of its own with this one's settings,
+/* A build (args: --precompile-shaders, --prebuild-pixel-shaders or --warm-driver), as a process of its own with this one's settings,
  * its progress on a pipe. NULL if it did not start. */
 static HANDLE start_build(const wchar_t* args, HANDLE* out)
 {
@@ -1081,7 +1111,7 @@ static HANDLE start_build(const wchar_t* args, HANDLE* out)
      * GPU it picks. */
     static const struct { const char* sec; const char* key; } keep[] = {
         { "graphics", "shader_cache" }, { "paths", "elf" }, { "paths", "hdd0" }, { "paths", "vfs" },
-        { "graphics", "gpu" } };
+        { "graphics", "gpu" }, { "graphics", "driver_warm" } };
     for (const auto& k : keep) {
         const char* v = ps3_settings_str(k.sec, k.key, NULL, NULL);
         if (v && *v && !strchr(v, '"')) {
@@ -1133,13 +1163,13 @@ static int pixel_needed(const std::string& cache)
 }
 
 /* One build on the screen: the exe again with args, its lines read until it ends. 1 done, 0 not (the screen says
- * why), -1 left for next time (Enter or Start, the pixel shaders only). The window closed while it builds: the game
+ * why), -1 left for next time (Enter or Start, not the vertex shaders). The window closed while it builds: the game
  * quits. */
 static int run_build(const wchar_t* args)
 {
     HANDLE pipe = NULL;
     s_child = start_build(args, &pipe);
-    if (s_child && (s_user_closed || s_skip)) TerminateProcess(s_child, 1);   /* closed, or left, before it started */
+    if (s_child && (s_user_closed || s_skip)) end_child();   /* closed, or left, before it started */
     if (!s_child) {
         set_phase(PH_ERROR, "Could not start the build");
         return 0;
@@ -1185,9 +1215,9 @@ int gowa_precompile_gate(void)
     const std::string cache = cache_path();
     if (cache.empty()) return 0;
     const int vs = !marker_current(cache), ps = pixel_needed(cache);
-    if (!vs && !ps) return 0;
+    if (!vs && !ps && !gowa_warm_needed()) return 0;
     InitializeCriticalSection(&s_lock);
-    if (ps && !vs) s_prog.pixel = 1;   /* the screen opens on them */
+    if (!vs) (ps ? s_prog.pixel : s_prog.warm) = 1;   /* the screen opens on it */
     s_t0 = GetTickCount64();
     s_ui_ready = CreateEventW(NULL, TRUE, FALSE, NULL);
     s_ui_thread = CreateThread(NULL, 0, ui_main, NULL, 0, NULL);
@@ -1234,6 +1264,38 @@ int gowa_precompile_gate(void)
             Sleep(1500);   /* long enough to read where they go */
         } else {
             printf("[precompile] the pixel shaders were not built: %s. The game starts all the same\n", why);
+            Sleep(4000);
+        }
+    }
+    /* Then the driver's cache, of what the cache now has; not when the player has just asked to play. */
+    if (vs_ok && !s_skip && gowa_warm_needed()) {
+        EnterCriticalSection(&s_lock);
+        s_prog = Progress();
+        s_prog.warm = 1;
+        LeaveCriticalSection(&s_lock);
+        printf("[precompile] the graphics driver has not compiled the shaders yet: having it do so (Enter or Start: "
+               "later)\n");
+        char ev[64];
+        snprintf(ev, sizeof ev, "Local\\ascension-r-warm-stop-%lu", GetCurrentProcessId());
+        s_warm_stop = CreateEventA(NULL, TRUE, FALSE, ev);
+        SetEnvironmentVariableA("GOWA_WARM_STOP", ev);
+        const ULONGLONG t1 = GetTickCount64();
+        const int r = run_build(L"--warm-driver");
+        SetEnvironmentVariableA("GOWA_WARM_STOP", NULL);
+        EnterCriticalSection(&s_lock);
+        const unsigned done = s_prog.done, total = s_prog.total;
+        char why[160];
+        snprintf(why, sizeof why, "%s", s_prog.why);
+        LeaveCriticalSection(&s_lock);
+        if (r > 0) {
+            printf("[precompile] the graphics driver has them (%.0f s)\n", (GetTickCount64() - t1) / 1000.0);
+        } else if (r < 0) {
+            printf("[precompile] the graphics driver's left for later at %u of %u (%.0f s)\n", done, total,
+                   (GetTickCount64() - t1) / 1000.0);
+            Sleep(1500);
+        } else {
+            printf("[precompile] the graphics driver was not prepared: %s. The game starts all the same\n", why);
+            gowa_warm_give_up(why);
             Sleep(4000);
         }
     }
@@ -1299,6 +1361,10 @@ int gowa_loading_preview(const char* dir)
     shots.push_back({ "6_pixel_building", 48000, p });
     p.phase = PH_DONE; p.skipped = 1;
     shots.push_back({ "7_pixel_later", 52000, p });
+    p = Progress(); p.warm = 1; p.phase = PH_BUILD; p.done = 4120; p.total = 7272;
+    shots.push_back({ "8_driver", 56000, p });
+    p.phase = PH_DONE; p.skipped = 1;
+    shots.push_back({ "9_driver_later", 60000, p });
     for (Shot& s : shots) {
         if (s.p.phase == PH_BUILD) s.p.t_build = GetTickCount64() - 40000;
         compose(s.t, s.p);

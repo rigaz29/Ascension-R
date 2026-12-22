@@ -1,5 +1,8 @@
 # Warming the driver's shader cache ahead of play: what it would take (2026-11-18)
 
+**Measured again on 2026-12-22 ([note](2026-12-22-driver-cache-warm.md)):** the driver does compile side by side, most
+of the vertex programs' cost was the text of their fetch, and the whole game's vertex programs now take 37 s.
+
 With the vertex and pixel shaders built ahead (the precompile screen), what still costs on a first visit is the
 driver: a pipeline the game has never made on this PC is compiled by it the first time. SCSKiller (a GPL-3.0 tool for
 PC games, github.com/BlueHeisenberg/SCSKiller) warms the driver's cache before play by making each shader's pipelines

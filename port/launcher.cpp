@@ -152,6 +152,9 @@ static const char* const k_swait[] = { "off", "short", "full" };
 static const char* const k_swait_n[] = { "Off: never, a gap for a moment instead", "Short: a frame waits 33 ms at most",
                                          "Full: up to two seconds" };
 static const char* const k_swait_s[] = { "Off", "Short", "Full" };
+static const char* const k_warm[] = { "off", "vertex", "all" };
+static const char* const k_warm_n[] = { "Off", "Vertex shaders: under a minute, 300 MB", "All shaders: some 6 minutes, 2 GB" };
+static const char* const k_warm_s[] = { "Off", "Vertex", "All" };
 /* launcher.language (i18n.cpp): each language by its own name. */
 static const char* const k_uilang[] = { "auto", "en", "id", "zh-s", "zh-t", "ru", "es", "pt-br", "de" };
 static const char* const k_uilang_n[] = { "Windows language", "English", "Bahasa Indonesia", "\u7B80\u4F53\u4E2D\u6587",
@@ -362,6 +365,10 @@ static Opt s_opt[] = {
       "The pixel shaders of the game's files are built before play, after the vertex shaders on the first start (Enter "
       "or Start leaves them for the next), or by Build all shaders now below Clear shaders: some minutes, once. Places "
       "you reach later wait for fewer of them." },
+    { T_GRAPHICS, "graphics", "driver_warm", "vertex", "Prepare the graphics driver", 0, LIST(k_warm, k_warm_n), k_warm_s,
+      "The GPU's driver compiles each shader once more the first time it is used, and what needs it turns up late. Here "
+      "it does so before play, at the first start and after each driver update; Enter or Start leaves the rest for the "
+      "next. The times are a six-core processor's, the space is the driver's own cache on the system disk." },
     { T_CONTROLS, "input", "device", "auto", "Device", 0, LIST(k_dev, k_dev_n), k_dev_s,
       "Auto reads a controller and the keyboard and mouse at the same time: either one plays." },
     { T_CONTROLS, "input", "api", "auto", "Controller API", 0, LIST(k_api, k_api_n), k_api_s,
@@ -4253,10 +4260,11 @@ static void clear_shaders(void)
     }
     /* Each compiler's pack and journal, what a fold cut short leaves, the pipelines from before the store, the
      * mark that the vertex shaders were built (the next start builds them again; the lists of the programs found,
-     * .vprogs and .fprogs, stay: they are not shaders), and the pixel shaders built ahead with their mark. */
+     * .vprogs and .fprogs, stay: they are not shaders), the pixel shaders built ahead with their mark, and the mark
+     * that the GPU's driver has compiled them (its own cache stays: it is the driver's). */
     static const wchar_t* const ext[] = { L"", L".journal", L".tmp", L".journal.tmp", L".pso",
                                           L".dxil", L".dxil.journal", L".dxil.tmp", L".dxil.journal.tmp", L".dxil.pso",
-                                          L".precompiled", L".dxil.prebuilt", L".dxil.prebuilt.done" };
+                                          L".precompiled", L".dxil.prebuilt", L".dxil.prebuilt.done", L".warmed" };
     enum { N = sizeof ext / sizeof ext[0], F = GAME_PATH_MAX + 16 };
     static wchar_t list[N * F + 1];     /* for the shell: one after the other, two zeros at the end */
     wchar_t base[GAME_PATH_MAX];

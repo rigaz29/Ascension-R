@@ -1121,6 +1121,13 @@ static void note_shaders(std::string& note)
         line += " no build of the pixel shaders finished";
     }
     line += rsx_d3d12_prebuilt_current(sc) ? " (the file is this build's)" : " (no file of this build's)";
+    if (read_capped(std::string(sc) + ".warmed", done, 4096, 0) && !done.empty()) {   /* the driver's cache: precompile.cpp */
+        while (!done.empty() && (done.back() == '\n' || done.back() == '\r')) done.pop_back();
+        std::replace(done.begin(), done.end(), '\n', ';');
+        line += "; the driver prepared by " + done;
+    } else {
+        line += "; the driver not prepared";
+    }
     note += line + "\n";
 }
 

@@ -617,3 +617,130 @@ extern "C" int gowa_prebuild(void)
     printf("prebuild: done %u %u %u %.0f\n", stats[0], stats[1], stats[2], (GetTickCount() - t0) / 1000.0);
     return 0;
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * The GPU driver's cache ahead of play (graphics.driver_warm): Ascension-R.exe --warm-driver [--settings <file>], after
+ * the two builds. What those compile is DXIL, which the driver compiles again the first time a pipeline has it: here
+ * that is done for the cache's vertex programs, and with "all" for the pixel programs built ahead too
+ * (rsx_d3d12_warm_driver; docs/notes/2026-12-22-driver-cache-warm.md). A driver update begins the driver's cache again,
+ * so <cache>.warmed says for which GPU and driver it was done, for which version, and how much:
+ *   Ascension-R <version> <vertex|all> <vendor>:<device> <driver>
+ *
+ * Progress, one line each on stdout:
+ *   warm: compile <done> <of>
+ *   warm: done <vertex> <pixel> <failed> <seconds>
+ *   warm: stopped
+ *   warm: error <why>
+ * ------------------------------------------------------------------------------------------------------------- */
+static int file_line(const std::string& path, char* line, int n)
+{
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return 0;
+    const int got = fgets(line, n, f) != NULL;
+    fclose(f);
+    if (got) line[strcspn(line, "\r\n")] = 0;
+    return got;
+}
+
+/* What graphics.driver_warm asks for: 0 nothing, 1 the vertex programs, 2 the pixel programs too. */
+static int warm_wanted(void)
+{
+    const char* v = ps3_settings_str("graphics", "driver_warm", "GOWA_DRIVER_WARM", "vertex");
+    return ps3_settings_ieq(v, "all") ? 2 : ps3_settings_ieq(v, "off") || !strcmp(v, "0") ? 0 : 1;
+}
+
+/* The pixel programs built ahead are all there for this version: until then "all" does the vertex programs, and the
+ * pixel programs once they are. */
+static int warm_level(const std::string& cache)
+{
+    int l = warm_wanted();
+    char line[128];
+    if (l == 2 && !(rsx_d3d12_prebuilt_current(cache.c_str()) &&
+                    file_line(cache + ".dxil.prebuilt.done", line, sizeof line) &&
+                    !strcmp(line, "Ascension-R " AR_VERSION)))
+        l = 1;
+    return l;
+}
+
+static std::string warm_line(int level, const char* driver)
+{
+    return std::string("Ascension-R " AR_VERSION " ") + (level == 2 ? "all " : "vertex ") + driver;
+}
+
+/* 1 if the driver's cache is still to fill for this version, GPU and driver. No device needed (the start's gate, the
+ * launcher). */
+extern "C" int gowa_warm_needed(void)
+{
+    const std::string sc = cache_file();
+    if (sc.empty()) return 0;
+    const int level = warm_level(sc);
+    char id[96], line[256];
+    if (!level || !rsx_d3d12_driver_id(id, sizeof id)) return 0;
+    if (!file_line(sc + ".warmed", line, sizeof line)) return 1;
+    return line != warm_line(level, id) && line != warm_line(2, id);
+}
+
+/* The gate's event (its name in GOWA_WARM_STOP), set when the player wants to play now: this process is asked to end,
+ * not killed, as the driver still writes its cache. */
+static HANDLE s_warm_stop;
+
+static int warm_progress(uint32_t done, uint32_t total)
+{
+    static DWORD last;
+    const DWORD now = GetTickCount();
+    if (done >= total || now - last >= 250) {
+        last = now;
+        printf("warm: compile %u %u\n", done, total);
+    }
+    return !s_warm_stop || WaitForSingleObject(s_warm_stop, 0) != WAIT_OBJECT_0;
+}
+
+static void warm_mark(const std::string& cache, int level, const char* what)
+{
+    char id[96];
+    if (!rsx_d3d12_driver_id(id, sizeof id)) return;
+    FILE* f = fopen((cache + ".warmed").c_str(), "wb");
+    if (!f) return;
+    fprintf(f, "%s\n%s\n", warm_line(level, id).c_str(), what);
+    fclose(f);
+}
+
+/* It failed: not again at every start, but for another version or driver, or after Clear shaders. */
+extern "C" void gowa_warm_give_up(const char* why)
+{
+    const std::string sc = cache_file();
+    if (!sc.empty()) warm_mark(sc, warm_level(sc), why);
+}
+
+extern "C" int gowa_warm(void)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    if (!getenv("GOWA_PRECOMPILE_FOREGROUND")) SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+    const DWORD t0 = GetTickCount();
+    const std::string sc = cache_file();
+    if (sc.empty()) {
+        printf("warm: error no shader cache in the settings (graphics.shader_cache)\n");
+        return 1;
+    }
+    const int level = warm_level(sc);
+    if (!level) {
+        printf("warm: error graphics.driver_warm is off\n");
+        return 1;
+    }
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    const int threads = std::max(1, std::min(16, (int)si.dwNumberOfProcessors - 1));
+    uint32_t stats[3] = {};
+    char why[256] = "", what[96];
+    if (const char* ev = getenv("GOWA_WARM_STOP")) s_warm_stop = OpenEventA(SYNCHRONIZE, FALSE, ev);
+    const int r = rsx_d3d12_warm_driver(level == 2, threads, warm_progress, stats, why, sizeof why);
+    if (r) {
+        if (r < 0) printf("warm: error %s\n", why);
+        else       printf("warm: stopped\n");
+        return 1;
+    }
+    snprintf(what, sizeof what, "%u vertex, %u pixel, %u failed", stats[0], stats[1], stats[2]);
+    warm_mark(sc, level, what);
+    printf("warm: done %u %u %u %.0f\n", stats[0], stats[1], stats[2], (GetTickCount() - t0) / 1000.0);
+    return 0;
+}

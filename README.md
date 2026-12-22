@@ -66,7 +66,7 @@ problems further in.
   VSync, a frame rate cap (20 or 30, or past 60: 120, 144 or Unlocked, experimental), and the frame rate on screen.
 - **Shaders:** a compressed cache, pipelines built before the title, every vertex shader built before the first start
   of each version, on an 8-bit screen with music of its own, and the pixel shaders of the game's files built ahead from
-  the launcher (Build all shaders now).
+  the launcher (Build all shaders now). The graphics driver's own cache is filled before play too.
 - **Game patches:** switch off MLAA, depth of field, motion blur, mesh trimming or dynamic shadows.
 - **Cheats:** damage to and from Kratos, max red orbs, infinite magic and items, infinite rage and double jumps.
 - **Controls:** a controller or keyboard and mouse. Xbox and other XInput pads, and through SDL3 the DualShock 4, the
@@ -157,7 +157,9 @@ The first start of each version builds the game's vertex shaders before the game
 minute or two the first time, seconds after an update. Then the same screen builds the pixel shaders of the game's
 files, some 7 minutes on six cores the first time: **Enter** or a controller's **Start** leaves the rest for the next
 start, or for **Build all shaders now** in the launcher's sidebar (Build on the Play tab). The few it cannot build come
-the first time they are needed. **Clear shaders**, in the launcher's sidebar, makes the next start build them again.
+the first time they are needed. Last, the graphics driver compiles the vertex shaders for your GPU, under a minute on six
+cores and again after a driver update (**Prepare the graphics driver**, in the Graphics tab: off, or the pixel shaders
+too). **Clear shaders**, in the launcher's sidebar, makes the next start build them again.
 
 A build from source keeps its settings, logs and shader caches in `build\`, and its saves in `gamedata\`.
 

@@ -56,6 +56,13 @@ alpha-tested draws share the same programs ([note](notes/2026-11-18-pixel-shader
 which cost 7% of the frames ([note](notes/2026-11-18-pixel-shader-prebuild-step2.md)). With it on, the pipelines and
 pixel shaders of the old texts leave the cache at the next pack and are not built at the start
 ([note](notes/2026-11-18-pixel-shader-prebuild-step3.md)).
+The graphics driver (`graphics.driver_warm`, Prepare the graphics driver, `vertex` by default): the driver compiles what
+the two builds made once more, the first time each program is used, and keeps the result in a cache of its own on the
+system disk. The same screen has it do so before play, on every thread but one: the vertex shaders, 37 s and 270 MB on
+six cores with an RX 6700 XT; with `all` the pixel shaders built ahead too, some 6 minutes and 2 GB. Done once for each
+version, a second when the driver has them, and again after a driver update or on another GPU (`<cache>.warmed` names
+them). Enter or Start leaves the rest for the next start; `off` leaves it all to play
+([note](notes/2026-12-22-driver-cache-warm.md)).
 The screen has music of its own: an original theme over the sea, the brazier and thunder after the scene's lightning,
 made by the program as the screen opens (`port/precompile_music.cpp`, [note](notes/2026-11-13-precompile-music.md)).
 Precompile music, in the System tab, sets it to Off, Low, Normal (the default) or High.
