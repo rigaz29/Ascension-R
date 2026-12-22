@@ -47,7 +47,7 @@ Both fetches were run side by side in a compute shader, over random bytes with z
 put in, every type, one to four components (and none), every alignment, odd strides: 50,331,648 fetches, no bit
 different, on the GPU and on WARP.
 
-The text's form is in the store's pipeline records (`VP_RAW_FORM`), so the old pipelines and programs leave the cache
+The text's form is in the store's pipeline records (`VP_TEXT_FORM`), so the old pipelines and programs leave the cache
 at the next pack.
 
 ## The cache filled before play

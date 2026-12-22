@@ -132,7 +132,7 @@ extern "C" int  rsx_d3d12_backend_pump_messages(void);
 extern "C" void rsx_d3d12_backend_record_ahead(void);
 extern "C" int  rsx_d3d12_backend_generating(void);
 extern "C" double rsx_d3d12_backend_refresh_hz(void);
-extern "C" void rsx_d3d12_backend_camera_register(int reg, int prev_reg, int prev_attr);
+extern "C" void gowa_camera_registers(void);   /* precompile.cpp */
 extern "C" void rsx_d3d12_backend_fsr3_refuse(const char* why);
 extern "C" int  gowa_title_patch_wanted(const char* id);
 #  define rsx_backend_init    rsx_d3d12_backend_init
@@ -313,10 +313,7 @@ static DWORD WINAPI frame_clock(LPVOID)
     if (!title || !*title) title = "Ascension-R";
 
 #if defined(_WIN32)
-    /* The title's view-projection: c264-c267 in 85 of the 102 vertex programs of a level,
-     * the rest being full-screen and HUD programs. Its motion blur's draws of what moves
-     * have last frame's in c335-c338 and a vertex's last position in attribute 7. */
-    rsx_d3d12_backend_camera_register(264, 335, 7);
+    gowa_camera_registers();
     /* MLAA pipelines the frame: at its final composite the depth is the next frame's. The title's path without it
      * (mlaa_path_off, which main switches on for AMD FSR and frame generation) does not. */
     if (!gowa_title_patch_wanted("mlaa_path_off")) rsx_d3d12_backend_fsr3_refuse("MLAA is on");

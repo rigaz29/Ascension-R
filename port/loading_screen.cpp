@@ -11,7 +11,7 @@
  * drawn here (draw_scene: Greek ruins at sunset, all of it this file's own), a pixel font, a bar of segments. The
  * screen goes when the game's window is up (gowa_loading_screen_close, from the frame clock).
  *
- * Done for this version: <shader cache>.precompiled says "Ascension-R <version>" (precompile.cpp writes it), and a
+ * Done for this version: <shader cache>.precompiled says so (AR_SHADERS_FOR; precompile.cpp writes it), and a
  * pack of the cache is there. Clear shaders moves it to the Recycle Bin with the cache, so the next start builds them
  * again. If the build fails, the screen says why and the game starts all the same: the next start tries again.
  *
@@ -1049,7 +1049,7 @@ static int marker_current(const std::string& cache)
     if (!got) return 0;
     line[strcspn(line, "\r\n")] = 0;
     char want[64];
-    snprintf(want, sizeof want, "Ascension-R %s", AR_VERSION);
+    snprintf(want, sizeof want, "%s", AR_SHADERS_FOR);
     return !strcmp(line, want);
 }
 
@@ -1158,7 +1158,7 @@ static int pixel_needed(const std::string& cache)
     fclose(f);
     line[strcspn(line, "\r\n")] = 0;
     char want[64];
-    snprintf(want, sizeof want, "Ascension-R %s", AR_VERSION);
+    snprintf(want, sizeof want, "%s", AR_SHADERS_FOR);
     return !got || strcmp(line, want) != 0;
 }
 

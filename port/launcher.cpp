@@ -849,7 +849,7 @@ static void pb_state_read(void)
         if (!fgets(line, sizeof line, f)) line[0] = 0;
         fclose(f);
     }
-    snprintf(want, sizeof want, "Ascension-R %s\n", AR_VERSION);
+    snprintf(want, sizeof want, "%s\n", AR_SHADERS_FOR);
     if (!strcmp(line, want)) s_pbs = 2;
 }
 

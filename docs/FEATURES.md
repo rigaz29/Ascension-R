@@ -40,7 +40,7 @@ here: no pipeline the cache has is then built in play. `graphics.pipeline_wait =
 Graphics tab) lets the game go on while they build.
 Before its first start of each version the game reads its archives and compiles every vertex shader in them into the
 cache, and does not start before it is done: an 8-bit screen where its window is about to open shows how far it is
-(`port/loading_screen.cpp`, `port/precompile.cpp`). The first time that is 3,455 programs, a minute or two, 3 MB more
+(`port/loading_screen.cpp`, `port/precompile.cpp`). The first time that is 3,522 programs, a minute or two, 4 MB more
 on disk; the programs it finds are kept beside the cache, so after an update it takes seconds. A session of the first
 level then compiled 4 vertex shaders where it had compiled 212. Clear shaders makes the next start do it again.
 `GOWA_PRECOMPILE_FIRST=0` leaves it out (the benches do).
@@ -49,7 +49,7 @@ text reads what its draw binds and sets as it runs, so it can be built before a 
 ([note](notes/2026-11-18-fp-text-without-state.md)). The precompile's screen builds them after the vertex shaders, on
 the first start of each version (Enter or a controller's Start leaves the rest for the next start), and **Build all
 shaders now**, down the launcher's sidebar or as Build in the Play tab's ready check, does the same from the launcher:
-those of the archives into `<cache>.dxil.prebuilt` (49,996 programs, 39,598
+those of the archives into `<cache>.dxil.prebuilt` (49,997 programs, 39,609
 pixel shaders, 309 MB; some 7 minutes on six cores), and the game takes them from there: on the fight replay from an
 empty cache 282 of its 283 pixel shaders came from it. The alpha test is read as each program runs, so the
 alpha-tested draws share the same programs ([note](notes/2026-11-18-pixel-shader-prebuild-alpha-test.md)). It never runs beside the game,
@@ -64,6 +64,8 @@ those drawn with two colour targets or none made for that as well. Done once for
 version, a second when the driver has them, and again after a driver update or on another GPU (`<cache>.warmed` names
 them). Enter or Start leaves the rest for the next start; `off` leaves it all to play
 ([note](notes/2026-12-22-driver-cache-warm.md)).
+A shader the builds did not have is compiled in play, and the log says which (`not built ahead`): its program, and for
+a pixel shader the state its text was made for ([note](notes/2026-12-22-shaders-still-compiled-in-play.md)).
 The screen has music of its own: an original theme over the sea, the brazier and thunder after the scene's lightning,
 made by the program as the screen opens (`port/precompile_music.cpp`, [note](notes/2026-11-13-precompile-music.md)).
 Precompile music, in the System tab, sets it to Off, Low, Normal (the default) or High.

@@ -5,16 +5,18 @@
  *
  * The programs sit in the WAD and AS files inside the PSARC archives beside the executable, each behind a header
  * of the engine's own: the instruction count (u16), 0 (u16), the input and output masks (u32 each), 0020FFFF, and
- * the program's offset from the header (u32: 0x20 or 0x30 here). The program follows there, in big-endian words,
+ * the program's offset from the header (u16: 0x20 or 0x30 here, more with a longer table), behind the offset of the
+ * table that follows it when it has branches (u16, else 0). The program follows there, in big-endian words,
  * with bit 0 of the last word set in its last instruction and in no other. A scan of every archive found 3,455
  * distinct ones (2026-11-08), 94 of the 100 a session of the first level drew with
- * (docs/notes/2026-11-08-shader-precompile-review.md). Only WAD and AS entries are read, about 7 GB unpacked of
- * the 37 GB of archives, archive by archive and each in the order its entries lie, as the game's folder may be on
- * a hard disk.
+ * (docs/notes/2026-11-08-shader-precompile-review.md), and 69 more once those with branches were known by their header
+ * (docs/notes/2026-12-22-shaders-still-compiled-in-play.md). The game's ELF has two programs of its own (scan_elf).
+ * Only WAD and AS entries are read, about 7 GB unpacked of the 37 GB of archives, archive by archive and each in the
+ * order its entries lie, as the game's folder may be on a hard disk.
  *
- * The backend compiles each program's text and its raw-fetch text as a draw would
- * (rsx_d3d12_precompile_vertex_programs). Fragment programs are not done: their text depends on the textures and
- * state of their draws, which the files do not say.
+ * The backend compiles each program's text and its raw-fetch text as a draw would, and that of frame generation's draw
+ * of what moves for the programs it draws again (rsx_d3d12_precompile_vertex_programs). Fragment programs are not done:
+ * their text depends on the textures and state of their draws, which the files do not say.
  *
  * The vertex pass, the port's one compute program for EDGE's lighting on the GPU (native/spu_edge_gpulight.c),
  * is built too, on a thread of its own while the archives are read and the programs compiled: in play the CPU lit
@@ -150,8 +152,9 @@ static void scan_vps(const std::vector<uint8_t>& d, std::unordered_set<std::stri
     for (size_t i = 0x0C; i + 8 <= n; i++) {
         if (p[i] != 0x00 || p[i + 1] != 0x20 || p[i + 2] != 0xFF || p[i + 3] != 0xFF) continue;
         const size_t h = i - 0x0C;
-        const uint32_t ni = be16(p + h), z = be16(p + h + 2), off = be32(p + h + 0x10);
+        const uint32_t ni = be16(p + h), z = be16(p + h + 2), table = be16(p + h + 0x10), off = be16(p + h + 0x12);
         if (!ni || ni > 512 || z || off < 0x20 || off > 0xFC || (off & 3) || h + off + 16ull * ni > n) continue;
+        if (table && table != off + 16 * ni) continue;   /* a program with branches: their table, right behind it */
         const uint8_t* u = p + h + off;
         int ok = 1;
         for (uint32_t k = 0; k < ni && ok; k++) ok = ((u[16 * k + 15] & 1) != 0) == (k == ni - 1);
@@ -203,6 +206,96 @@ static void scan_fps(const std::vector<uint8_t>& d, std::unordered_map<std::stri
     }
 }
 
+/* The texture units a draw of the fragment program compares depth on, besides the text that compares none: which it is
+ * follows from the texture's format as it is bound, not from the program. The title's shadow maps are on unit 5, and
+ * the programs met with the comparison (5, a session of the first levels) are of those that read units 0 and 5 alone,
+ * unit 5 by TEX into x: 10 of the archives'. 0: no such text. */
+static uint16_t fp_depth_units(const std::string& prog)
+{
+    const uint8_t* p = (const uint8_t*)prog.data();
+    uint32_t units = 0;
+    for (size_t k = 0; k + 16 <= prog.size();) {
+        uint32_t d[4];
+        for (int w = 0; w < 4; w++) {
+            const uint32_t be = be32(p + k + 4 * w);
+            d[w] = be << 16 | be >> 16;
+        }
+        k += 16;
+        const uint32_t op = d[0] >> 24 & 0x3Fu, unit = d[0] >> 17 & 15u;
+        /* TEX, TXP, TXD, TXL, TXB; the opcode's seventh bit is not one of theirs */
+        if (!(d[2] >> 31) && (op == 0x17 || op == 0x18 || op == 0x19 || op == 0x2F || op == 0x31)) {
+            units |= 1u << unit;
+            if (unit == 5 && (op != 0x17 || (d[0] >> 9 & 15u) != 1u)) return 0;
+        }
+        if ((d[1] & 3u) == 2u || (d[2] & 3u) == 2u || (d[3] & 3u) == 2u) k += 16;
+        if (d[0] & 1u) break;
+    }
+    return units == 0x21u ? 0x20u : 0;
+}
+
+/* The programs in the game's own ELF (paths.elf, decrypted), into those lists that are given: the few its code draws
+ * with before and beside the WADs' (the copy of a picture). Behind "CGB" and a zero, 0 (u32), the program's size (u16),
+ * 1 or 0 for a fragment or a vertex one (u8); the program 0x20 from there. Read each time, not kept in the lists: those
+ * go by the archives. */
+static void scan_elf(std::unordered_set<std::string>* vps, std::unordered_map<std::string, uint32_t>* fps)
+{
+    const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
+    FILE* f = elf && *elf ? fopen(elf, "rb") : NULL;
+    if (!f) return;
+    std::vector<uint8_t> d;
+    if (!fseek(f, 0, SEEK_END)) {
+        const long n = ftell(f);
+        if (n > 0 && n < (256 << 20)) d.resize((size_t)n);
+        rewind(f);
+        if (!d.empty() && fread(d.data(), 1, d.size(), f) != d.size()) d.clear();
+    }
+    fclose(f);
+    const uint8_t* p = d.data();
+    for (size_t h = 0; h + 0x20 <= d.size(); h += 4) {
+        if (memcmp(p + h, "CGB\0\0\0\0\0", 8)) continue;
+        const uint32_t size = be16(p + h + 8);
+        const uint8_t* u = p + h + 0x20;
+        if (!size || (size & 15) || h + 0x20 + size > d.size()) continue;
+        if (p[h + 10] == 1) {
+            if (fps && fp_ends_at(u, size)) fps->emplace(std::string((const char*)u, size), 0);
+        } else if (p[h + 10] == 0) {
+            bool ok = true;
+            for (uint32_t k = 0; k < size && ok; k += 16) ok = ((u[k + 15] & 1) != 0) == (k + 16 == size);
+            if (vps && ok) vps->emplace((const char*)u, size);
+        }
+    }
+}
+
+/* The fragment programs as the backend takes them: each, and once more for the text that compares depth. */
+struct FpBatch {
+    std::vector<const uint8_t*> ptr;
+    std::vector<uint32_t> len, ctrl;
+    std::vector<uint16_t> depth;
+    explicit FpBatch(const std::unordered_map<std::string, uint32_t>& found)
+    {
+        for (const auto& p : found) {
+            add(p.first, p.second, 0);
+            if (const uint16_t u = fp_depth_units(p.first)) add(p.first, p.second, u);
+        }
+    }
+    void add(const std::string& s, uint32_t c, uint16_t units)
+    {
+        ptr.push_back((const uint8_t*)s.data());
+        len.push_back((uint32_t)s.size());
+        ctrl.push_back(c);
+        depth.push_back(units);
+    }
+};
+
+/* The title's view-projection: c264-c267 in 85 of the 102 vertex programs of a level, the rest being full-screen and
+ * HUD programs. Its motion blur's draws of what moves have last frame's in c335-c338 and a vertex's last position in
+ * attribute 7. For the game's start, and for the precompile, which makes frame generation's texts from them. */
+extern "C" void rsx_d3d12_backend_camera_register(int reg, int prev_reg, int prev_attr);
+extern "C" void gowa_camera_registers(void)
+{
+    rsx_d3d12_backend_camera_register(264, 335, 7);
+}
+
 /* The cache file the build fills (graphics.shader_cache), or "" for none. */
 static std::string cache_file(void)
 {
@@ -213,8 +306,9 @@ static std::string cache_file(void)
 
 /* The programs found, beside the cache as <cache>.vprogs, for the next run: the archives are read once, not again
  * at every version. Kept with the archives' count and bytes, and read only while those are the same. The game's own
- * code: it stays on this PC like the cache, and nothing sends it anywhere. */
-static const char k_vpl_magic[8] = { 'G', 'O', 'W', 'A', 'V', 'P', 'L', '1' };
+ * code: it stays on this PC like the cache, and nothing sends it anywhere. 2: the scan takes the programs with branches
+ * too (scan_vps), so a list of 1 is read again. */
+static const char k_vpl_magic[8] = { 'G', 'O', 'W', 'A', 'V', 'P', 'L', '2' };
 
 static bool vp_list_read(const std::string& path, uint32_t narc, uint64_t bytes, std::unordered_set<std::string>& out)
 {
@@ -308,7 +402,7 @@ static void marker_write(const std::string& cache, const uint32_t stats[3])
 {
     FILE* f = fopen((cache + ".precompiled").c_str(), "wb");
     if (!f) return;
-    fprintf(f, "Ascension-R %s\n%u compiled, %u had, %u failed\n", AR_VERSION, stats[0], stats[1], stats[2]);
+    fprintf(f, "%s\n%u compiled, %u had, %u failed\n", AR_SHADERS_FOR, stats[0], stats[1], stats[2]);
     fclose(f);
 }
 
@@ -512,6 +606,8 @@ extern "C" int gowa_precompile(void)
         if (!sc.empty() && !found.empty()) vp_list_write(sc + ".vprogs", (uint32_t)arcs.size(), arc_bytes, found);
         if (!sc.empty() && !fps.empty()) fp_list_write(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, fps);
     }
+    scan_elf(&found, NULL);
+    gowa_camera_registers();
     printf("precompile: found %u\n", (unsigned)found.size());
     std::vector<const uint8_t*> ptr;
     std::vector<uint32_t> len;
@@ -548,7 +644,7 @@ extern "C" int gowa_precompile(void)
  * The pixel shaders ahead of play (graphics.shader_prebuild): Ascension-R.exe --prebuild-pixel-shaders
  * [--settings <file>], as the launcher's "Build all shaders now" runs it (launcher.cpp, pb_start), on every thread but
  * one. The fragment programs of the archives (<cache>.fprogs, from the vertex programs' reading or read here) into
- * <cache>.dxil.prebuilt, each in the text a draw of it makes with no alpha test, sign expansion or depth comparison
+ * <cache>.dxil.prebuilt, each in the text a draw of it makes with no alpha test or sign expansion, some with a depth comparison too
  * (rsx_d3d12_prebuild_fragment_programs), those it has passed over. The game reads the file when its store has not a
  * source. <cache>.dxil.prebuilt.done says the version it was finished for. Not while the game plays: built beside it,
  * on six cores, it took 7% of the frames and would have taken hours (docs/notes/2026-11-18-pixel-shader-prebuild-step2.md).
@@ -589,28 +685,23 @@ extern "C" int gowa_prebuild(void)
         read_archives("prebuild", arcs, arc_dir, [&](const std::vector<uint8_t>& d) { scan_fps(d, found); });
         if (!found.empty()) fp_list_write(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found);
     }
+    scan_elf(NULL, &found);
     printf("prebuild: found %u\n", (unsigned)found.size());
-    std::vector<const uint8_t*> ptr;
-    std::vector<uint32_t> len, ctrl;
-    for (const auto& p : found) {
-        ptr.push_back((const uint8_t*)p.first.data());
-        len.push_back((uint32_t)p.first.size());
-        ctrl.push_back(p.second);
-    }
+    const FpBatch b(found);
     SYSTEM_INFO si;
     GetSystemInfo(&si);
     const int lp = (int)si.dwNumberOfProcessors;
     const int threads = std::max(1, std::min(16, lp - 1));
     uint32_t stats[3] = {};
     char why[320] = "";
-    if (rsx_d3d12_prebuild_fragment_programs(ptr.data(), len.data(), ctrl.data(), (uint32_t)ptr.size(), threads,
-                                             0, prebuild_progress, stats, why, sizeof why) != 0) {
+    if (rsx_d3d12_prebuild_fragment_programs(b.ptr.data(), b.len.data(), b.ctrl.data(), b.depth.data(),
+                                             (uint32_t)b.ptr.size(), threads, 0, prebuild_progress, stats, why, sizeof why) != 0) {
         printf("prebuild: error %s\n", why);
         return 1;
     }
     FILE* f = fopen((sc + ".dxil.prebuilt.done").c_str(), "wb");
     if (f) {
-        fprintf(f, "Ascension-R %s\n%u found, %u compiled, %u had, %u failed\n", AR_VERSION, (unsigned)ptr.size(),
+        fprintf(f, "%s\n%u found, %u compiled, %u had, %u failed\n", AR_SHADERS_FOR, (unsigned)found.size(),
                 stats[0], stats[1], stats[2]);
         fclose(f);
     }
@@ -624,7 +715,7 @@ extern "C" int gowa_prebuild(void)
  * that is done for the cache's vertex programs, and with "all" for the pixel programs built ahead too
  * (rsx_d3d12_warm_driver; docs/notes/2026-12-22-driver-cache-warm.md). A driver update begins the driver's cache again,
  * so <cache>.warmed says for which GPU and driver it was done, for which version, and how much:
- *   Ascension-R <version> <vertex|all> <vendor>:<device> <driver>
+ *   <AR_SHADERS_FOR> <vertex|all> <vendor>:<device> <driver>
  *
  * Progress, one line each on stdout:
  *   warm: compile <done> <of>
@@ -657,14 +748,14 @@ static int warm_level(const std::string& cache)
     char line[128];
     if (l == 2 && !(rsx_d3d12_prebuilt_current(cache.c_str()) &&
                     file_line(cache + ".dxil.prebuilt.done", line, sizeof line) &&
-                    !strcmp(line, "Ascension-R " AR_VERSION)))
+                    !strcmp(line, AR_SHADERS_FOR)))
         l = 1;
     return l;
 }
 
 static std::string warm_line(int level, const char* driver)
 {
-    return std::string("Ascension-R " AR_VERSION " ") + (level == 2 ? "all " : "vertex ") + driver;
+    return std::string(AR_SHADERS_FOR " ") + (level == 2 ? "all " : "vertex ") + driver;
 }
 
 /* 1 if the driver's cache is still to fill for this version, GPU and driver. No device needed (the start's gate, the
@@ -737,16 +828,12 @@ extern "C" int gowa_warm(void)
     std::vector<std::string> arcs, arc_dir;
     uint64_t arc_bytes = 0;
     std::unordered_map<std::string, uint32_t> found;
-    std::vector<const uint8_t*> ptr;
-    std::vector<uint32_t> len, ctrl;
     if (level == 2 && game_archives("warm", arcs, arc_dir, &arc_bytes) &&
         fp_list_read(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found))
-        for (const auto& p : found) {
-            ptr.push_back((const uint8_t*)p.first.data());
-            len.push_back((uint32_t)p.first.size());
-            ctrl.push_back(p.second);
-        }
-    const int r = rsx_d3d12_warm_driver(level == 2, ptr.data(), len.data(), ctrl.data(), (uint32_t)ptr.size(), threads, warm_progress, stats, why, sizeof why);
+        scan_elf(NULL, &found);
+    const FpBatch b(found);
+    const int r = rsx_d3d12_warm_driver(level == 2, b.ptr.data(), b.len.data(), b.ctrl.data(), b.depth.data(),
+                                        (uint32_t)b.ptr.size(), threads, warm_progress, stats, why, sizeof why);
     if (r) {
         if (r < 0) printf("warm: error %s\n", why);
         else       printf("warm: stopped\n");
