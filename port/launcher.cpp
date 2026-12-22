@@ -386,6 +386,8 @@ static Opt s_opt[] = {
       "The rage meter stays full." },
     { T_CHEATS, "cheats", "infinite_jumps", "off", "Infinite double jumps", 1, SW,
       "Kratos can jump again in the air, as often as he likes." },
+    { T_CHEATS, "cheats", "auto_qte", "off", "Automatic QTEs", 1, SW,
+      "Button prompts are won by themselves, as with Archimedes' Treatise, an item for beating the game." },
     { T_TROPHIES, "trophies", "notices", "on", "Trophy notices", 1, SW,
       "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here." },
     { T_MODS, "mods", "use", "on", "Use mods", 1, SW,

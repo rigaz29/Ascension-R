@@ -3,6 +3,7 @@
  * 0 taken being infinite health and "kill" dealt one hit kill. max_orbs, infinite_magic,
  * infinite_rage and infinite_jumps: the meters of red orbs (tPowerUpMeter), magic
  * (tMagicMeterPlayer), items (tItemMeter) and rage (tRageMeter), and the flag of the jump in the air.
+ * auto_qte: the button prompts won by themselves, the way the game's own Archimedes' Treatise does it (issue #96).
  *
  * A creature keeps its health at +0x214 and its maximum at +0x218, and all its damage goes through
  * func_00087440 (r3 the creature, f1 the damage, negative to heal). What one creature does to
@@ -34,6 +35,7 @@ static const uint32_t CREATURE_HEALTH = 0x214, CREATURE_MAX_HEALTH = 0x218, CREA
 static double s_taken = 1.0;   /* what a hit on Kratos takes, of what it would */
 static double s_dealt = 1.0;   /* what his hits on enemies take; below 0, all their health */
 static int s_max_orbs, s_infinite_magic, s_infinite_rage, s_infinite_jumps;
+static int s_auto_qte;
 static double s_orbs_gain = 1.0;   /* what red orbs Kratos picks up count for, of what they would (issue #49) */
 static volatile LONG s_off;    /* gowa_cheats_off: none from now on, whatever the settings say */
 
@@ -86,14 +88,30 @@ static int position_line(char* out, int max)
     return snprintf(out, (size_t)max, "X -   Y -   Z -");
 }
 
+/* The items won for beating the game each have a byte from 0x8DD3E0 on, set by func_0009EE58 from the ones that are
+ * on. This one is Archimedes' Treatise's, "wins all Context Sensitive Attacks": SCR_TimedPress and SCR_RepeatPress
+ * read it as they wait for the button, SCR_MashModifier through func_002A1660. The game clears it at a level's start
+ * and whenever that item is not on, so gowa_cheats_frame puts it back. */
+static const uint32_t AUTO_QTE = 0x008DD3F6;
+
+/* Once a vblank, from the main loop. */
+extern "C" void gowa_cheats_frame(void)
+{
+    if (s_auto_qte && !vm_read8(AUTO_QTE)) vm_write8(AUTO_QTE, 1);
+}
+
 /* Every cheat off until the game is started again (multiplayer: a fight against other players is a fair one). */
 extern "C" void gowa_cheats_off(const char* why)
 {
     if (InterlockedExchange(&s_off, 1)) return;
     const int any = s_taken != 1.0 || s_dealt != 1.0 || s_max_orbs || s_infinite_magic || s_infinite_rage ||
-                    s_infinite_jumps || s_orbs_gain != 1.0;
+                    s_infinite_jumps || s_auto_qte || s_orbs_gain != 1.0;
     s_taken = s_dealt = s_orbs_gain = 1.0;
     s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = 0;
+    if (s_auto_qte) {
+        s_auto_qte = 0;
+        vm_write8(AUTO_QTE, 0);
+    }
     if (any) fprintf(stderr, "[cheats] off until the game is started again: %s\n", why);
 }
 
@@ -112,6 +130,7 @@ extern "C" void gowa_cheats_apply(void)
     s_infinite_magic = ps3_settings_bool("cheats", "infinite_magic", "GOWA_CHEAT_INFINITE_MAGIC", 0);
     s_infinite_rage = ps3_settings_bool("cheats", "infinite_rage", "GOWA_CHEAT_INFINITE_RAGE", 0);
     s_infinite_jumps = ps3_settings_bool("cheats", "infinite_jumps", "GOWA_CHEAT_INFINITE_JUMPS", 0);
+    s_auto_qte = ps3_settings_bool("cheats", "auto_qte", "GOWA_CHEAT_AUTO_QTE", 0);
     if (s_taken == 0.0) fprintf(stderr, "[cheats] infinite health\n");
     else if (s_taken != 1.0) fprintf(stderr, "[cheats] damage to Kratos x%.2f\n", s_taken);
     if (s_dealt < 0.0) fprintf(stderr, "[cheats] one hit kill\n");
@@ -121,6 +140,7 @@ extern "C" void gowa_cheats_apply(void)
     else if (s_orbs_gain != 1.0) fprintf(stderr, "[cheats] red orbs picked up x%g\n", s_orbs_gain);
     if (s_infinite_magic) fprintf(stderr, "[cheats] infinite magic and items\n");
     if (s_infinite_jumps) fprintf(stderr, "[cheats] infinite double jumps\n");
+    if (s_auto_qte) fprintf(stderr, "[cheats] automatic button prompts\n");
 }
 
 extern "C" void gowa_cheat_damage(ppu_context* ctx, uint32_t)

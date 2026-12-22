@@ -124,6 +124,7 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
  * toolkit's boot harness make. All three expose the same three entry points,
  * so the frame clock below is backend-agnostic. */
 #if defined(_WIN32)
+extern "C" void gowa_cheats_frame(void);     /* cheats.cpp: the button prompts won by themselves */
 extern "C" void gowa_skel_prop_start(void);   /* skel_prop.c: a mod's proportions where the animation takes them */
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_present(void);
@@ -498,6 +499,7 @@ static DWORD WINAPI frame_clock(LPVOID)
              * flip frame_cap holds (only it leaves one held here): the drain
              * would reach the next flip and present the two as one. */
             if (rsx_ok && !held) cellGcm_rsx_process_fifo();
+            gowa_cheats_frame();
             beats++;
             InterlockedIncrement(&g_vblanks);
             fired++;
