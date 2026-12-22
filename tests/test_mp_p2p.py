@@ -101,6 +101,7 @@ class P2P(unittest.TestCase):
         self.assertEqual((kind, sig_t.endpoint(p)), (nss.ACTIVATED, ("PlayerA", "127.0.0.1", 3658)))
         sb.send(nss.ACTIVATE, nss.oid("PlayerA"))
         self.assertEqual(peer(sb.recv()[1])[:2], ("PlayerA", 1))
+        self.assertEqual(sb.recv()[0], nss.ACTIVATED)              # said again, as B's game may have missed it
         self.assertEqual(sa.recv()[0], nss.ACTIVATED)
 
         # The games' P2P sockets probe their nodes; A's runtime then relays a datagram to B.
@@ -188,6 +189,17 @@ class P2P(unittest.TestCase):
         time.sleep(1.5)                                            # said again meanwhile: the game hears no more of it
         sa.send(nss.DEACTIVATE, nss.oid("PlayerB"))
         self.assertEqual(sb.recv()[0], nss.DEACTIVATED)
+
+    def test_a_game_that_was_not_ready_for_an_activation_hears_of_it(self):
+        a, b, _, _ = self.two_in_a_world()
+        sa, sb = self.signaling(a, "PlayerA", 3658), self.signaling(b, "PlayerB", 3659)
+        sa.send(nss.ACTIVATE, nss.oid("PlayerB"))
+        self.assertEqual(sb.recv()[0], nss.ACTIVATED)              # B's game has no context yet: lost on it
+        time.sleep(1.5)                                            # what A's node says again changes nothing
+        sb.send(nss.ACTIVATE, nss.oid("PlayerA"))
+        self.assertEqual(sb.recv()[0], nss.PEER)
+        kind, p = sb.recv()
+        self.assertEqual((kind, sig_t.endpoint(p)), (nss.ACTIVATED, ("PlayerA", "127.0.0.1", 3658)))
 
     def test_three_searching_for_two_two_meet(self):
         rs = [self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")]
