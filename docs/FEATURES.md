@@ -92,6 +92,11 @@ The GPU's work is recorded, submitted and presented on a thread of its own, `rsx
 the game's command buffer. Where that walk was the limit it gives about 10% (the gate with shadows on, 30 to 33 frames
 a second). `graphics.render_thread = off` (Render thread in the launcher's Graphics tab) puts both back on one thread.
 
+Each frame is recorded once the GPU has drawn the one before. **Next frame beside the GPU** in the Graphics tab
+(`graphics.gpu_overlap = on`, off by default) records it meanwhile: 46.6 to 55.7 frames a second in the first fight,
+Unlocked, on an i5-12400F and an RX 6700 XT, and nothing where the GPU alone is the limit. Off with frame generation.
+The [note](notes/2026-12-23-gpu-overlap.md) has what it takes and what was checked.
+
 ## Optimise for this PC
 
 With Optimise for this PC on (System tab, `launcher.optimise`, off at first), the Kit's build of the game's code makes a

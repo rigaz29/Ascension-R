@@ -358,6 +358,11 @@ static Opt s_opt[] = {
     { T_GRAPHICS, "graphics", "render_thread", "on", "Render thread", 1, SW,
       "The GPU's work is recorded and shown on a thread of its own, beside the one that reads the game's "
       "commands: about 10% more frames where that one holds the game back." },
+    { T_GRAPHICS, "graphics", "gpu_overlap", "off", "Next frame beside the GPU", 1, SW,
+      "The next frame is prepared while the GPU still draws the last one, instead of after it: 19% more frames in a "
+      "fight held back by both. Costs more video memory and maybe a little input lag; gives nothing where the GPU alone "
+      "is the limit. Not with frame generation. New: if the picture breaks, turn it off. Takes effect at the next "
+      "start." },
     { T_GRAPHICS, "graphics", "pipeline_wait", "on", "Build pipelines first", 1, SW,
       "At the start the game waits until the pipelines kept from earlier sessions are built, so none is built "
       "while you play: a moment, a few seconds after a GPU driver update." },
