@@ -123,6 +123,72 @@ class P2P(unittest.TestCase):
         kind, p = sb.recv()
         self.assertEqual((kind, p[:7]), (nss.GONE, b"PlayerA"))
 
+    def three_who_know_only_the_leader(self):
+        """The nodes (the leader first) and their games, searching for a mode of three or four."""
+        rs = sorted((self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")), key=lambda r: r.node.id)
+        for r in rs:
+            r.call(lambda n=r.node: (setattr(n.mm, "fill_wait", 0), setattr(n, "gossip", lambda p: None)))
+        for r in rs[1:]:
+            r.call(r.node.contact, ("127.0.0.1", rs[0].ports[3]))
+        self.assertTrue(self.until(lambda: [len(r.node.peers) for r in rs] == [2, 1, 1]), self.lines)
+        return rs, [self.game(r, 11 * (i + 1), r.node.name) for i, r in enumerate(rs)]
+
+    def test_members_of_a_world_who_did_not_know_each_other(self):
+        # Issue #80: the leader reaches everyone, the others only the leader. They play through its node.
+        rs, games = self.three_who_know_only_the_leader()
+        for g in games:
+            g.search(4, 3, 4, quick=False)
+        got = [sam_t.reserved(g.recv_kind(mp_sam.WORLD_RESERVED, timeout=8)) for g in games]
+        self.assertTrue(all(w == got[0] for w in got), self.lines)
+        _, b, c = rs
+        sb = self.signaling(b, b.node.name, b.node.p2p_port)
+        sc = self.signaling(c, c.node.name, c.node.p2p_port)
+        socks = []
+        for r, cl in ((b, sb), (c, sc)):
+            u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            u.bind(("127.0.0.1", 0))
+            u.settimeout(5)
+            self.addCleanup(u.close)
+            u.sendto(nss.UDP_MAGIC + bytes([nss.U_PROBE]) + nss.oid(r.node.name) + struct.pack(">I", cl.token),
+                     ("127.0.0.1", r.ports[2]))
+            self.assertEqual(u.recvfrom(256)[0][4], nss.U_PROBE_REPLY)
+            socks.append(u)
+        sb.send(nss.ACTIVATE, nss.oid(c.node.name))
+        self.assertEqual(peer(sb.recv()[1])[:2], (c.node.name, 1))
+        self.assertEqual(sc.recv()[0], nss.ACTIVATED)
+        socks[0].sendto(nss.UDP_MAGIC + bytes([nss.U_RELAY]) + nss.oid(c.node.name) + b"game data",
+                        ("127.0.0.1", b.ports[2]))
+        self.assertEqual(socks[1].recvfrom(256)[0],
+                         nss.UDP_MAGIC + bytes([nss.U_RELAYED]) + nss.oid(b.node.name) + b"game data")
+
+    def test_no_world_when_two_members_have_no_way_to_each_other(self):
+        rs, games = self.three_who_know_only_the_leader()
+        for r in rs[1:]:                                           # the leader carries for nobody
+            r.call(lambda n=r.node: [setattr(p, "relays", False) for p in n.peers.values()])
+        for g in games:
+            g.search(4, 3, 4, quick=False)
+        self.assertTrue(self.until(lambda: any("no way to" in line for line in self.lines)), self.lines)
+        with self.assertRaises((TimeoutError, socket.timeout)):
+            games[0].recv_kind(mp_sam.WORLD_RESERVED, timeout=1.0)
+
+    def test_a_lost_activation_is_said_again_and_heard_once(self):
+        a, b, _, _ = self.two_in_a_world()
+        lost, send_to = [], a.node.send_to
+
+        def lossy(p, /, **m):
+            if m.get("t") == "sig" and not lost:
+                lost.append(m)
+                return
+            send_to(p, **m)
+        a.call(lambda: setattr(a.node, "send_to", lossy))
+        sa, sb = self.signaling(a, "PlayerA", 3658), self.signaling(b, "PlayerB", 3659)
+        sa.send(nss.ACTIVATE, nss.oid("PlayerB"))
+        self.assertEqual(sb.recv()[0], nss.ACTIVATED)
+        self.assertEqual(len(lost), 1)
+        time.sleep(1.5)                                            # said again meanwhile: the game hears no more of it
+        sa.send(nss.DEACTIVATE, nss.oid("PlayerB"))
+        self.assertEqual(sb.recv()[0], nss.DEACTIVATED)
+
     def test_three_searching_for_two_two_meet(self):
         rs = [self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")]
         self.link(*rs)

@@ -74,7 +74,9 @@ DHT_EVERY, DHT_SEARCHING_EVERY, POKE_EVERY = 300.0, 30.0, 5.0
 GOSSIP_EVERY, GOSSIP_MAX = 20.0, 32
 PUNCH_FOR, PUNCH_EVERY, INTRO_AGAIN = 4.0, 0.25, 60.0
 INTRO_AGAIN_CARRIED = 600.0   # a node reached through another: a direct path tried again this seldom
-RELAY_PAIRS = 8                    # the pairs of nodes one node carries for at a time
+RELAY_PAIRS = 12                   # the pairs of nodes one node carries games for at a time (four players: 6 pairs)
+MESSAGE_PAIRS = 64                 # and the pairs it carries only the nodes' own messages for
+ACTIVATED_AGAIN = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0)   # an activation is said again after these (a datagram may be lost)
 UPNP_LEASE, UPNP_RENEW = 3600, 1800
 MAX_PLAYERS = 8
 STATES = ("ready", "lobby", "searching", "playing")
@@ -141,7 +143,7 @@ class RemotePlayer:
     remote = True
 
     def __init__(self, node, peer, name, port):
-        self.node, self.peer = node, peer
+        self.node, self.known = node, peer
         self.name, self.port = name, port
         self.ip = peer.ip()
         self.server_ip = "0.0.0.0"    # what a message to it says of our player's address: its node puts its own in
@@ -149,9 +151,24 @@ class RemotePlayer:
         self.udp = None
         self.token = 0
         self.activated = set()
+        self.said = None              # our player's activation of it, said again for a while: [payload, since, times]
+
+    @property
+    def peer(self):
+        """Its node: the one we know now, when it was lost and met again since the world was made."""
+        return self.node.peers.get(self.known.id, self.known)
 
     def send(self, kind, payload=b""):
+        if kind == nss.ACTIVATED:
+            self.said = [payload, time.monotonic(), 0]
+        elif kind in (nss.DEACTIVATED, nss.GONE):
+            self.said = None
         self.node.sig_out(self.peer, self.name, kind, payload)
+
+    def say_again(self, now):
+        if self.said and self.said[2] < len(ACTIVATED_AGAIN) and now - self.said[1] >= ACTIVATED_AGAIN[self.said[2]]:
+            self.said[2] += 1
+            self.node.sig_out(self.peer, self.name, nss.ACTIVATED, self.said[0])
 
     def where_for(self, viewer):
         return self.peer.ip(), self.port
@@ -258,6 +275,8 @@ class Node:
         self.punching = {}              # node id -> {addrs, until, next, via, name}
         self.intro_asked = {}           # node id -> when we last asked for it
         self.carrying = {}              # (id, id) -> when we last carried a message between the two
+        self.carrying_games = {}        # the same for their games' datagrams
+        self.refused_at = -1e9
         self.dht_found, self.poked = [], 0.0
         self.search = None              # our game's search, as the others are told it
         self.search_since = self.search_sent = 0.0
@@ -671,19 +690,26 @@ class Node:
                 for a in pu["addrs"]:
                     self.send_json(a, **self.hello(0))
 
-    def carry(self, p, to):
-        """Whether this node carries for the pair now (RELAY_PAIRS pairs at most)."""
+    def carry(self, p, to, game=False):
+        """Whether this node carries for the pair now: a game's datagrams (RELAY_PAIRS pairs at most) or the nodes'
+        messages (MESSAGE_PAIRS). Counted apart: the messages of nodes that only know each other must not take the
+        places of the ones that play."""
         if not self.relays or to is None or to is p or to.via is not None or p.via is not None:
             return False
         pair = tuple(sorted((p.id, to.id)))
         now = time.monotonic()
-        for k in [k for k, when in self.carrying.items() if now - when > PEER_TIMEOUT]:
-            del self.carrying[k]
-        if pair not in self.carrying and len(self.carrying) >= RELAY_PAIRS:
+        carrying, most = (self.carrying_games, RELAY_PAIRS) if game else (self.carrying, MESSAGE_PAIRS)
+        for k in [k for k, when in carrying.items() if now - when > PEER_TIMEOUT]:
+            del carrying[k]
+        if pair not in carrying and len(carrying) >= most:
+            if now - self.refused_at > PEER_TIMEOUT:
+                self.refused_at = now
+                self.log("not carrying %s for nodes %s and %s: %d pairs already" % (
+                    "the game" if game else "messages", p.id[:8], to.id[:8], most))
             return False
-        if pair not in self.carrying:
-            self.log("carrying for nodes %s and %s" % (p.id[:8], to.id[:8]))
-        self.carrying[pair] = now
+        if pair not in carrying:
+            self.log("carrying %sfor nodes %s and %s" % ("the game " if game else "", p.id[:8], to.id[:8]))
+        carrying[pair] = now
         return True
 
     def on_fwd(self, p, m):
@@ -702,7 +728,7 @@ class Node:
         if p is None or len(data) < 8:
             return
         to = self.peers.get(data[:8].hex())
-        if self.carry(p, to):
+        if self.carry(p, to, game=True):
             try:
                 self.t.sendto(MAGIC + bytes([V_FWDED]) + bytes.fromhex(p.id) + data[8:], to.addr)
             except OSError:
@@ -758,6 +784,9 @@ class Node:
             self.abort("no answer from every node")
         if self.lock and self.lock["leader"] != self.id and now > self.lock["until"]:
             self.lock = None
+        for r in list(self.srv.players.values()):
+            if isinstance(r, RemotePlayer):
+                r.say_again(now)
         self.match()
         self.presence()
         self.write_status()
@@ -769,7 +798,41 @@ class Node:
         del self.peers[p.id]
         for q in list(self.peers.values()):
             if q.via is p:
-                self.drop(q, "lost with the node between")
+                other = self.way_to(q.id)
+                if other is None:
+                    self.drop(q, "lost with the node between")
+                else:
+                    q.via = other
+                    self.log("node %s (%s) now through node %s" % (q.id[:8], q.name, other.id[:8]))
+                    self.send_to(q, **self.hello(0))
+
+    def way_to(self, nid):
+        """A node we reach ourselves that carries for others and says it reaches nid itself, or None."""
+        for p in self.peers.values():
+            if p.via is None and p.addr is not None and p.relays and nid in p.knows:
+                return p
+        return None
+
+    def know_members(self, players, leader):
+        """Every player of a world must reach every other, and its leader only knows that it reaches them itself: the
+        ones we do not know are reached through the leader, or the node the leader reaches them through. The names of
+        those no way leads to."""
+        lost = []
+        for x in players:
+            nid = str(x["id"])
+            if nid == self.id or nid in self.peers:
+                continue
+            between = self.peers.get(str(x["via"])) if x.get("via") else leader
+            if between is None or between.via is not None or not between.relays:
+                between = self.way_to(nid)
+            if between is None:
+                lost.append(str(x["name"])[:16])
+                continue
+            q = self.peers[nid] = Peer(nid, None)
+            q.name, q.via = str(x["name"])[:16], between
+            self.log("node %s (%s), of the world proposed, through node %s" % (nid[:8], q.name, between.id[:8]))
+            self.send_to(q, **self.hello(0))
+        return lost
 
     def classify(self):
         """How others can reach this node: open (a forwarded port, a community node), easy (one port for every
@@ -931,7 +994,8 @@ class Node:
         wid = struct.unpack(">I", os.urandom(4))[0] or 1
         entries = [unb64(e) for _, m in group for e in m["entries"]]
         blob = mp_sam.world_blob_of(mode, entries)
-        players = [{"id": nid, "name": m["name"], "p2p": m["p2p"]} for nid, m in group]
+        via = lambda nid: self.peers[nid].via.id if nid in self.peers and self.peers[nid].via is not None else None
+        players = [{"id": nid, "name": m["name"], "p2p": m["p2p"], "via": via(nid)} for nid, m in group]
         now = time.monotonic()
         self.proposal = {"wid": wid, "members": [nid for nid, _ in group], "accepted": {self.id}, "mode": mode,
                          "blob": blob, "players": players, "until": now + PROPOSE_TIMEOUT}
@@ -951,6 +1015,11 @@ class Node:
               and len(blob) == 0x13 + rows * mp_sam.ENTRY and
               all(any(blob[0x13 + i * mp_sam.ENTRY:0x13 + i * mp_sam.ENTRY + mp_sam.ENTRY_SEARCH] == e
                       for i in range(rows)) for e in mine))
+        if ok:
+            lost = self.know_members(players, p)
+            if lost:
+                self.log("world %d refused: no way to %s yet" % (m["wid"], ", ".join(lost)))
+                ok = False
         if ok:
             self.lock = {"wid": m["wid"], "leader": p.id, "until": now + LOCK_TIMEOUT, "players": players, "blob": blob}
         self.send_to(p, t="accept" if ok else "reject", wid=m["wid"])
@@ -1024,11 +1093,13 @@ class Node:
         if to is None or getattr(to, "remote", False) or payload is None or len(payload) < 16:
             return
         sender = self.srv.players.get(nss.name_of(payload[:16]).lower())
-        if not isinstance(sender, RemotePlayer) or sender.peer is not p:
+        if not isinstance(sender, RemotePlayer) or sender.peer.id != p.id:
             return                  # only the node a player plays behind speaks for it
         if kind in (nss.ACTIVATED, nss.MOVED) and len(payload) >= 22:
             payload = payload[:16] + nss.ip4(p.ip()) + payload[20:22]   # where we see its node
         if kind == nss.ACTIVATED:
+            if to in sender.activated:
+                return              # said again: the game has it
             sender.activated.add(to)
         elif kind == nss.DEACTIVATED:
             sender.activated.discard(to)
@@ -1053,7 +1124,7 @@ class Node:
             return
         sender = self.srv.players.get(nss.name_of(data[:16]).lower())
         to = self.srv.players.get(nss.name_of(data[16:32]).lower())
-        if (not isinstance(sender, RemotePlayer) or sender.peer is not peer or to is None or
+        if (not isinstance(sender, RemotePlayer) or sender.peer.id != peer.id or to is None or
                 getattr(to, "remote", False) or to.udp is None or not nss.linked(sender, to)):
             return
         self.sig_udp.sendto(nss.UDP_MAGIC + bytes([nss.U_RELAYED]) + nss.oid(sender.name) + data[32:], to.udp)

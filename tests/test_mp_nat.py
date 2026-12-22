@@ -238,11 +238,28 @@ class Routers(unittest.TestCase):
         peers = [mp_p2p.Peer("%016x" % i, ("127.0.0.1", 1000 + i)) for i in range(2 * mp_p2p.RELAY_PAIRS + 2)]
         for p in peers:
             n.peers[p.id] = p
-        ok = [n.carry(peers[2 * i], peers[2 * i + 1]) for i in range(mp_p2p.RELAY_PAIRS + 1)]
+        ok = [n.carry(peers[2 * i], peers[2 * i + 1], game=True) for i in range(mp_p2p.RELAY_PAIRS + 1)]
         self.assertEqual(ok, [True] * mp_p2p.RELAY_PAIRS + [False])
         self.assertTrue(n.carry(peers[1], peers[0]))       # a pair it carries already, either way round
+        self.assertTrue(n.carry(peers[-2], peers[-1]))     # messages are counted apart from the games
         n.relays = False
         self.assertFalse(n.carry(peers[0], peers[1]))
+
+    def test_another_node_takes_over_when_the_one_between_leaves(self):
+        n = mp_p2p.Node("A", node_port=0, lan=False, dht=False)
+        sent = []
+        n.send_to = lambda p, /, **m: sent.append((p.id, m["t"]))
+        r1, r2, b, c = (mp_p2p.Peer(ch * 16, ("127.0.0.1", 1000 + i)) for i, ch in enumerate("12bc"))
+        for p in (r1, r2, b, c):
+            n.peers[p.id] = p
+        for p in (b, c):
+            p.addr, p.via = None, r1
+        r1.relays = r2.relays = True
+        r2.knows = {b.id: {}}                              # R2 reaches B, not C
+        n.drop(r1, "left")
+        self.assertIs(n.peers[b.id].via, r2)
+        self.assertNotIn(c.id, n.peers)
+        self.assertEqual(sent, [(b.id, "hello")])
 
 
 if __name__ == "__main__":
