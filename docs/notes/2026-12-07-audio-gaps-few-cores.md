@@ -1,5 +1,8 @@
 # The sound cutting out in fights on CPUs with few cores
 
+**Correction, 2026-12-22:** the gap counter used here left out every gap longer than 4 blocks, which most were. See
+`2026-12-22-audio-ring-dry.md`.
+
 Reports: #35, #50, #54, #55, #56 (and #9's newer one): the sound cuts out in heavy fights, mostly on four-core or
 older CPUs (i7-4790, Ryzen 5 4600H). Here, on an i5-12400F (6 cores, 12 threads), the parasites' fight replay
 (build/probes/fight.pad on its start saves) never had a gap.

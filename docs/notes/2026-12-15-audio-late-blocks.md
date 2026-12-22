@@ -1,5 +1,8 @@
 # Late audio blocks: waiting for them, and the audio worker in MMCSS
 
+**Correction, 2026-12-22:** the gap counter used here left out every gap longer than 4 blocks, which most were. See
+`2026-12-22-audio-ring-dry.md`.
+
 Asked for in #85: a higher priority for the audio's work and a larger ring when the CPU is busy. The mixing thread
 already runs at TIME_CRITICAL in MMCSS "Pro Audio" (`cellAudio.c`), and the title's audio workload (SPURS workload
 7) already has a worker of its own at above-normal priority (Steady audio, `SPURS_LANE=7:5`,

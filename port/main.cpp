@@ -1563,6 +1563,7 @@ static void title_environment(int pack_mods)
     /* The same workload in the audio's gap count: at each gap, whether it was running, waiting for a worker or not
      * asked for ([audio] lines, and the problem report's summary). */
     env_default("AUDIO_SPU_WID", "7");
+    env_default("AUDIO_HOLD", "16");       /* a late block holds the ring for 16 at most: cellAudio.c */
     /* [system] steady_audio (the launcher's "Steady audio", on by default): workload 7, the
      * title's audio, has a host worker of its own, as SPU 5, the only SPU the title lets it
      * run on (SPURS_LANE=7:5). SPU 5's own worker takes what the title's table gives it
