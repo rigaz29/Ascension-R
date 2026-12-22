@@ -352,8 +352,8 @@ STREAMLINE_DLLS = {
 # SDL3, for the controllers XInput does not read (cellPad): libsdl-org/SDL's SDL3-devel-<version>-VC.zip, unpacked
 # (local.json's "sdl3_dir", or ../sdl3/<version>/SDL3-<version>). The build takes its headers only; SDL3.dll goes
 # beside the exe, which loads it at run time.
-SDL3_VERSION = "3.4.20"
-SDL3_ZIP_SHA256 = "1ec3009655ee37b1f73e52b3b120acc5afd8abaf9532f3303b1bf1dfe91b5969"   # SDL3-devel-3.4.20-VC.zip
+SDL3_VERSION = "3.4.22"
+SDL3_ZIP_SHA256 = "8e2abf2c6a0d91593b1cc9af6da5368f916da7fc8defae1bb1921247ba30954b"   # SDL3-devel-3.4.22-VC.zip
 
 # A release carries FFmpeg with only the two decoders the runtime asks for (libs/codec/vdec_ffmpeg.c) and no other library.
 FFMPEG_VERSION = "8.1.3"
@@ -2344,8 +2344,8 @@ def cmd_module(args):
 
 # The Kit's Python: python.org's embeddable package of this version, unpacked (local.json's "kit_python", or
 # ../python-embed/<version>). Its ._pth makes it ignore any other Python and the environment.
-KIT_PYTHON = "3.14.3"
-KIT_PYTHON_SHA256 = "ad4961a479dedbeb7c7d113253f8db1b1935586b73c27488712beec4f2c894e6"   # python-3.14.3-embed-amd64.zip
+KIT_PYTHON = "3.14.9"
+KIT_PYTHON_SHA256 = "3c01d7cfc666f746a6f064f60fb2156ab0ec464d3d738ab796371a46a9bb24a2"   # python-3.14.9-embed-amd64.zip
 KIT_PYTHON_PTH = "python314._pth"
 # The ps3recomp tools the Kit's build starts. With what they import and start, they are the tools in the Kit.
 KIT_TOOLS = ("ppu_loader.py", "extract_spu_images.py", "wrap_spu_elf.py", "spu_lifter.py", "lift_jobmods.py",

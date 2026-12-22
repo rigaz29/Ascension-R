@@ -112,7 +112,7 @@ under the GNU Lesser General Public License 2.1 or later.
 The controllers XInput does not read go through [SDL](https://www.libsdl.org) 3: the runtime loads `SDL3.dll` from the
 exe's folder when it starts (`libs/input/cellPad.c` in the fork). Neither the DLL nor SDL's headers are in this
 repository; `gowa.py build` takes them from `../sdl3` or `local.json`'s `sdl3_dir`, the official
-`SDL3-devel-3.4.20-VC.zip` of libsdl-org/SDL, and a release carries that `SDL3.dll`. SDL is under the zlib license,
+`SDL3-devel-3.4.22-VC.zip` of libsdl-org/SDL, and a release carries that `SDL3.dll`. SDL is under the zlib license,
 Copyright (C) 1997-2026 Sam Lantinga; see its `LICENSE.txt`.
 
 ## DirectX Shader Compiler
