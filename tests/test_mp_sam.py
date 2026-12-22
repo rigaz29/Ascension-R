@@ -220,6 +220,31 @@ class Matchmaker(unittest.TestCase):
         with self.assertRaises((TimeoutError, socket.timeout)):
             b.recv_kind(mp_sam.WORLD_RESERVED, timeout=0.5)
 
+    def test_a_mode_that_takes_fewer_waits_for_the_rest_first(self):
+        # Issue #94: FFR4 takes 3..4 players with our playlist; three wait for a fourth, then play as three.
+        port = self.serve(quick_wait=0, fill_wait=1.5)
+        ps = [self.player(port, 11 * (i + 1), "Player%s" % c) for i, c in enumerate("ABC")]
+        for p in ps:
+            p.sign_in()
+            p.open_match()
+            p.search(4, 3, 4, quick=False)
+        with self.assertRaises((TimeoutError, socket.timeout)):
+            ps[0].recv_kind(mp_sam.WORLD_RESERVED, timeout=0.8)
+        for p in ps:
+            wid, result, head, players = reserved(p.recv_kind(mp_sam.WORLD_RESERVED, timeout=3))
+            self.assertEqual((head[0x10], len(players)), (4, 3))
+
+    def test_the_last_player_fills_it_at_once(self):
+        port = self.serve(quick_wait=0, fill_wait=30)
+        ps = [self.player(port, 11 * (i + 1), "Player%s" % c) for i, c in enumerate("ABCD")]
+        for p in ps:
+            p.sign_in()
+            p.open_match()
+            p.search(4, 3, 4, quick=False)
+        for p in ps:
+            wid, result, head, players = reserved(p.recv_kind(mp_sam.WORLD_RESERVED, timeout=3))
+            self.assertEqual((head[0x10], len(players)), (4, 4))
+
     def test_a_player_who_leaves_is_not_matched(self):
         port = self.serve(quick_wait=0)
         a, b = self.player(port, 11, "PlayerA"), self.player(port, 22, "PlayerB")

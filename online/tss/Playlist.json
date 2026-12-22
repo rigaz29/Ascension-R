@@ -38,7 +38,22 @@
     "Per4FR",
     "Oly4FR",
     "Fry4FR"
-   ]
+   ],
+   "MatchmakingSettings": {
+    "NumRequiredPlayers": 3,
+    "NumRequiredPlayersForSAM": 3,
+    "NumRequiredPlayersToStartCountdown": 3,
+    "NumRequiredPlayersToSustainCountdown": 2,
+    "UseAlternatePlayerCountsOnlyWithFullTeamParty": false,
+    "DisableBalancingIfPartySizeEqualsTeamSize": false,
+    "TotalCountdown": 90,
+    "AdditionalTotalForPlayerJoin": 10,
+    "MaxAdditionalTotal": 30,
+    "AvailableInQuickPlay": true,
+    "RandomizePlayerIds": false,
+    "RequireExactTeamBalance": false,
+    "ExactTeamBalanceKickDelay": 10
+   }
   },
   {
    "GameMode": "TCTF8",

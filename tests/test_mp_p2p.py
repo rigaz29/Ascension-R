@@ -148,6 +148,21 @@ class P2P(unittest.TestCase):
         with self.assertRaises((TimeoutError, socket.timeout)):
             left.recv_kind(mp_sam.WORLD_RESERVED, timeout=1.5)
 
+    def test_three_for_three_or_four_wait_then_play(self):
+        # Issue #94: a mode that takes 3..4 players starts with three once the fill wait is over, not before.
+        rs = [self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")]
+        for r in rs:
+            r.call(lambda n=r.node: setattr(n.mm, "fill_wait", 2.0))
+        self.link(*rs)
+        games = [self.game(r, 11 * (i + 1), "Player%s" % c) for i, (r, c) in enumerate(zip(rs, "ABC"))]
+        for g in games:
+            g.search(4, 3, 4, quick=False)
+        with self.assertRaises((TimeoutError, socket.timeout)):
+            games[0].recv_kind(mp_sam.WORLD_RESERVED, timeout=1.0)
+        got = [sam_t.reserved(g.recv_kind(mp_sam.WORLD_RESERVED, timeout=8)) for g in games]
+        self.assertTrue(all(w == got[0] for w in got), self.lines)
+        self.assertEqual((got[0][2][0x10], len(got[0][3])), (4, 3))
+
     def status(self, r):
         """The node's players file: (me line, {name: (state, how)})."""
         try:

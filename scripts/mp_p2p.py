@@ -916,12 +916,13 @@ class Node:
         if min(nid for nid, _ in group) != self.id or now < self.next_propose:
             return                  # another node leads, or ours waits a moment after a proposal that failed
         late = now - self.search_since >= self.mm.quick_wait
+        filled = now - self.search_since >= self.mm.fill_wait   # issue #94: a mode not filled up waits for the rest
         for n in range(len(group), 1, -1):
             if sum(m["count"] for _, m in group[:n]) > MAX_PLAYERS:
                 continue
             objs = [types.SimpleNamespace(count=m["count"], quick=bool(m["quick"]), mode=m["mode"], minp=m["minp"],
                                           maxp=m["maxp"]) for _, m in group[:n]]
-            mode = self.mm.pick_mode(objs, late)
+            mode = self.mm.pick_mode(objs, late, filled)
             if mode is not None:
                 self.propose(group[:n], mode)
                 return

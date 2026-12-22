@@ -42,6 +42,10 @@ QUICK = 0x40          # search head flag: the game mode is left to us (Quick Pla
 # and two players meet in a two-player mode when nothing they suggested fits them.
 # 10 FVS2 (one on one), 6 THUN2 (two against the gods' minions), 2 TFR4, 4 FFR4, 1 TFR8, 3 FFR8, 5 TCTF8.
 KNOWN_MODES = {10: (2, 2), 6: (2, 2), 2: (4, 4), 4: (4, 4), 1: (6, 8), 3: (6, 8), 5: (6, 8)}
+# A mode that takes fewer than its most (FFR4 3..4 with our playlist, the 8-player modes 6..8) waits this long for the
+# rest before it starts with fewer (issue #94). The game gives up searching after 120 s (MatchConfig's
+# SAMTotalSearchTime), and nobody joins a world once it is made.
+FILL_WAIT = 20.0
 
 
 def frame(kind, payload):
@@ -101,11 +105,12 @@ def world_blob(mode, searches):
 
 
 class Matchmaker:
-    def __init__(self, mode=None, solo=False, quick_wait=5.0, log=print, players=None):
+    def __init__(self, mode=None, solo=False, quick_wait=5.0, log=print, players=None, fill_wait=FILL_WAIT):
         self.force_mode = mode
         self.solo = solo
         self.players = players   # Quick Play: one world for this many players, none before
         self.quick_wait = quick_wait
+        self.fill_wait = fill_wait
         self.log = log
         self.queue = []
         self.modes = dict(KNOWN_MODES)
@@ -123,9 +128,13 @@ class Matchmaker:
             return [q for q in self.queue if q.quick and q.build == s.build]
         return [q for q in self.queue if not q.quick and (q.mode, q.build) == (s.mode, s.build)]
 
-    def pick_mode(self, group, late):
-        """The game mode for these players, or None to wait for more."""
+    def pick_mode(self, group, late, filled=True):
+        """The game mode for these players, or None to wait for more. Not filled: only a mode they fill up."""
         players = sum(q.count for q in group)
+
+        def takes(lo, hi):
+            return lo <= players <= hi and (filled or players >= hi)
+
         least = self.players if self.players and group[0].quick else 2
         if self.force_mode is not None:
             return self.force_mode if (self.solo or players >= least) else None
@@ -135,13 +144,13 @@ class Matchmaker:
             return None
         if not group[0].quick:
             q = group[0]
-            return q.mode if q.minp <= players <= q.maxp else None
+            return q.mode if takes(q.minp, q.maxp) else None
         for q in group:   # first a mode one of them suggested
-            if q.minp <= players <= q.maxp:
+            if takes(q.minp, q.maxp):
                 return q.mode
         if late:          # then any mode known to take them
             for m, (lo, hi) in self.modes.items():
-                if lo <= players <= hi:
+                if takes(lo, hi):
                     return m
         return None
 
@@ -154,13 +163,21 @@ class Matchmaker:
             await asyncio.sleep(self.quick_wait)
             if s in self.queue:
                 await self.try_match(s, late=True)
+        if self.fill_wait and s in self.queue:
+            await asyncio.sleep(max(0.0, self.fill_wait - (self.quick_wait if s.quick else 0)))
+            if s in self.queue:
+                await self.try_match(s, late=s.quick)
+
+    def filled(self, group):
+        """Waited long enough for the rest: the oldest of these searches is fill_wait old."""
+        return not self.fill_wait or any(time.monotonic() - q.since >= self.fill_wait - 0.05 for q in group)
 
     async def try_match(self, s, late):
         group = self.waiting_with(s)
         if self.players and s.quick:
             group = first_players(group, self.players)
         players = sum(q.count for q in group)
-        mode = self.pick_mode(group, late)
+        mode = self.pick_mode(group, late, self.filled(group))
         self.log("   waiting (%s): %s; mode %s" % ("Quick Play" if s.quick else "mode %d" % s.mode,
                                                    [n for q in group for n in q.names()],
                                                    "to wait for" if mode is None else mode))
@@ -335,8 +352,9 @@ class Running:
                 self.loop.close()
 
 
-def start(host="127.0.0.1", port=10070, geo_port=10012, mode=None, solo=False, quick_wait=5.0, log=print, players=None):
-    return Running(host, port, geo_port, Matchmaker(mode, solo, quick_wait, log, players))
+def start(host="127.0.0.1", port=10070, geo_port=10012, mode=None, solo=False, quick_wait=5.0, log=print, players=None,
+          fill_wait=FILL_WAIT):
+    return Running(host, port, geo_port, Matchmaker(mode, solo, quick_wait, log, players, fill_wait))
 
 
 def main(argv):
