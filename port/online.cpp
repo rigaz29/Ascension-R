@@ -17,9 +17,10 @@
  * That connect is also where the game goes online for multiplayer: the launcher's cheats go off there
  * (cheats.cpp, gowa_cheats_off), until the game is started again.
  *
- * The Online Pass: gowa_online_pass, below.
+ * The Online Pass: gowa_online_pass, below. The multiplayer tutorial: gowa_mp_tutorial, below.
  */
 #include "ppu_recomp.h"
+#include "ps3emu/ps3_settings.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -232,6 +233,18 @@ extern "C" void gowa_online_pass(ppu_context* ctx, uint32_t)
         on = !(v && strcmp(v, "0") == 0);
     }
     if (on) ctx->gpr[3] |= 1;
+}
+
+/* func_00104CD8, the multiplayer profile read from its JSON (the player's, or the disc's default for a new one), after
+ * "tutorial complete" went to the word r27 points at. With it 0 the game plays the multiplayer tutorial before it opens
+ * the lobby; online.skip_tutorial has it 1. The game keeps it with the profile from its next save on. */
+extern "C" void gowa_mp_tutorial(ppu_context* ctx, uint32_t)
+{
+    const uint32_t done = (uint32_t)ctx->gpr[27];
+    if (!ps3_settings_bool("online", "skip_tutorial", "GOWA_SKIP_MP_TUTORIAL", 0)) return;
+    if (!guest_readable(done, 4) || guest_u32(done)) return;
+    vm_base[done + 3] = 1;
+    printf("[online] the multiplayer tutorial is skipped\n");
 }
 
 /* func_0040A560 about to read the transport flags: r4 the network settings. Byte 0x796 is SSL, 0x797 the threaded

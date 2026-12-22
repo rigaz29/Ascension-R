@@ -396,6 +396,8 @@ Play.
 - **Host** (`host`) and **Join** (`join`): one PC runs the matchmaking for its own game and the players who join it at
   its address (**Host's address**, `server`): on one network, over the internet with the ports the tab names forwarded
   (TCP 10070 and 10012, TCP and UDP 36101), or on a virtual LAN.
+- **Skip the multiplayer tutorial** (`skip_tutorial`, off): a new player goes straight to the multiplayer menu. The game
+  then keeps the tutorial as done in that player's profile.
 - **Always relayed** (`relay`): the game's traffic goes by the host's PC or the players' nodes instead of straight to
   the other players, for a network where joining works and playing does not.
 - **Open the port on the router** (`upnp`, on): Auto asks the router (UPnP) to forward the node's UDP port, 36102, so

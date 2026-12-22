@@ -411,6 +411,9 @@ static Opt s_opt[] = {
       16 },
     { T_ONLINE, "online", "server", "", "Host's address", 0, NULL, NULL, 0, NULL,
       "To join: the address the host's Multiplayer tab shows, or the host's name.", 63 },
+    { T_ONLINE, "online", "skip_tutorial", "off", "Skip the multiplayer tutorial", 1, SW,
+      "A new player goes straight to the multiplayer menu instead of playing the tutorial first. The game then keeps "
+      "the tutorial as done." },
     { T_ONLINE, "online", "relay", "off", "Always relayed", 1, SW,
       "Your game's traffic goes by the host's PC (Host, Join) or the players' nodes (Auto) instead of straight to the "
       "other players: for a network where joining works and playing does not." },

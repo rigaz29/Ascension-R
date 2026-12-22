@@ -42,6 +42,11 @@ first; with a finished one the lobby opens, and Quick Play shows "Searching for 
   "classes", "scores", "upgrades", ...}}`) in TUS slot 1; an empty slot loads the disc's
   PROFILE.DEFAULT.MP.INT6.JSON, whose tutorial is not done, so a new player plays the multiplayer tutorial (a local
   match, TutMode in TUTBAS) before the lobby. The lobby saved a 3776-byte profile back.
+  Since 2026-12-22 `online.skip_tutorial` skips it: `gowa_mp_tutorial` (port/online.cpp) sets the word func_00104CD8 has
+  just read "tutorial complete" into, +0x14 of the profile, and nothing else of it. Two players with empty profiles went
+  straight to the lobby, were given the profile's four gods with their gear, met by Quick Play and fought a Bout of
+  Honour; without it the same two got the tutorial. The game's next save keeps it as done, so turning the setting off
+  does not bring the tutorial back. Whether finishing the tutorial gives XP that is missed this way was not looked at.
 - **SAM in the clear.** Bytes 0x796 and 0x797 of the network settings are SSL and a threaded SSL transport on top of it.
   samc's func_0050CB14 builds plain TCP only with both clear (SSL off with 0x797 still set is its error 28), so
   `gowa_sam_ssl` clears both; `GOWA_SAM_SSL=1` keeps them.
