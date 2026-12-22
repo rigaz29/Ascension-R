@@ -467,8 +467,21 @@ static SessionEnd session_end_of(const std::string& log, std::string* why)
 {
     const size_t no = std::string::npos;
     why->clear();
-    if (log.find("=== ps3recomp game runner ===") == no) return SESSION_NONE;
     size_t p;
+    if (log.find("=== ps3recomp game runner ===") == no) {
+        if ((p = log.rfind("[crash] exception")) != no) { *why = line_at(log, p); return SESSION_CRASH; }
+        /* Its last word on starting: why not, or "playing" with nothing after it. Before 0.4.7 only the DLL's own line
+         * said it (issue #93, whose report had no such log in it). */
+        if ((p = log.rfind("[start] ")) != no) {
+            const std::string l = line_at(log, p);
+            if (l.find("the game's code is built") != no) return SESSION_NONE;
+            if (l.find("not started") != no) *why = l;
+            else if ((p = log.rfind("[module] ")) != no) *why = line_at(log, p);
+            return SESSION_NO_START;
+        }
+        if ((p = log.rfind("[module] could not load")) != no) { *why = line_at(log, p); return SESSION_NO_START; }
+        return SESSION_NONE;
+    }
     if ((p = log.rfind("[crash] exception")) != no) { *why = line_at(log, p); return SESSION_CRASH; }
     if ((p = log.rfind("[D3D12] device lost")) != no) { *why = line_at(log, p); return SESSION_GPU_LOST; }
     /* Frames that stopped and never came back: the player closing the window of a frozen game still saw it freeze. */
@@ -493,7 +506,8 @@ static const char* session_end_name(SessionEnd e)
     case SESSION_FROZE:    return "froze";
     case SESSION_GPU_LOST: return "lost the graphics device";
     case SESSION_CRASH:    return "crashed";
-    default:               return "the game did not start";
+    case SESSION_NO_START: return "the game did not start";
+    default:               return "only the launcher was open";
     }
 }
 
@@ -1307,7 +1321,7 @@ int gowa_report_create(int with_saves, char* out, size_t n)
     }
     note += "\nSessions:\n";
 
-    /* The sessions the game ran in; with none, the newest there is. */
+    /* The sessions the game ran in, or was to start in; with none, the newest there is. */
     const std::vector<std::string> logs = session_logs();
     std::vector<std::string> stamps;   /* the sessions' starts, "YYYYMMDD-HHMMSS" from "session-<it>.log" */
     int added = 0;

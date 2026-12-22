@@ -2572,6 +2572,24 @@ def cmd_kit_build(args):
     return rc
 
 
+def put_on_disk(src, to):
+    """src copied to `to`, on the disk itself before it takes that name: (its size, its SHA-256). A PC that stopped
+    right after a build kept the names of what Windows had not written yet, with zeros in the files (issue #93)."""
+    h, size = hashlib.sha256(), 0
+    with open(src, "rb") as f, open(to + ".new", "wb") as g:
+        while True:
+            b = f.read(1 << 20)
+            if not b:
+                break
+            h.update(b)
+            size += len(b)
+            g.write(b)
+        g.flush()
+        os.fsync(g.fileno())
+    os.replace(to + ".new", to)
+    return size, h.hexdigest()
+
+
 def kit_build(out, jobs, args, t0):
     import time
     PROGRESS.phase("check", "Checking the game")
@@ -2609,14 +2627,16 @@ def kit_build(out, jobs, args, t0):
     cmd_module(argparse.Namespace(out=mod, jobs=str(jobs), pgo=profile))
     # The DLL first, then what it was made from: the launcher takes the DLL only with that.
     dll = os.path.join(out, MODULE_DLL)
-    shutil.copyfile(os.path.join(mod, MODULE_DLL), dll + ".new")
-    os.replace(dll + ".new", dll)
+    size, digest = put_on_disk(os.path.join(mod, MODULE_DLL), dll)
     secs = int(time.monotonic() - t0)
     ini = os.path.join(out, KIT_INI)
     with open(ini + ".new", "w", encoding="utf-8", newline="\n") as f:
         f.write("; ascension_game.dll beside this file was built on this PC from the game's GOWA.elf by gowa.py kit-build.\n"
                 "; The launcher builds it again when the program or the Kit is another version.\n"
-                "abi = %d\nkit = %s\nelf = %s\nseconds = %d\npgo = %s\n" % (abi, kit, GAME_ELF_SHA256, secs, pgo_note))
+                "abi = %d\nkit = %s\nelf = %s\nseconds = %d\npgo = %s\nsize = %d\nsha256 = %s\n"
+                % (abi, kit, GAME_ELF_SHA256, secs, pgo_note, size, digest))
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(ini + ".new", ini)
     if not args.keep_work:
         for name in KIT_WORK_MADE:

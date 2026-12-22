@@ -1295,8 +1295,8 @@ static char s_log_path[1100];
 
 static int log_name_cmp(const void* a, const void* b) { return strcmp((const char*)a, (const char*)b); }
 
-/* Whether a session's log ran the game, not only the launcher: the runner's first line comes after the launcher's
- * lines, near the top. */
+/* Whether a session's log ran the game (1), not only the launcher (0): the runner's first line comes after the
+ * launcher's lines, near the top. 2: the game was to start and did not ("[start] "). */
 static int session_ran_game(const char* path)
 {
     FILE* f = fopen(path, "rb");
@@ -1306,14 +1306,18 @@ static int session_ran_game(const char* path)
     fclose(f);
     static const char mark[] = "=== ps3recomp game runner ===";
     const size_t m = sizeof mark - 1;
-    for (size_t i = 0; i + m <= n; i++)
-        if (buf[i] == '=' && !memcmp(buf + i, mark, m)) return 1;
-    return 0;
+    static const char start[] = "[start] ";
+    const size_t k = sizeof start - 1;
+    int failed = 0;
+    for (size_t i = 0; i + k <= n; i++) {
+        if (buf[i] == '=' && i + m <= n && !memcmp(buf + i, mark, m)) return 1;
+        if (buf[i] == '[' && !memcmp(buf + i, start, k)) failed = 2;
+    }
+    return failed;
 }
 
-/* The session logs kept before this session's opens: the four newest that ran the game and the two newest that did
- * not (so five and two, or four and three, with this one), and a .pad only beside a log kept. Their names sort by
- * time. */
+/* The session logs kept before this session's opens: the four newest that ran the game, the two newest where it did
+ * not start and the two newest of the launcher alone, and a .pad only beside a log kept. Their names sort by time. */
 static void session_prune(const char* dir)
 {
     static char names[512][64];
@@ -1329,12 +1333,13 @@ static void session_prune(const char* dir)
         FindClose(h);
     }
     qsort(names, (size_t)n, sizeof names[0], log_name_cmp);
-    int games = 0, launchers = 0;
+    int kept[3] = { 0, 0, 0 };
+    static const int keep[3] = { 2, 4, 2 };   /* by session_ran_game */
     for (int i = n - 1; i >= 0; i--) {
         char p[1200];
         snprintf(p, sizeof p, "%s\\%s", dir, names[i]);
         const int ran = session_ran_game(p);
-        if (ran ? games++ < 4 : launchers++ < 2) continue;
+        if (kept[ran]++ < keep[ran]) continue;
         DeleteFileA(p);
     }
     snprintf(pat, sizeof pat, "%s\\session-*.pad", dir);
@@ -1442,6 +1447,8 @@ extern "C" void gowa_title_patches_apply(void);
 extern "C" int game_module_load(void);        /* game_module_host.c */
 extern "C" void game_module_sync(void);
 extern "C" int game_module_state(void);
+extern "C" int game_module_check(unsigned long* error);
+extern "C" int game_module_sha256(const wchar_t* path, char hex[65]) { return game_file_sha256(path, hex); }
 #endif
 extern "C" void gowa_cheats_apply(void);
 extern "C" void gowa_trophies_start(void);
@@ -1992,14 +1999,25 @@ int main(int argc, char** argv)
 #ifdef PORT_GAME_MODULE
     /* The game's code not built here yet, or built for another version: the launcher builds it. */
     if (!no_launcher && game_module_state() != 0) launcher = 1;
+    /* Damaged, or Windows does not load it: the launcher says so and builds it again. With the launcher, Play looks. */
+    if (!no_launcher && !launcher && game_module_check(NULL)) launcher = 1;
 #endif
 #endif
     if (launcher && !gowa_launcher()) return 0;
+    printf("[start] playing\n");   /* a log with this and no game runner line: the game did not start (report.cpp) */
+    fflush(stdout);
     /* A script that set the network up itself (PS3_NET_ONLINE: scripts/mp_local.py, mp_play.py) wins over the settings. */
     if (!getenv("PS3_NET_ONLINE")) gowa_online_start(NULL, 0);
     title_environment(1);
 #ifdef PORT_GAME_MODULE
-    if (!game_module_load()) return 1;
+    if (!game_module_load()) {
+        fflush(stderr);
+        if (!no_launcher)
+            MessageBoxW(NULL, L"The game cannot start: its code (ascension_game.dll) could not be loaded.\n\n"
+                              L"The session's log says why; Report a problem in the launcher puts it into a report.",
+                        L"Ascension-R", MB_OK | MB_ICONERROR);
+        return 1;
+    }
 #endif
     if (!elf) elf = ps3_settings_str("paths", "elf", NULL, NULL);
     if (!elf || !*elf) {

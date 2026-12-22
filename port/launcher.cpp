@@ -855,6 +855,8 @@ static void pb_state_read(void)
 
 #ifdef PORT_GAME_MODULE
 extern "C" int game_module_state(void);                                        /* game_module_host.c */
+extern "C" int game_module_check(unsigned long* error);
+extern "C" void game_module_forget(void);
 extern "C" int game_module_pgo(void);                                          /* game_module_host.c */
 extern "C" void game_module_built(wchar_t* out, size_t n, const wchar_t* name);
 extern "C" void game_module_kit(wchar_t* out, size_t n, const wchar_t* name);
@@ -872,7 +874,9 @@ static struct {
     wchar_t err[400];                  /* @error, or how it ended */
     char last[240];                    /* its last line that was not an @ line: Python's own complaint, if it had one */
     volatile LONG done, stopped;       /* @done came; Stop was pressed */
-    int state;                         /* game_module_state(): 0 built, 1 not yet, 2 for another version, 3 no Kit */
+    int state;                         /* game_module_state(): 0 built, 1 not yet, 2 for another version, 3 no Kit,
+                                        * 5 damaged, 6 not loaded by Windows (Play looks: kit_check) */
+    unsigned long load_error;          /* with 6: Windows's error */
     int pgo;                           /* game_module_pgo(): built with Optimise for this PC (kit_state: 4 when not) */
     int partly;                        /* a build that stopped left its work: Build goes on from there */
     ULONGLONG started;
@@ -957,6 +961,14 @@ static int kit_need(wchar_t* b, size_t n, const wchar_t** hint)
         swprintf(b, n, TW(L"The game's code is built without Optimise for this PC"));
         *hint = L"Again with it: about 25 minutes";   /* or Optimise off again, which plays what is there */
         return 0;
+    case 5:
+        swprintf(b, n, TW(L"The game's code is damaged"));
+        *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
+        return 0;
+    case 6:
+        swprintf(b, n, TW(L"Windows does not load the game's code (error %lu)"), s_kit.load_error);
+        *hint = L"An antivirus may be holding it back";
+        return -1;
     default:
         swprintf(b, n, TW(L"No Kit folder to build the game's code with"));
         *hint = L"";
@@ -4627,10 +4639,32 @@ static void kit_end(void)
     CloseHandle(s_kit.job);
     s_kit.reader = s_kit.proc = s_kit.out = s_kit.job = NULL;
     s_kit.running = 0;
+    if (s_kit.done) {
+        game_module_forget();
+        printf("[start] the game's code is built\n");   /* over what kit_check may have said (report.cpp) */
+        fflush(stdout);
+    }
     kit_refresh();
     if (s_kit.done && s_kit.state == 0) toast("The game's code is built");
     else if (s_kit.stopped) toast("Stopped: Build goes on from there");
     else toast_bad("The game's code could not be built");
+}
+
+/* Play's look at the DLL built here: 1 it will do. A damaged one is built again at once; one that Windows does not
+ * load is said in the ready check, as building it again would make the same, and the next Play looks again. */
+static int kit_check(void)
+{
+    const int bad = game_module_check(&s_kit.load_error);
+    kit_refresh();
+    if (!bad) return 1;
+    s_tab = T_PLAY;
+    if (kit_state() == 5) {
+        kit_start();
+        if (s_kit.running) toast_bad("The game's code was damaged: building it again");
+    } else {
+        toast_bad("The game's code could not be loaded");
+    }
+    return 0;
 }
 
 /* The window closed under it: it stops, and Build goes on from there next time. */
@@ -4802,6 +4836,7 @@ static void report_offer(void)
     case SESSION_CRASH:    h = L"The last session crashed. Make a report of it?"; break;
     case SESSION_GPU_LOST: h = L"The last session lost the graphics device. Make a report of it?"; break;
     case SESSION_FROZE:    h = L"The game froze in the last session. Make a report of it?"; break;
+    case SESSION_NO_START: h = L"The game did not start in the last session. Make a report of it?"; break;
     case SESSION_SUDDEN:   h = L"The last session stopped without saying why. Make a report of it?"; break;
     default:               return;
     }
@@ -5047,7 +5082,8 @@ static void act(int id)
             /* The game's code first: Play builds it, and the player plays once it is there. */
             if (s_kit.running) { toast("The game's code is still being built"); break; }
             if (kit_state() == 3) { toast_bad("No Kit folder to build the game's code with"); break; }
-            if (kit_state() != 0) { s_tab = T_PLAY; kit_start(); break; }
+            if (kit_state() != 0 && kit_state() != 6) { s_tab = T_PLAY; kit_start(); break; }
+            if (!kit_check()) break;
 #endif
             /* The second link leads where the game was found: made if only the first was, and made again when it
              * leads elsewhere. One left to an RPCS3 since moved or deleted had the game start from its disc without

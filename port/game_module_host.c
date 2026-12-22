@@ -23,6 +23,8 @@ extern uint8_t g_spu_stack_reset_hint[1024];
 extern void* g_spu_resolver_alias;   /* spu_drain.c */
 void spu_direct_init(void);
 
+int game_module_sha256(const wchar_t* path, char hex[65]);   /* main.cpp */
+
 /* The lifted function table the runtime reads, filled from the DLL's. Only the pages it fills are ever touched. */
 typedef struct { uint64_t addr; void* func; const char* name; } GameFunction;
 #define GAME_MAX_FUNCTIONS (1u << 17)
@@ -108,9 +110,12 @@ static void first_line(const wchar_t* path, char* out, size_t n)
     out[strcspn(out, "\r\n")] = 0;
 }
 
+static int s_bad;   /* what game_module_check found: 5 or 6 as game_module_state says it, 0 nothing */
+
 /* What stands between the player and the game's code: 0 nothing (a DLL beside the program, or one the launcher built
  * for this program from this Kit), 1 not built yet, 2 built for another version of the program or the Kit, 3 no DLL
- * that will do, and no Kit to build one with. */
+ * that will do, and no Kit to build one with; once game_module_check has looked, 5 the DLL built here is damaged,
+ * 6 it is whole and Windows does not load it. */
 int game_module_state(void)
 {
     wchar_t p[MAX_PATH + 64];
@@ -135,7 +140,63 @@ int game_module_state(void)
         fclose(f);
     }
     if (!kit[0]) return abi == GAME_MODULE_ABI || !said ? 0 : 3;   /* nothing to build it again with: loading it tells */
-    return abi == GAME_MODULE_ABI && !strcmp(kit, built_kit) ? 0 : 2;
+    return abi == GAME_MODULE_ABI && !strcmp(kit, built_kit) ? s_bad : 2;
+}
+
+/* The DLL built here, before the game starts from it: its size and SHA-256 against the ones its build wrote down, and
+ * whether Windows loads it. A PC that stopped right after a build left one with parts never written, and the program
+ * ended at every Play without a word (issue #93). 0 it will do, 5 damaged, 6 whole and not loaded, with Windows's error
+ * in *error. A DLL with no SHA-256 written down (built before 0.4.7) that does not load counts as damaged. */
+int game_module_check(unsigned long* error)
+{
+    wchar_t dll[MAX_PATH + 64], p[MAX_PATH + 64];
+    char line[200], want[65] = "", hex[65] = "";
+    unsigned long long size = 0;
+    unsigned long e = 0;
+    s_bad = 0;
+    if (error) *error = 0;
+    fflush(stdout);   /* the launcher's lines so far, still held back: the ones here go into the same log after them */
+    if (game_module_where(dll, sizeof dll / sizeof dll[0]) != 2) return 0;
+    game_module_built(p, sizeof p / sizeof p[0], L"ascension_game.ini");
+    FILE* f = _wfopen(p, L"rb");
+    if (f) {
+        while (fgets(line, sizeof line, f)) {
+            line[strcspn(line, "\r\n")] = 0;
+            if (!strncmp(line, "size = ", 7)) size = strtoull(line + 7, NULL, 10);
+            else if (!strncmp(line, "sha256 = ", 9)) snprintf(want, sizeof want, "%s", line + 9);
+        }
+        fclose(f);
+    }
+    if (want[0]) {
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        if (!GetFileAttributesExW(dll, GetFileExInfoStandard, &a)) e = GetLastError();
+        else if ((((unsigned long long)a.nFileSizeHigh << 32) | a.nFileSizeLow) != size) s_bad = 5;
+        else if (!game_module_sha256(dll, hex)) e = GetLastError();
+        else if (strcmp(hex, want)) s_bad = 5;
+        if (s_bad) fprintf(stderr, "[start] not started: %ls is damaged (it is not what its build wrote)\n", dll);
+    }
+    if (!s_bad && !e) {
+        /* Loaded and let go again: it has no entry point, so nothing of it runs. No box of Windows's own. */
+        DWORD mode = 0;
+        SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &mode);
+        HMODULE m = LoadLibraryExW(dll, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+        if (!m) e = GetLastError();
+        SetThreadErrorMode(mode, NULL);
+        if (m) FreeLibrary(m);
+    }
+    if (e) {
+        s_bad = want[0] ? 6 : 5;
+        if (error) *error = e;
+        fprintf(stderr, "[start] not started: could not load %ls: error %lu\n", dll, e);
+    }
+    fflush(stderr);
+    return s_bad;
+}
+
+/* Built again, or to be looked at again. */
+void game_module_forget(void)
+{
+    s_bad = 0;
 }
 
 /* Whether the game's code built here was built with Optimise for this PC: its ascension_game.ini says "pgo = on (...)",
@@ -158,6 +219,7 @@ int game_module_pgo(void)
 int game_module_load(void)
 {
     wchar_t path[MAX_PATH + 64];
+    fflush(stdout);
     if (!game_module_where(path, sizeof path / sizeof path[0])) {
         fprintf(stderr, "[module] no ascension_game.dll beside the program or in %ls: the launcher builds it\n", path);
         return 0;

@@ -8,7 +8,8 @@
 
 /* How a session's log says it ended. */
 enum SessionEnd {
-    SESSION_NONE,       /* no log, or the game never started in it */
+    SESSION_NONE,       /* no log, or only the launcher was open in it */
+    SESSION_NO_START,   /* the game was to start, and did not */
     SESSION_CLEAN,      /* the window closed, or the game quit */
     SESSION_SUDDEN,     /* the log just stops */
     SESSION_FROZE,      /* frames stopped, and the log stops there */
