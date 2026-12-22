@@ -210,6 +210,73 @@ class Routers(unittest.TestCase):
                 self.close(r, a, b)
         asyncio.run(run())
 
+    def test_game_data_comes_in_whichever_way_it_was_sent(self):
+        """Each side picks its own way to the other (#80): A through R and B through S, or one of them straight. The
+        nodes' messages always came in so; the games' data must too."""
+        async def run():
+            self.lines, self.real = [], []
+            nodes = []
+            for name in ("R", "S", "PlayerA", "PlayerB"):
+                n = mp_p2p.Node(name, lambda t, name=name: self.lines.append("%s %s" % (name, t)), node_port=0,
+                                lan=False, dht=False)
+                await n.start(sam_port=0, geo_port=0, sig_port=0)
+                n.gossip = lambda p: None
+                nodes.append(n)
+            r, s, a, b = nodes
+            try:
+                for n in (a, b):
+                    for c in (r, s):
+                        n.contact(("127.0.0.1", c.port))
+                self.assertTrue(await self.until(lambda: all(len(n.peers) == 2 for n in nodes), 5), self.lines)
+                # The world, with both games in it and each having activated the other.
+                boxes = {}
+                for me, other in ((a, b), (b, a)):
+                    q = me.peers[other.id] = mp_p2p.Peer(other.id, None)
+                    q.name, q.via, q.public = other.name, me.peers[r.id], ("127.0.0.1", other.port)
+                    u = boxes[me.name] = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    u.bind(("127.0.0.1", 0))
+                    u.setblocking(False)
+                    me.srv.players[me.name.lower()] = Local(me.name, u.getsockname())
+                    me.enter_world(1, b"", [{"id": other.id, "name": other.name, "p2p": 3658}], 4)
+                    me.srv.players[other.name.lower()].activated.add(me.srv.players[me.name.lower()])
+                loop = asyncio.get_running_loop()
+
+                async def send(x, y, text):
+                    x.relay_out(x.peers[y.id], x.name, y.name, text)
+                    data = await asyncio.wait_for(loop.sock_recv(boxes[y.name], 256), 3)
+                    self.assertEqual(data, nss.UDP_MAGIC + bytes([nss.U_RELAYED]) + nss.oid(x.name) + text)
+
+                a.contact = b.contact = lambda addr: None       # the ways stay as they are set here
+                pa, pb = a.peers[b.id], b.peers[a.id]
+                await send(a, b, b"both through R")
+                pb.via = b.peers[s.id]
+                await send(a, b, b"through R to one that goes through S")
+                await send(b, a, b"through S to one that goes through R")
+                pb.via, pb.addr = None, ("127.0.0.1", a.port)
+                await send(a, b, b"through R to one that goes straight")
+                await send(b, a, b"straight to one that goes through R")
+
+                # Straight, but from an address that is not that player's: not taken.
+                pa.public = pa.heard = None
+                b.relay_out(pb, "PlayerB", "PlayerA", b"from elsewhere")
+                with self.assertRaises(asyncio.TimeoutError):
+                    await asyncio.wait_for(loop.sock_recv(boxes["PlayerA"], 256), 0.5)
+
+                # And a message straight from a node we go through another to: hello, and we go straight too.
+                del a.contact
+                b.send_to(pb, t="ping")
+                self.assertTrue(await self.until(lambda: pa.via is None and pa.addr == ("127.0.0.1", b.port), 5),
+                                "\n".join(self.lines))
+                self.assertTrue(any("game data of PlayerB comes in, through node" in x and "ours goes" in x
+                                    for x in self.lines), "\n".join(self.lines))
+                a.say_world()
+                self.assertIn("PlayerA world 1, game data relayed: PlayerB 0 out, 2 in, straight", self.lines)
+            finally:
+                for u in boxes.values():
+                    u.close()
+                self.close(*nodes)
+        asyncio.run(run())
+
     def test_a_forwarded_port_given_out_lets_a_symmetric_router_in(self):
         async def run():
             r, a, b = await self.three(symmetric=True, forwarded=True)

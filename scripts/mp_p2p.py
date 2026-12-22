@@ -121,6 +121,7 @@ class Peer:
         self.id, self.addr = nid, addr
         self.via = None
         self.public = None          # its address as the node that told us of it sees it
+        self.heard = None           # where a message of its own came from while we go through via
         self.forwarded = None       # the address and port its router forwards to it (UPnP), as it said
         self.name = ""
         self.nat = "?"
@@ -151,6 +152,7 @@ class RemotePlayer:
         self.udp = None
         self.token = 0
         self.activated = set()
+        self.sent = self.got = 0      # game datagrams relayed to it and from it
         self.said = None              # our player's activation of it, said again for a while: [payload, since, times]
 
     @property
@@ -184,6 +186,7 @@ class RemotePlayer:
         return True
 
     def relayed_from(self, sender, payload, transport):
+        self.sent += 1
         self.node.relay_out(self.peer, sender.name, self.name, payload)
 
 
@@ -203,6 +206,7 @@ class Matchmaker(mp_sam.Matchmaker):
             self.node.cancel_search("its game stopped searching")
         self.queue = [q for q in self.queue if q.conn is not conn]
         if conn.closed:
+            self.node.say_world()
             self.node.set_playing(False)
 
     def session_opened(self, conn, service):
@@ -277,6 +281,7 @@ class Node:
         self.carrying = {}              # (id, id) -> when we last carried a message between the two
         self.carrying_games = {}        # the same for their games' datagrams
         self.refused_at = -1e9
+        self.dropped = {}               # (node id, why) -> when we last said that its game data is dropped
         self.dht_found, self.poked = [], 0.0
         self.search = None              # our game's search, as the others are told it
         self.search_since = self.search_sent = 0.0
@@ -505,7 +510,7 @@ class Node:
             if isinstance(m, dict) and isinstance(m.get("id"), str) and m["id"] != self.id:
                 self.handle(m, addr)
         elif kind == V_RELAY:
-            p = self.peer_at(addr)
+            p = self.game_from(data[5:], addr)
             if p is not None:
                 self.relay_in(data[5:], p)
         elif kind == V_FWD:
@@ -513,9 +518,23 @@ class Node:
         elif kind == V_FWDED:
             via = self.peer_at(addr)
             src = self.peers.get(data[5:13].hex()) if len(data) >= 13 else None
-            if via is not None and src is not None and src.via is via and data[13:18] == MAGIC + bytes([V_RELAY]):
+            # Whichever node it came through: each side picks its own way to the other, and they may differ (#80).
+            if via is not None and src is not None and data[13:18] == MAGIC + bytes([V_RELAY]):
                 src.last = time.monotonic()
-                self.relay_in(data[18:], src)
+                self.relay_in(data[18:], src, "through node %s%s" % (
+                    via.id[:8], "" if src.via is via else " (ours goes %s)" % (
+                        "through node " + src.via.id[:8] if src.via is not None else "straight to it")))
+
+    def game_from(self, data, addr):
+        """The node a game datagram straight from addr is of. One we go through another node to may reach us itself:
+        known by its player's name and the address it is seen at, and said hello to, so that we reach it so too."""
+        p = self.peer_at(addr)
+        if p is None and len(data) >= 32:
+            r = self.srv.players.get(nss.name_of(data[:16]).lower())
+            if isinstance(r, RemotePlayer) and addr[0] in (r.peer.ip(), r.peer.heard and r.peer.heard[0]):
+                p = r.peer
+            self.contact(addr)
+        return p
 
     def handle(self, m, addr, via=None):
         """A message from the node m names: from addr, or carried by the node via."""
@@ -532,6 +551,9 @@ class Node:
         if via is None and p.via is None and p.addr != addr:   # its router gave it another port
             self.log("node %s now at %s:%d" % ((p.id[:8],) + addr))
             p.addr = addr
+        elif via is None and p.via is not None:     # it reaches us itself and we go through another: hello, to do as it
+            p.heard = addr
+            self.contact(addr)
         handler = getattr(self, "on_" + str(t), None)
         if handler:
             try:
@@ -726,6 +748,7 @@ class Node:
     def carry_datagram(self, data, addr):
         p = self.peer_at(addr)
         if p is None or len(data) < 8:
+            self.contact(addr)      # it takes us for a node that carries for it: known again, we do
             return
         to = self.peers.get(data[:8].hex())
         if self.carry(p, to, game=True):
@@ -1063,8 +1086,21 @@ class Node:
         if self.lock and self.lock["wid"] == m["wid"] and self.lock["leader"] == p.id:
             self.lock = None
 
+    def say_world(self):
+        """How the games' data went in the world we leave: what this node relayed, by player."""
+        if self.world is None or self.world.get("said"):
+            return
+        rows = [self.srv.players.get(str(x["name"])[:16].lower()) for x in self.world["players"] if x["id"] != self.id]
+        rows = [r for r in rows if isinstance(r, RemotePlayer) and (r.sent or r.got)]
+        if rows:
+            self.world["said"] = True
+            self.log("world %d, game data relayed: %s" % (self.world["wid"], "; ".join(
+                "%s %d out, %d in, %s" % (r.name, r.sent, r.got, "through node " + r.peer.via.id[:8]
+                                          if r.peer.via is not None else "straight") for r in rows)))
+
     def enter_world(self, wid, blob, players, mode):
         q = self.local
+        self.say_world()
         self.world = {"wid": wid, "players": players}
         for x in players:
             if x["id"] == self.id or x["id"] not in self.peers:
@@ -1119,14 +1155,26 @@ class Node:
         except OSError:
             pass
 
-    def relay_in(self, data, peer):
+    def relay_in(self, data, peer, how="straight from its node"):
         if len(data) < 32:
             return
-        sender = self.srv.players.get(nss.name_of(data[:16]).lower())
+        name = nss.name_of(data[:16])
+        sender = self.srv.players.get(name.lower())
         to = self.srv.players.get(nss.name_of(data[16:32]).lower())
-        if (not isinstance(sender, RemotePlayer) or sender.peer.id != peer.id or to is None or
-                getattr(to, "remote", False) or to.udp is None or not nss.linked(sender, to)):
+        why = ("no such player in our world" if not isinstance(sender, RemotePlayer) else
+               "it plays behind another node" if sender.peer.id != peer.id else
+               "not for our game" if to is None or getattr(to, "remote", False) else
+               "our game's P2P socket is not known yet" if to.udp is None else
+               "neither game has activated the other" if not nss.linked(sender, to) else None)
+        if why:
+            now = time.monotonic()
+            if now - self.dropped.get((peer.id, why), -1e9) > PEER_TIMEOUT:
+                self.dropped[(peer.id, why)] = now
+                self.log("game data of %s from node %s dropped: %s" % (name, peer.id[:8], why))
             return
+        if not sender.got:
+            self.log("game data of %s comes in, %s" % (sender.name, how))
+        sender.got += 1
         self.sig_udp.sendto(nss.UDP_MAGIC + bytes([nss.U_RELAYED]) + nss.oid(sender.name) + data[32:], to.udp)
 
 
