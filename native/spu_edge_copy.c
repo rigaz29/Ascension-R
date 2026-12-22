@@ -9,8 +9,8 @@
  *
  * A lit skinned job whose output has attribute 20 (the restore and decay materials) hands its report over with the
  * mesh's vertex stream and what the stream holds, the same for the copies (cellGcm_zpass_expect). The report reads 0
- * only when this copy's last counts were 0 and another copy's were not, so one of them is always drawn. Everything
- * else keeps "visible".
+ * only when this copy's last counts were 0 and another copy's were not, or when that was so 30 times before and this
+ * copy was not seen since (docs/notes/2026-12-22-white-kratos-unlocked.md). Everything else keeps "visible".
  *
  * GOWA_EDGE_COPY=0: off.
  */

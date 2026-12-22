@@ -47,7 +47,7 @@ All on the same replay of the scene:
 - The scene, 90 pictures over 18 s: Kratos right in all of them; with `GOWA_EDGE_COPY=0` yellow in all that show him.
 - The parasites' fight: no job there has such a report, so nothing is left out. The check costs 65 cycles a job, 0.15%
   of one core.
-- At the Default cap only. Unlocked was not tried in this scene.
+- At the Default cap only. Unlocked was not tried in this scene. (It was not right there: 2026-12-22-white-kratos-unlocked.md.)
 
 In about 1 picture of 20 something in the scene (the carpet, the general's cloak, a pillar) has another texture for a
 moment. That is there with the copies' check on and off alike, and is not looked into here.
