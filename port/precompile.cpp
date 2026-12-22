@@ -733,7 +733,20 @@ extern "C" int gowa_warm(void)
     uint32_t stats[3] = {};
     char why[256] = "", what[96];
     if (const char* ev = getenv("GOWA_WARM_STOP")) s_warm_stop = OpenEventA(SYNCHRONIZE, FALSE, ev);
-    const int r = rsx_d3d12_warm_driver(level == 2, threads, warm_progress, stats, why, sizeof why);
+    /* The fragment programs' list, which the pixel shaders' build has just used: which are drawn with two targets. */
+    std::vector<std::string> arcs, arc_dir;
+    uint64_t arc_bytes = 0;
+    std::unordered_map<std::string, uint32_t> found;
+    std::vector<const uint8_t*> ptr;
+    std::vector<uint32_t> len, ctrl;
+    if (level == 2 && game_archives("warm", arcs, arc_dir, &arc_bytes) &&
+        fp_list_read(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found))
+        for (const auto& p : found) {
+            ptr.push_back((const uint8_t*)p.first.data());
+            len.push_back((uint32_t)p.first.size());
+            ctrl.push_back(p.second);
+        }
+    const int r = rsx_d3d12_warm_driver(level == 2, ptr.data(), len.data(), ctrl.data(), (uint32_t)ptr.size(), threads, warm_progress, stats, why, sizeof why);
     if (r) {
         if (r < 0) printf("warm: error %s\n", why);
         else       printf("warm: stopped\n");

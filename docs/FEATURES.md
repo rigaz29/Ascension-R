@@ -59,7 +59,8 @@ pixel shaders of the old texts leave the cache at the next pack and are not buil
 The graphics driver (`graphics.driver_warm`, Prepare the graphics driver, `vertex` by default): the driver compiles what
 the two builds made once more, the first time each program is used, and keeps the result in a cache of its own on the
 system disk. The same screen has it do so before play, on every thread but one: the vertex shaders, 37 s and 270 MB on
-six cores with an RX 6700 XT; with `all` the pixel shaders built ahead too, some 6 minutes and 2 GB. Done once for each
+six cores with an RX 6700 XT; with `all` the pixel shaders built ahead too, some 6 minutes and 2 GB,
+those drawn with two colour targets or none made for that as well. Done once for each
 version, a second when the driver has them, and again after a driver update or on another GPU (`<cache>.warmed` names
 them). Enter or Start leaves the rest for the next start; `off` leaves it all to play
 ([note](notes/2026-12-22-driver-cache-warm.md)).
