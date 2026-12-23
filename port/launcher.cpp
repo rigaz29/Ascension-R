@@ -42,6 +42,7 @@
 #include "ps3emu/ps3_settings.h"
 #include "game_find.h"
 #include "i18n.h"
+#include "game_menu.h"
 #include <stdarg.h>
 #include "game_prepare.h"
 #include "game_title.h"
@@ -304,7 +305,7 @@ static Opt s_opt[] = {
       "resolution above 720p. Takes effect at the next start." },
     { T_GRAPHICS, "graphics", "fov", "1", "Field of view", 0, LIST(k_fov, k_fov_n), NULL,
       "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. "
-      "The in-engine cinematics keep the game's own. Takes effect at the next start." },
+      "The in-engine cinematics keep the game's own." },
     { T_GRAPHICS, "graphics", "photo_camera", "off", "Photo camera", 1, SW,
       "Experimental. In play, F8 or R3 held stops the world and flies the camera: the sticks move and turn it, L2 and R2 "
       "lower and raise it, R1 is faster, the D-pad zooms and rolls. Circle goes back. F12 takes the picture." },
@@ -454,6 +455,9 @@ static Opt s_opt[] = {
       "Esc is not a PS3 button; off leaves it free." },
     { T_SYSTEM, "system", "pad_quit", "on", "Select + Start closes the game", 1, SW,
       "Held together for a second, the controller's Select and Start ask whether to close the game." },
+    { T_SYSTEM, "system", "game_menu", "on", "Menu over the game", 1, SW,
+      "F1, or L3 held for half a second, opens the settings that can change while you play: cheats, the picture, the "
+      "display and the controls. The world stands still meanwhile, but not in multiplayer." },
     { T_SYSTEM, "system", "save_backups", "5", "Save backups", 0, LIST(k_bak, k_bak_n), k_bak_s,
       "Copies kept of a save before the game writes over it." },
     { T_SYSTEM, "system", "steady_audio", "on", "Steady audio", 1, SW,
@@ -591,6 +595,20 @@ static Opt* opt_find(const char* section, const char* key)
     for (int i = 0; i < N_OPT; i++)
         if (!strcmp(s_opt[i].section, section) && !strcmp(s_opt[i].key, key)) return &s_opt[i];
     return NULL;
+}
+
+/* For the menu over the game (game_menu.cpp). */
+extern "C" int gowa_option(const char* section, const char* key, gowa_option_info* out)
+{
+    const Opt* o = opt_find(section, key);
+    if (!o) return 0;
+    out->label = o->label;
+    out->def = o->def;
+    out->desc = o->desc;
+    out->values = o->values;
+    out->names = o->names;
+    out->n = o->n;
+    return 1;
 }
 
 /* What a list shows for the option's value, in the language shown. */

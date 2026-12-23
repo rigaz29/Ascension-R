@@ -302,6 +302,10 @@ extern "C" void gowa_unlock_fps_off(const char* why)
     fprintf(stderr, "[gowa] unlock fps: off until the game is started again (%s)\n", why);
 }
 
+/* display.frame_cap changed in the menu over the game (game_menu.cpp): off, 20 or 30. */
+static volatile LONG g_frame_cap_changed;
+extern "C" void gowa_frame_cap_changed(void) { InterlockedExchange(&g_frame_cap_changed, 1); }
+
 static DWORD WINAPI frame_clock(LPVOID)
 {
     ps3_thread_name("frame clock");   /* vblank ticks, the RSX drain and presents */
@@ -442,6 +446,11 @@ static DWORD WINAPI frame_clock(LPVOID)
         if (unlocked && g_unlock_fps_gone) {   /* online: the title's own pace again */
             unlocked = false;
             flip_min_us = 1001000ull / 60ull;
+        }
+        if (InterlockedExchange(&g_frame_cap_changed, 0) && !unlocked) {
+            const double fps = atof(ps3_settings_str("display", "frame_cap", "GOWA_FRAME_CAP", "off"));
+            frame_cap = fps >= 10 && fps <= 60.5;
+            flip_min_us = frame_cap ? (ULONGLONG)(1000000.0 / fps - 2000) : 1001000ull / 60ull;
         }
         /* While a level loads, Unlock FPS is held to one vblank period (vram_guard.cpp, issue #39: the game ran out
          * of video memory as levels loaded unlocked, never with the cap off). */
@@ -1452,7 +1461,7 @@ extern "C" int game_module_check(unsigned long* error);
 extern "C" int game_module_sha256(const wchar_t* path, char hex[65]) { return game_file_sha256(path, hex); }
 #endif
 extern "C" void gowa_cheats_apply(void);
-extern "C" void gowa_photo_start(void);       /* photo_camera.cpp */
+extern "C" void gowa_menu_start(void);        /* game_menu.cpp */
 extern "C" void gowa_trophies_start(void);
 extern "C" void ps3_pad_tune(double stick_full, int flick_hold);
 /* precompile.cpp: the game's vertex programs into the shader cache, without the game; its pixel shaders ahead of
@@ -2098,7 +2107,7 @@ int main(int argc, char** argv)
     }
     gowa_title_patches_apply();   /* [patches]: the ones switched on (patches.cpp) */
     gowa_cheats_apply();          /* [cheats]: cheats.cpp */
-    gowa_photo_start();           /* graphics.photo_camera: photo_camera.cpp */
+    gowa_menu_start();            /* the menu over the game, and the photo camera: game_menu.cpp */
     gowa_trophies_start();        /* a notice for each trophy unlocked: trophies.cpp */
 #ifdef PORT_GAME_MODULE
     game_module_sync();

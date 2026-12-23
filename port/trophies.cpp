@@ -95,7 +95,7 @@ static void notice_add(const PS3TrophySet* set, int id)
     if (!t) return;
     /* [trophies] notices (the launcher's Trophies tab, "Trophy notices"): off, a trophy is still won, kept and listed
      * in the launcher, with no notice over the game (issue #53). */
-    static const int notices = ps3_settings_bool("trophies", "notices", "GOWA_TROPHY_NOTICES", 1);
+    const int notices = ps3_settings_bool("trophies", "notices", "GOWA_TROPHY_NOTICES", 1);
     if (!notices) {
         printf("[trophies] %s: won, no notice (trophies.notices off)\n", t->name);
         return;

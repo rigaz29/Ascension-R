@@ -16,7 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = os.path.join(ROOT, "port", "lang")
-SOURCES = ("port/launcher.cpp", "port/game_find.cpp")
+SOURCES = ("port/launcher.cpp", "port/game_find.cpp", "port/game_menu.cpp")
 CODES = ("id", "zh-s", "zh-t", "ru", "es", "pt-br", "de")
 
 # Calls whose string arguments are never shown: keys, logs, files, comparisons.
@@ -39,7 +39,7 @@ NOT_SHOWN |= {"MessageBoxA", "kb_set", "memcmp", "name_is", "CreateWindowExA"}
 # Functions whose strings are folder names matched on disk (game_find.cpp's search).
 NOT_SHOWN_FUNCS = {"sounds_like_games", "not_worth_it"}
 # Shown as they are in every language, or never shown: font names, a signer's name, the window's own name.
-KEEP = {"USRDIR/EXTRASCIN1.PSARC", "USRDIR/EXTRASCIN2.PSARC", "Segoe UI", "Silkscreen", "Bahnschrift", "Segoe Fluent Icons", "Segoe MDL2 Assets", "Apex Compute, Inc.",
+KEEP = {"Ascension-R", "L1  R1    PgUp  PgDn", "USRDIR/EXTRASCIN1.PSARC", "USRDIR/EXTRASCIN2.PSARC", "Segoe UI", "Silkscreen", "Bahnschrift", "Segoe Fluent Icons", "Segoe MDL2 Assets", "Apex Compute, Inc.",
         "ASCENSION-R", "Kratos", "GOWA.elf", "Ascension-R %s\n", "English", "Bahasa Indonesia", "Español",
         "Português (Brasil)", "Deutsch", "简体中文", "繁體中文",
         "Русский", "FSR", "DLSS", "SMAA", "SDL3", "HDR", "LOCALAPPDATA", "APPDATA",

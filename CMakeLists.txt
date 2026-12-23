@@ -305,6 +305,7 @@ add_executable(${PROJECT_NAME}
     port/patches.cpp
     port/ultrawide.cpp
     port/photo_camera.cpp
+    port/game_menu.cpp
     port/online.cpp
     port/multiplayer.cpp
     port/precompile.cpp

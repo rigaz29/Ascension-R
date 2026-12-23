@@ -117,6 +117,8 @@ extern "C" void gowa_cheats_frame(void)
     if (s_auto_qte && !vm_read8(AUTO_QTE)) vm_write8(AUTO_QTE, 1);
 }
 
+extern "C" int gowa_cheats_locked(void) { return s_off != 0; }
+
 /* Every cheat off until the game is started again (multiplayer: a fight against other players is a fair one). */
 extern "C" void gowa_cheats_off(const char* why)
 {
@@ -148,7 +150,10 @@ extern "C" void gowa_cheats_apply(void)
     s_infinite_magic = ps3_settings_bool("cheats", "infinite_magic", "GOWA_CHEAT_INFINITE_MAGIC", 0);
     s_infinite_rage = ps3_settings_bool("cheats", "infinite_rage", "GOWA_CHEAT_INFINITE_RAGE", 0);
     s_infinite_jumps = ps3_settings_bool("cheats", "infinite_jumps", "GOWA_CHEAT_INFINITE_JUMPS", 0);
-    s_auto_qte = ps3_settings_bool("cheats", "auto_qte", "GOWA_CHEAT_AUTO_QTE", 0);
+    const int qte = ps3_settings_bool("cheats", "auto_qte", "GOWA_CHEAT_AUTO_QTE", 0);
+    const int undo = s_auto_qte && !qte;   /* turned off in the menu over the game */
+    s_auto_qte = qte;
+    if (undo) vm_write8(AUTO_QTE, 0);
     s_unlock_all = ps3_settings_bool("cheats", "unlock_all", "GOWA_CHEAT_UNLOCK_ALL", 0);
     if (s_taken == 0.0) fprintf(stderr, "[cheats] infinite health\n");
     else if (s_taken != 1.0) fprintf(stderr, "[cheats] damage to Kratos x%.2f\n", s_taken);

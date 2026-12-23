@@ -114,6 +114,28 @@ disk space while it runs. A training that does not get through is made once more
 `game-code\ascension_game.ini` says `pgo = on (...)`, `none (why)` or `off`. Turned on after a build, Play builds the
 game's code again with it ([note](notes/2026-11-14-kit-pgo.md)).
 
+## Menu over the game
+
+**F1**, or **L3** alone held for half a second, opens a menu over the running game (`system.game_menu`, on; **Menu over
+the game** in the launcher's System tab). It has the settings that can change without a restart, on four tabs:
+
+| Tab | |
+|---|---|
+| Cheats | all of them but Unlock all |
+| Graphics | field of view, photo camera, scaling (bilinear, sharp bilinear, FSR 1), FSR sharpening, CAS, SMAA, anisotropic filtering, vibrance, contrast, debanding |
+| Display | frame rate display, frame rate cap (off, 20, 30), VSync, shader build indicator, trophy notices |
+| Controls | vibration, stick dead zone |
+
+The D-pad, the left stick or the arrow keys choose and change, Cross or Enter takes the next value, L1 and R1 or Page Up
+and Page Down change the tab, and Circle, Esc, F1 or L3 held goes back. A change shows at once and is kept in the settings
+file, so the launcher has it too.
+
+In play the world stands still while the menu is up; the sound goes on. In multiplayer the world does not stop, and the
+cheats are locked. While a level loads the game does not read the controller, but the keyboard works. Settings the
+session cannot change are left out: scaling and SMAA with AMD FSR or DLSS, VSync, CAS and debanding with frame generation,
+the cap with 120, 144 or Unlocked. The rest of the launcher's settings need a start. The
+[note](notes/2026-12-23-game-menu.md) has how it works.
+
 ## Which graphics card
 
 On a PC with two GPUs, Graphics card in the launcher's Graphics tab (`graphics.gpu`: `discrete`, the default, or `integrated`)

@@ -12,7 +12,7 @@
  *   0x003B11BC  func_003B0F60, a camera that has just taken its place (+0x150: right, up, back, position) and the
  *               inverse (+0x10) from its lens. What it draws, culls and lights follows from those two.
  *   0x003B05A4  the field of view (ultrawide.cpp), for the zoom.
- * The pad comes through cellPad's filter, so the title sees it at rest meanwhile.
+ * The pad comes through cellPad's filter (game_menu.cpp), so the title sees it at rest meanwhile.
  *
  * It starts in play only (gowa_in_play, and no menu open), and stops by itself when play does. The camera goes through walls, no further
  * from Kratos than PHOTO_REACH: the levels are built for the title's own camera, and past their rooms there is little.
@@ -22,6 +22,7 @@
 #include "../ps3recomp/libs/input/cellPad.h"
 #include "ps3emu/ps3_settings.h"
 #include "camera.h"
+#include "game_menu.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -55,8 +56,9 @@ static float read_f(uint32_t a) { const uint32_t u = vm_read32(a); float f; memc
 static void write_f(uint32_t a, float f) { uint32_t u; memcpy(&u, &f, 4); vm_write32(a, u); }
 
 /* Every report of the pad, on the title's thread. Not 0: the title gets a pad at rest. */
-static int photo_pad(const u16* button)
+extern "C" int gowa_photo_pad(const u16* button)
 {
+    if (!s_enabled) return 0;
     static ULONGLONG r3_since;
     static int r3_done, f8_down, until_released;
     const unsigned b = (button[CELL_PAD_BTN_OFFSET_DIGITAL1] & 0xFFu) | ((button[CELL_PAD_BTN_OFFSET_DIGITAL2] & 0xFFu) << 8);
@@ -153,13 +155,31 @@ static void leave(void)
     s_zoom = 1.0f;
 }
 
+/* The world stands still while the menu over the game is up (game_menu.cpp), in play and alone. */
+static void menu_step(void)
+{
+    static int held;
+    static float own;
+    const int hold = gowa_menu_open() && !s_on && !s_off && !vm_read32(PAUSED) && gowa_in_play();
+    const float scale = read_f(TIME_SCALE);
+    if (hold) {
+        if (!held) own = 1.0f;
+        if (scale != 0.0f) own = scale;
+        write_f(TIME_SCALE, 0.0f);
+    } else if (held && !s_on && scale == 0.0f) {
+        write_f(TIME_SCALE, own);
+    }
+    held = hold;
+}
+
 /* func_002D0258: once a frame, before the steps of the time groups. */
 extern "C" void gowa_photo_step(ppu_context*, uint32_t)
 {
-    if (!s_enabled) return;
+    menu_step();
+    if (!s_enabled && !s_on) return;
     const int asked = InterlockedExchange(&s_want, 0) != 0;
     if (s_on) {
-        if (asked || s_off || vm_read32(PAUSED) || !gowa_in_play()) {
+        if (asked || s_off || !s_enabled || vm_read32(PAUSED) || !gowa_in_play()) {
             leave();
             rsx_d3d12_backend_toast("Photo camera off");
             return;
@@ -220,10 +240,12 @@ extern "C" float gowa_photo_zoom(void) { return s_on ? s_zoom : 1.0f; }
 /* Not with other players: the world does not stop for them. */
 extern "C" void gowa_photo_off(void) { InterlockedExchange(&s_off, 1); }
 
+extern "C" int gowa_photo_on(void) { return s_on; }
+
+extern "C" void gowa_photo_changed(void) { s_enabled = ps3_settings_bool("graphics", "photo_camera", NULL, 0); }
+
 extern "C" void gowa_photo_start(void)
 {
     s_enabled = ps3_settings_bool("graphics", "photo_camera", "GOWA_PHOTO_CAMERA", 0);
-    if (!s_enabled) return;
-    ps3_pad_set_filter(photo_pad);
-    fprintf(stderr, "[gowa] photo camera: F8, or R3 held\n");
+    if (s_enabled) fprintf(stderr, "[gowa] photo camera: F8, or R3 held\n");
 }

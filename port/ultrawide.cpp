@@ -64,14 +64,17 @@ extern "C" int gowa_in_play(void)
 
 extern "C" int gowa_is_play_camera(uint32_t cam) { return s_play_lens && vm_read32(cam + 0x47C) == s_play_lens; }
 
+static volatile float s_fov = -1.0f;   /* graphics.fov, below 0 to be read */
+extern "C" void gowa_fov_changed(void) { s_fov = -1.0f; }
 static float fov_setting(void)
 {
-    static float v = -1.0f;
+    float v = s_fov;
     if (v < 0.0f) {
         const char* e = ps3_settings_str("graphics", "fov", "GOWA_FOV", "1");
         v = e ? (float)atof(e) : 1.0f;
         if (!(v >= 0.5f && v <= 2.0f)) v = 1.0f;
         if (v != 1.0f) fprintf(stderr, "[gowa] field of view in play: %.0f%% of the game's%c", v * 100.0f, 10);
+        s_fov = v;
     }
     return v;
 }
@@ -102,11 +105,11 @@ extern "C" void gowa_wide_fov(ppu_context* ctx, uint32_t addr)
             }
         }
         const float want = fov_setting();
-        if (want != 1.0f) {
+        if (want != 1.0f || k != 1.0f) {
             const float target = gowa_in_play() ? want : 1.0f;
             const double dt = now - t_last;
             t_last = now;
-            const float step = (float)(dt > 0.0 ? (dt < 0.4 ? dt / 0.4 : 1.0) : 0.0) * fabsf(want - 1.0f);
+            const float step = (float)(dt > 0.0 ? (dt < 0.4 ? dt / 0.4 : 1.0) : 0.0) * (want != 1.0f ? fabsf(want - 1.0f) : 0.2f);
             if (k < target) k = k + step > target ? target : k + step;
             else if (k > target) k = k - step < target ? target : k - step;
             if (lens && lens == s_play_lens) ctx->fpr[1] *= k;
