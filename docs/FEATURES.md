@@ -97,6 +97,12 @@ Each frame is recorded once the GPU has drawn the one before. **Next frame besid
 Unlocked, on an i5-12400F and an RX 6700 XT, and nothing where the GPU alone is the limit. Off with frame generation.
 The [note](notes/2026-12-23-gpu-overlap.md) has what it takes and what was checked.
 
+## Older CPUs
+
+On a CPU with AVX and without AVX2 and FMA3 (Intel's 2nd and 3rd generation Core, AMD FX) the launcher builds the game's
+code for AVX alone. Experimental, and not tried on such a CPU yet: on a newer one that code is at most 6% slower, and about
+30 frames a second is what to expect of the older ones ([note](notes/2026-12-23-avx-only.md)).
+
 ## Optimise for this PC
 
 With Optimise for this PC on (System tab, `launcher.optimise`, off at first), the Kit's build of the game's code makes a

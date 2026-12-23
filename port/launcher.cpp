@@ -869,6 +869,7 @@ static void pb_state_read(void)
 }
 
 #ifdef PORT_GAME_MODULE
+extern "C" int gowa_cpu_kind(void);                                            /* cpu_check.c */
 extern "C" int game_module_state(void);                                        /* game_module_host.c */
 extern "C" int game_module_check(unsigned long* error);
 extern "C" void game_module_forget(void);
@@ -890,7 +891,8 @@ static struct {
     char last[240];                    /* its last line that was not an @ line: Python's own complaint, if it had one */
     volatile LONG done, stopped;       /* @done came; Stop was pressed */
     int state;                         /* game_module_state(): 0 built, 1 not yet, 2 for another version, 3 no Kit,
-                                        * 5 damaged, 6 not loaded by Windows (Play looks: kit_check) */
+                                        * 5 damaged, 6 not loaded by Windows (Play looks: kit_check), 7 for AVX2,
+                                        * which this CPU does not have */
     unsigned long load_error;          /* with 6: Windows's error */
     int pgo;                           /* game_module_pgo(): built with Optimise for this PC (kit_state: 4 when not) */
     int partly;                        /* a build that stopped left its work: Build goes on from there */
@@ -978,6 +980,10 @@ static int kit_need(wchar_t* b, size_t n, const wchar_t** hint)
         return 0;
     case 5:
         swprintf(b, n, TW(L"The game's code is damaged"));
+        *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
+        return 0;
+    case 7:
+        swprintf(b, n, TW(L"The game's code is built for another CPU"));
         *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
         return 0;
     case 6:
@@ -4574,8 +4580,8 @@ static void kit_start(void)
 
     static wchar_t cmd[4 * GAME_PATH_MAX];
     const int pgo = kit_optimise();
-    swprintf(cmd, sizeof cmd / sizeof cmd[0], L"\"%ls\" -E -s -B -X utf8 \"%ls\" kit-build --out \"%ls\"%ls", py, script, out,
-             pgo ? L" --pgo" : L"");
+    swprintf(cmd, sizeof cmd / sizeof cmd[0], L"\"%ls\" -E -s -B -X utf8 \"%ls\" kit-build --out \"%ls\"%ls%ls", py, script,
+             out, pgo ? L" --pgo" : L"", gowa_cpu_kind() < 2 ? L" --cpu avx" : L"");
     SECURITY_ATTRIBUTES sa = { sizeof sa, NULL, TRUE };
     HANDLE rd = NULL, wr = NULL;
     HANDLE job = CreateJobObjectW(NULL, NULL);

@@ -12,6 +12,7 @@ WHAT YOU NEED
 
 - Windows 10 or 11, 64-bit.
 - A CPU with AVX2 and FMA, and a GPU with Direct3D 12.
+@KIT_CPU@
 @KIT_NEEDS@
 - Your copy of the game, updated to version 1.12, one of:
   - the digital US release NPUA80918: the folder of an RPCS3 install (dev_hdd0\game\NPUA80918), or an unpacked PKG,

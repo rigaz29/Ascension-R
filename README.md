@@ -120,7 +120,9 @@ checked yet, as a list of them is not in the port.
 To build it from source:
 
 - Windows 10 or 11, 64-bit.
-- A CPU with AVX2 and FMA, and a GPU with Direct3D 12.
+- A CPU with AVX2 and FMA, and a GPU with Direct3D 12. CPUs with AVX alone (Intel's 2nd and 3rd generation Core, AMD FX)
+  are experimental: the Kit builds for them by itself, a build from source takes `-D PORT_AVX2=OFF`. Expect about 30
+  frames a second at best ([note](docs/notes/2026-12-23-avx-only.md)).
 - The game, installed in RPCS3 with its license, and its updates 1.04 to 1.12, installed in that order.
 - Python 3.10 or later, Git, CMake, Ninja, Visual Studio with "C++ Clang Compiler for Windows", a Windows SDK, and about 20 GB free.
 - For the game's movies: an LGPL shared build of FFmpeg with its headers, unpacked under `..\ffmpeg`, for example

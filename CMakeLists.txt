@@ -367,8 +367,9 @@ target_sources(${PROJECT_NAME} PRIVATE ${ZLIB_INFLATE_SOURCES})
 #                          Built for baseline x86-64, shufb was a byte loop and
 #                          the float ops ran lane by lane: 55% and 25% of an
 #                          audio mixer's SPU time in the God of War HD port.
-#                          PORT_SPU_AVX2=OFF keeps SSE4.1 only, for CPUs without
-#                          AVX2.
+#                          PORT_AVX2=OFF builds the same sources for CPUs with AVX
+#                          and without AVX2 and FMA3: port/kit/avx_only.h, forced
+#                          in first, stands in for what they do not have.
 #   /GS-                -- no stack cookie in lifted SPU functions (below).
 #   -mfma               -- with AVX2 (every AVX2 CPU has FMA3): SPU_FLOAT_RZ's fma is
 #                          one vfmadd. -ffp-contract=off keeps clang from fusing
@@ -379,7 +380,7 @@ target_sources(${PROJECT_NAME} PRIVATE ${ZLIB_INFLATE_SOURCES})
 #                          (gowa.py symbolize --lines). Line tables do not
 #                          change the generated code; the link keeps /OPT:REF
 #                          and /OPT:ICF, which /DEBUG would otherwise drop.
-#   PORT_SPU_FLOAT_RZ_ONLY -- with AVX2: the lifted SPU code carries only the
+#   PORT_SPU_FLOAT_RZ_ONLY -- the lifted SPU code carries only the
 #                          round-toward-zero forms of single precision
 #                          (SPU_FLOAT_RZ_ONLY), and the port always runs SPU code
 #                          in that mode. Chosen at run time, every float operation
@@ -405,7 +406,15 @@ target_sources(${PROJECT_NAME} PRIVATE ${ZLIB_INFLATE_SOURCES})
 #                          lifted SPU code's quadword loads and stores. Off
 #                          (SPU_LS_NO_DIAG), those have no gate: a load and a
 #                          branch less at every lqd/stqd.
-option(PORT_SPU_AVX2 "Build the lifted SPU code with AVX2" ON)
+option(PORT_AVX2 "The game's code for CPUs with AVX2 and FMA3; OFF: for CPUs with AVX alone (clang)" ON)
+if(NOT PORT_AVX2)
+    set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/port/cpu_check.c" APPEND PROPERTY COMPILE_DEFINITIONS PORT_AVX_ONLY)
+endif()
+if(MSVC)
+    set(avx_only_opts -mavx "/FI${CMAKE_CURRENT_SOURCE_DIR}/port/kit/avx_only.h")
+else()
+    set(avx_only_opts -mavx -include "${CMAKE_CURRENT_SOURCE_DIR}/port/kit/avx_only.h")
+endif()
 option(PORT_SPU_LINES "Line tables for the lifted SPU code, and a PDB (profiling)" OFF)
 # PORT_RT_LINES: line tables for the runtime library and a PDB, the lifted code as it is, so a PS3_SAMPLE_THREAD
 # profile names the runtime's lines (llvm-symbolizer on the samples' RVAs) without building the lifted code again.
@@ -436,7 +445,7 @@ if(SPU_SOURCES)
     if(PORT_SPU_RESTRICT)
         list(APPEND spu_defs SPU_RESTRICT=__restrict)
     endif()
-    if(PORT_SPU_AVX2 AND PORT_SPU_FLOAT_RZ_ONLY)
+    if(PORT_SPU_FLOAT_RZ_ONLY)
         list(APPEND spu_defs SPU_FLOAT_RZ_ONLY)
         if(PORT_SPU_FLOAT_APPROX)
             list(APPEND spu_defs SPU_FLOAT_APPROX)
@@ -450,8 +459,10 @@ if(SPU_SOURCES)
         COMPILE_DEFINITIONS "${spu_defs}")
     if(NOT MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         set(spu_opts -O2 -msse4.1)
-        if(PORT_SPU_AVX2)
+        if(PORT_AVX2)
             list(APPEND spu_opts -mavx2 -mfma -ffp-contract=off)
+        else()
+            list(APPEND spu_opts ${avx_only_opts} -DAVX_ONLY_TOWARD_ZERO -ffp-contract=off)
         endif()
         if(PORT_SPU_LINES)
             list(APPEND spu_opts -gline-tables-only)
@@ -592,13 +603,12 @@ endif()
 #     default; a PPC fmadd is spelt as one where the lifter means one.
 #   - /bigobj on MSVC. A single lifted file routinely passes the 65,536-section
 #     limit of the default object format.
-#   - FMA3 on x86-64 (PORT_PPU_FMA, on by default). PPC fmadd/fmsub are lifted
+#   - FMA3 on x86-64 (PORT_AVX2, on by default). PPC fmadd/fmsub are lifted
 #     as fma(), and built for baseline x86-64 each one is a call into the CRT's
 #     software fma: 176 of them in one lifted file. -mfma makes each a vfmadd,
-#     with the same correctly rounded result. OFF for CPUs without FMA3.
-option(PORT_PPU_FMA "Build the lifted PPU code with FMA3 instructions (x86-64)" ON)
+#     with the same correctly rounded result. OFF: port/kit/avx_only.h's fma.
 set(recomp_fma OFF)
-if(PORT_PPU_FMA AND CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
+if(PORT_AVX2 AND CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
     set(recomp_fma ON)
 endif()
 if(MSVC)
@@ -607,12 +617,16 @@ if(MSVC)
         list(APPEND recomp_opts /clang:-ffp-contract=off)
         if(recomp_fma)
             list(APPEND recomp_opts /clang:-mfma)
+        elseif(NOT PORT_AVX2)
+            list(APPEND recomp_opts ${avx_only_opts})
         endif()
     endif()
 else()
     set(recomp_opts -w -ffp-contract=off)
     if(recomp_fma)
         list(APPEND recomp_opts -mfma)
+    elseif(NOT PORT_AVX2)
+        list(APPEND recomp_opts ${avx_only_opts})
     endif()
 endif()
 if(PORT_PPU_PGO STREQUAL "gen")
@@ -657,6 +671,7 @@ if(PORT_GAME_MODULE)
     target_link_options(ascension_game PRIVATE /NODEFAULTLIB /NOENTRY /MANIFEST:NO "/MAP:${CMAKE_BINARY_DIR}/ascension_game.map")
     set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/port/main.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/port/launcher.cpp"
                  "${CMAKE_CURRENT_SOURCE_DIR}/port/report.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/port/precompile.cpp"
+                 "${CMAKE_CURRENT_SOURCE_DIR}/port/cpu_check.c"
                  APPEND PROPERTY COMPILE_DEFINITIONS PORT_GAME_MODULE)
 endif()
 

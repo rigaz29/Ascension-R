@@ -63,6 +63,7 @@ jobs:
           python tests/test_optional_mods.py
           python tests/test_build_jobs.py
           python tests/test_kit_pgo.py
+          python tests/test_avx_only.py
           python tests/test_mods.py
           python tests/test_modpack.py
           python tests/test_modtools.py

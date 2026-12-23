@@ -24,6 +24,7 @@ extern void* g_spu_resolver_alias;   /* spu_drain.c */
 void spu_direct_init(void);
 
 int game_module_sha256(const wchar_t* path, char hex[65]);   /* main.cpp */
+int gowa_cpu_kind(void);                                     /* cpu_check.c */
 
 /* The lifted function table the runtime reads, filled from the DLL's. Only the pages it fills are ever touched. */
 typedef struct { uint64_t addr; void* func; const char* name; } GameFunction;
@@ -115,7 +116,8 @@ static int s_bad;   /* what game_module_check found: 5 or 6 as game_module_state
 /* What stands between the player and the game's code: 0 nothing (a DLL beside the program, or one the launcher built
  * for this program from this Kit), 1 not built yet, 2 built for another version of the program or the Kit, 3 no DLL
  * that will do, and no Kit to build one with; once game_module_check has looked, 5 the DLL built here is damaged,
- * 6 it is whole and Windows does not load it. */
+ * 6 it is whole and Windows does not load it; 7 built for AVX2, which this CPU does not have (the settings' folder came
+ * from another PC). One built for a CPU without AVX2 plays on every other too. */
 int game_module_state(void)
 {
     wchar_t p[MAX_PATH + 64];
@@ -127,6 +129,7 @@ int game_module_state(void)
     if (where == 0) return kit[0] ? 1 : 3;
     /* Built here: ascension_game.ini says for what (gowa.py kit-build). */
     int abi = -1;
+    int avx2 = 1;   /* before 0.4.7 every one was, and its file does not say */
     char built_kit[96] = "", line[200];
     game_module_built(p, sizeof p / sizeof p[0], L"ascension_game.ini");
     FILE* f = _wfopen(p, L"rb");
@@ -136,9 +139,11 @@ int game_module_state(void)
             line[strcspn(line, "\r\n")] = 0;
             if (!strncmp(line, "abi = ", 6)) abi = atoi(line + 6);
             else if (!strncmp(line, "kit = ", 6)) snprintf(built_kit, sizeof built_kit, "%s", line + 6);
+            else if (!strncmp(line, "cpu = ", 6)) avx2 = strcmp(line + 6, "avx") != 0;
         }
         fclose(f);
     }
+    if (avx2 && gowa_cpu_kind() < 2) return kit[0] ? 7 : 3;
     if (!kit[0]) return abi == GAME_MODULE_ABI || !said ? 0 : 3;   /* nothing to build it again with: loading it tells */
     return abi == GAME_MODULE_ABI && !strcmp(kit, built_kit) ? s_bad : 2;
 }

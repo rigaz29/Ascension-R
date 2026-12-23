@@ -386,6 +386,9 @@ RELEASES = {
 # What the Kit's README.txt and THIRD-PARTY.txt say besides the Prebuilt's. Each key is a line of the template, which
 # the Prebuilt leaves out; @KIT_PYTHON@ and @KIT_LLVM@ are the versions in the Kit's folder.
 KIT_TEXT = {
+    "@KIT_CPU@\n":
+        "  CPUs with AVX alone (Intel's 2nd and 3rd generation Core, AMD FX) are experimental: the launcher builds the\n"
+        "  game's code for them by itself. Expect about 30 frames a second at best.\n",
     "@KIT_NEEDS@\n":
         "- About 1.5 GB of free disk space and ten minutes or more, once (3 GB and about 25 minutes with Optimise for\n"
         "  this PC): see THE GAME'S CODE.\n",
@@ -441,7 +444,7 @@ KIT_BUILD_DIR = "build-kit"
 # What a release is built with: `build` keeps a bench's -D in its cache.
 RELEASE_CMAKE = {"CMAKE_BUILD_TYPE": "Release", "PS3RECOMP_NO_DECRYPT": "ON", "PS3RECOMP_FFMPEG_RUNTIME": "ON",
                  "PORT_SPU_JOBCAP": "OFF", "PORT_SPU_LINES": "OFF", "PORT_SPU_LS_DIAG": "OFF", "PORT_SPU_FLOAT_APPROX": "OFF",
-                 "PORT_PPU_PGO": "", "PORT_SPU_PGO": ""}
+                 "PORT_PPU_PGO": "", "PORT_SPU_PGO": "", "PORT_AVX2": "ON"}
 # In this PC's System32 perhaps, but not on every PC.
 NOT_SYSTEM = re.compile(r"(msvcp|vcruntime|vcomp|concrt|mfc|libgcc|libstdc|libwinpthread|d3dx|dxcompiler|dxil|avcodec|avutil)", re.I)
 
@@ -2104,9 +2107,14 @@ def pgo_flags(pgo):
             "-Wno-profile-instr-missing"]
 
 
-def module_flags(kind, src, pgo=None):
+# What the lifted code is built for: "avx2" is AVX2 with FMA3, "avx" a CPU without them (port/kit/avx_only.h).
+CPUS = ("avx2", "avx")
+
+
+def module_flags(kind, src, pgo=None, cpu="avx2"):
     """clang-cl's options for one translation unit: CMake's for the DLL, and no header but the Kit's and clang's own.
-    pgo: pgo_flags' for the lifted PPU and SPU code; "gen" also gives game_module.c the profile writer."""
+    pgo: pgo_flags' for the lifted PPU and SPU code; "gen" also gives game_module.c the profile writer. cpu: one of
+    CPUS, for the same code."""
     cxx = src.endswith(".cpp")
     rt = os.path.join(PS3RECOMP, "runtime")
     inc = [RECOMPILED, os.path.join(PS3RECOMP, "include"), os.path.join(rt, "ppu"), os.path.join(rt, "spu"),
@@ -2119,13 +2127,17 @@ def module_flags(kind, src, pgo=None):
                                        "-Wno-unused-parameter", "-fno-strict-aliasing", "-fwrapv"]
     f += (["/Zc:tlsGuards-"] if cxx else []) + ["/GS-"]
     if kind == "ppu":
-        f += ["/w", "/bigobj", "/clang:-ffp-contract=off", "/clang:-mfma", "-DPPU_MM_LEAN", "/FI" + os.path.join(KIT_DIR, "prelude.h")]
+        f += ["/w", "/bigobj", "/clang:-ffp-contract=off", "/clang:-mfma" if cpu == "avx2" else "/clang:-mavx", "-DPPU_MM_LEAN",
+              "/FI" + os.path.join(KIT_DIR, "prelude.h")]
     elif kind == "spu":
-        f += ["-O2", "-msse4.1", "-mavx2", "-mfma", "-ffp-contract=off", "/GS-"] + ["-D" + d for d in MODULE_DEFINES_SPU]
+        f += ["-O2", "-msse4.1"] + (["-mavx2", "-mfma"] if cpu == "avx2" else ["-mavx", "-DAVX_ONLY_TOWARD_ZERO"])
+        f += ["-ffp-contract=off", "/GS-"] + ["-D" + d for d in MODULE_DEFINES_SPU]
         inc = [os.path.join(rt, "spu")] + inc
         if os.path.basename(src) == "spu_g6_routines.c":   # written into the build folder, away from the headers it shares
             inc.append(os.path.join(ROOT, "native"))
     if kind in ("ppu", "spu"):
+        if cpu != "avx2":
+            f += ["/FI" + os.path.join(KIT_DIR, "avx_only.h")]
         f += pgo_flags(pgo)
     elif pgo == "gen":
         f += ["/DGOWA_PGO_GEN"]
@@ -2223,9 +2235,12 @@ def cmd_module(args):
         if not os.path.isfile(pgo):
             die("no profile at %s" % pgo)
     pre = getattr(args, "phases", "") or ""
+    cpu = getattr(args, "cpu", None) or "avx2"
     pgo_tag = "" if not pgo else ("gen" if pgo == "gen" else "use " + sha256(pgo))
     gen = os.path.join(out, "generated_spu")
     os.makedirs(gen, exist_ok=True)
+    if cpu != "avx2":
+        say("[module] for a CPU with AVX, without AVX2 and FMA3 (port/kit/avx_only.h)")
     say("[module] the SPU programs inside the game's ELF%s" % (", PGO " + pgo_tag[:16] if pgo else ""))
     PROGRESS.phase(pre + "spu_programs", "Translating the SPU programs" if not pre else "Optimising for this PC: the training copy")
     spu_patches = title_patches_spu_image_file(title_patches(elf))   # the title patches' edits of these programs
@@ -2248,7 +2263,7 @@ def cmd_module(args):
     for kind, src in srcs:
         rel = os.path.relpath(src, out if src.startswith(out) else (WORK if src.startswith(WORK) else ROOT))
         obj = os.path.join(out, "obj", rel.replace(os.sep, "_") + ".obj")
-        cmd = [clang] + module_flags(kind, src, pgo) + ["/c", src, "/Fo" + obj]
+        cmd = [clang] + module_flags(kind, src, pgo, cpu) + ["/c", src, "/Fo" + obj]
         # A new profile at the same path: compiled again. Without one the stamp is what it was before PGO.
         h = hashlib.sha256((" ".join(cmd) + "\n" + headers + "\n" + (pgo_tag + "\n" if pgo_tag else "")).encode())
         with open(src, "rb") as f:
@@ -2554,9 +2569,9 @@ def cmd_kit_build(args):
     os.close(fd)
     jobs = module_jobs(args.jobs)
     PROGRESS = KitProgress(report, jobs, KIT_CHUNKS, pgo=getattr(args, "pgo", False))
-    say("kit-build %s: Python %s, %d cores, %d MB free, %d compiles at a time\nwork %s\nout  %s"
+    say("kit-build %s: Python %s, %d cores, %d MB free, %d compiles at a time, for %s\nwork %s\nout  %s"
         % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), platform.python_version(), os.cpu_count() or 0,
-           bench.free_ram_mb(), jobs, WORK, out))
+           bench.free_ram_mb(), jobs, args.cpu, WORK, out))
     try:
         rc = kit_build(out, jobs, args, t0)
     except SystemExit as e:
@@ -2623,8 +2638,8 @@ def kit_build(out, jobs, args, t0):
     mod = os.path.join(WORK, "build-module")
     profile, pgo_note = None, "off"
     if getattr(args, "pgo", False):
-        profile, pgo_note = kit_pgo_profile(out, jobs)
-    cmd_module(argparse.Namespace(out=mod, jobs=str(jobs), pgo=profile))
+        profile, pgo_note = kit_pgo_profile(out, jobs, args.cpu)
+    cmd_module(argparse.Namespace(out=mod, jobs=str(jobs), pgo=profile, cpu=args.cpu))
     # The DLL first, then what it was made from: the launcher takes the DLL only with that.
     dll = os.path.join(out, MODULE_DLL)
     size, digest = put_on_disk(os.path.join(mod, MODULE_DLL), dll)
@@ -2633,8 +2648,8 @@ def kit_build(out, jobs, args, t0):
     with open(ini + ".new", "w", encoding="utf-8", newline="\n") as f:
         f.write("; ascension_game.dll beside this file was built on this PC from the game's GOWA.elf by gowa.py kit-build.\n"
                 "; The launcher builds it again when the program or the Kit is another version.\n"
-                "abi = %d\nkit = %s\nelf = %s\nseconds = %d\npgo = %s\nsize = %d\nsha256 = %s\n"
-                % (abi, kit, GAME_ELF_SHA256, secs, pgo_note, size, digest))
+                "abi = %d\nkit = %s\ncpu = %s\nelf = %s\nseconds = %d\npgo = %s\nsize = %d\nsha256 = %s\n"
+                % (abi, kit, args.cpu, GAME_ELF_SHA256, secs, pgo_note, size, digest))
         f.flush()
         os.fsync(f.fileno())
     os.replace(ini + ".new", ini)
@@ -2756,7 +2771,7 @@ def junction_off(link):
     return not os.path.lexists(link)
 
 
-def kit_pgo_profile(out, jobs):
+def kit_pgo_profile(out, jobs, cpu="avx2"):
     """The training copy built (instrumented), played (kit_train) and its counters merged: the profile and what
     ascension_game.ini says of it, or (None, why not), and the build goes on without one."""
     import time
@@ -2764,7 +2779,7 @@ def kit_pgo_profile(out, jobs):
     train = os.path.join(WORK, "train")
     try:
         mod = os.path.join(WORK, "build-train")
-        cmd_module(argparse.Namespace(out=mod, jobs=str(jobs), pgo="gen", phases="train_"))
+        cmd_module(argparse.Namespace(out=mod, jobs=str(jobs), pgo="gen", phases="train_", cpu=cpu))
         raw, why = kit_train(out, os.path.join(mod, MODULE_DLL), train)
         if not raw:
             say("[pgo] no profile: %s; the build goes on without one" % why)
@@ -3569,6 +3584,7 @@ def main():
     p.add_argument("--out", help="where (default build-module/ in the work folder)")
     p.add_argument("--jobs", default="auto", help="compiles at a time (default: the cores, 384 MB of free memory each)")
     p.add_argument("--pgo", help="gen: the instrumented training copy; a .profdata: optimized with it")
+    p.add_argument("--cpu", choices=CPUS, default="avx2", help="avx: for a CPU without AVX2 and FMA3 (default avx2)")
     p = sub.add_parser("kit-tree", help="the Kit's folder: its Python, clang and lld, and what of this tree builds the DLL")
     p.add_argument("--out", required=True, help="where, e.g. build-kit/kit")
     p.add_argument("--replace", action="store_true", help="replace the folder if it is there")
@@ -3577,6 +3593,8 @@ def main():
     p.add_argument("--out", required=True, help="where the DLL goes, with build.log and ascension_game.ini")
     p.add_argument("--jobs", default="auto", help="compiles at a time (default: the cores, 384 MB of free memory each)")
     p.add_argument("--keep-work", action="store_true", help="leave what it made in GOWA_WORK")
+    p.add_argument("--cpu", choices=CPUS, default="avx2",
+                   help="what the DLL is for; the launcher passes avx on a CPU without AVX2 and FMA3 (default avx2)")
     p.add_argument("--pgo", action="store_true",
                    help="Optimise for this PC: build a training copy, let it play the opening by itself, then build with "
                         "what it counted (GOWA_TRAIN_EXE and GOWA_TRAIN_SETTINGS stand in for the Kit's program and the "

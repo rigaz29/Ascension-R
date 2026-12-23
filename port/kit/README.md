@@ -9,6 +9,8 @@ lld-link alone: no Visual Studio, no Windows SDK, no import library of a C runti
   build with Microsoft's headers does. Written for this project, MIT like the rest of it. clang's own headers cover
   the rest (`stdint.h`, `stddef.h`, `stdarg.h`, the intrinsics).
 - `prelude.h`: forced into the lifted PPU sources. It provides the guest barriers without C++'s `<atomic>`.
+- `avx_only.h`: forced into the lifted and native code for a CPU with AVX and without AVX2 and FMA3 (`--cpu avx`):
+  stand-ins for what it does not have (`docs/notes/2026-12-23-avx-only.md`).
 - `kernel32.def`: the DLL's one import. Windows gives a DLL's thread-locals an index only if the DLL imports
   something. `lld-link /lib /def:kernel32.def /machine:x64` turns it into a library.
 

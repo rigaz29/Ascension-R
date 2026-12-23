@@ -62,6 +62,7 @@
 extern "C" unsigned cellGcm_flip_request_count(void);
 extern "C" const char* g_hle_inflight[64];
 extern "C" void ppu_report_guest_lrs(void);
+extern "C" int gowa_cpu_kind(void);                     /* cpu_check.c */
 extern "C" void gowa_poll_report(void);                /* poll_wait.cpp: the polling loops the guest threads are in */
 extern "C" void spurs_debug_dump(const char* why);    /* cellSpurs.c: the SPURS scheduler's state */
 extern "C" int rsx_d3d12_backend_generating(void);   /* rsx_d3d12_backend.c: frame generation runs */
@@ -190,7 +191,8 @@ static std::string system_text(void)
     for (int i = 47; i >= 0 && (brand[i] == ' ' || !brand[i]); i--) brand[i] = 0;
     const char* b = brand;
     while (*b == ' ') b++;
-    s += strf("CPU: %s, %lu threads\n", *b ? b : "unknown", GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
+    s += strf("CPU: %s, %lu threads%s\n", *b ? b : "unknown", GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
+              gowa_cpu_kind() < 2 ? ", no AVX2" : "");
 
     MEMORYSTATUSEX m;
     m.dwLength = sizeof m;
