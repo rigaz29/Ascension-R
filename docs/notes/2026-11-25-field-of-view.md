@@ -19,6 +19,9 @@ was worked out, and how often the camera controller ran) on the bench route and 
 | loading | 41.6-55 degrees (horizontal) | 54.4 | not run |
 | play at Megaera's arena | 73.1 | 53.9 | ~120 times a second |
 
+(2026-12-23: many rooms do without the controller, and the setting did nothing there; play is told by Kratos now, note
+2026-12-23-photo-camera.)
+
 So play is when the controller has run in the last 0.15 s (`gowa_wide_framing` keeps the time), and the play cameras
 are those that share the lens of the camera worked out most often over the last half second. The two others keep a
 fixed 54 degrees through everything (the menus' and the HUD's, by their constancy). The factor eases over 0.4 s between

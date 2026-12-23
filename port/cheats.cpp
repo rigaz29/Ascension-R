@@ -22,6 +22,7 @@
  */
 #include "ppu_recomp.h"
 #include "ps3emu/ps3_settings.h"
+#include "camera.h"
 #include "rsx_d3d12_backend.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -76,7 +77,7 @@ static int is_there(uint32_t addr, uint32_t bytes)
     return (uint8_t*)mi.BaseAddress + mi.RegionSize >= vm_base + (uint64_t)addr + bytes;
 }
 
-static int position_line(char* out, int max)
+extern "C" uint32_t gowa_hero(void)
 {
     for (uint32_t g : PLAYER_GLOBALS) {
         if (!is_there(g, 4)) continue;
@@ -84,10 +85,24 @@ static int position_line(char* out, int max)
         if (!on_heap(p) || !is_there(p, CREATURE_CONTROLLER + 4)) continue;
         const uint32_t controller = vm_read32(p + CREATURE_CONTROLLER);
         if (!on_heap(controller) || !is_there(controller, 4) || vm_read32(controller) != GO_PLAYER) continue;
-        return snprintf(out, (size_t)max, "X %.1f   Y %.1f   Z %.1f", read_float(p + CREATURE_POSITION),
-                        read_float(p + CREATURE_POSITION + 4), read_float(p + CREATURE_POSITION + 8));
+        return p;
     }
-    return snprintf(out, (size_t)max, "X -   Y -   Z -");
+    return 0;
+}
+
+extern "C" int gowa_hero_position(float at[3])
+{
+    const uint32_t p = gowa_hero();
+    if (!p) return 0;
+    for (int i = 0; i < 3; i++) at[i] = (float)read_float(p + CREATURE_POSITION + 4 * i);
+    return 1;
+}
+
+static int position_line(char* out, int max)
+{
+    float at[3];
+    if (!gowa_hero_position(at)) return snprintf(out, (size_t)max, "X -   Y -   Z -");
+    return snprintf(out, (size_t)max, "X %.1f   Y %.1f   Z %.1f", at[0], at[1], at[2]);
 }
 
 /* The items won for beating the game each have a byte from 0x8DD3E0 on, set by func_0009EE58 from the ones that are
@@ -105,6 +120,7 @@ extern "C" void gowa_cheats_frame(void)
 /* Every cheat off until the game is started again (multiplayer: a fight against other players is a fair one). */
 extern "C" void gowa_cheats_off(const char* why)
 {
+    gowa_photo_off();
     if (InterlockedExchange(&s_off, 1)) return;
     const int any = s_taken != 1.0 || s_dealt != 1.0 || s_max_orbs || s_infinite_magic || s_infinite_rage ||
                     s_infinite_jumps || s_auto_qte || s_unlock_all || s_orbs_gain != 1.0;

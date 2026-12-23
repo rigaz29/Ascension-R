@@ -305,6 +305,9 @@ static Opt s_opt[] = {
     { T_GRAPHICS, "graphics", "fov", "1", "Field of view", 0, LIST(k_fov, k_fov_n), NULL,
       "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. "
       "The in-engine cinematics keep the game's own. Takes effect at the next start." },
+    { T_GRAPHICS, "graphics", "photo_camera", "off", "Photo camera", 1, SW,
+      "Experimental. In play, F8 or R3 held stops the world and flies the camera: the sticks move and turn it, L2 and R2 "
+      "lower and raise it, R1 is faster, the D-pad zooms and rolls. Circle goes back. F12 takes the picture." },
     { T_GRAPHICS, "graphics", "ambient_occlusion", "off", "Ambient occlusion", 0, LIST(k_ao, k_ao_n), k_ao_s,
       "Soft shade in corners, gaps and where things meet the ground, for a deeper picture, worked out from the "
       "scene's depth before the HUD goes on. High draws it at the internal resolution, On at half of it. Off with "

@@ -168,9 +168,28 @@ Frame generation works without its pass for moving objects at these widths. The
 
 **Field of view** in the launcher's Graphics tab (`graphics.fov`, 80% to 140% of the game's) widens or narrows the view
 in play: wider shows more around Kratos, narrower brings the view in (the camera at the Aegaeon fight pulls far back).
-The game's own culling follows, so nothing goes missing at the edges. It applies while the game's camera controller
-runs, which is play; loading and the cameras of the menus and the HUD keep the game's own, and the change eases in and
-out. It multiplies with Ultrawide. The [note](notes/2026-11-25-field-of-view.md) has how play is told apart.
+The game's own culling follows, so nothing goes missing at the edges. It applies while the player has Kratos in hand;
+loading, the in-engine cinematics and the cameras of the menus and the HUD keep the game's own, and the change eases in
+and out. It multiplies with Ultrawide. The notes have [the angle](notes/2026-11-25-field-of-view.md) and
+[how play is told apart](notes/2026-12-23-photo-camera.md).
+
+## Photo camera
+
+**Photo camera** in the launcher's Graphics tab (`graphics.photo_camera`, off, experimental) stops the world in play and
+hands the pad to a camera that flies, with **F8** or **R3** alone held for half a second:
+
+| | |
+|---|---|
+| Left stick, right stick | move, turn |
+| R2, L2 | up, down |
+| R1 held | four times faster |
+| D-pad up and down, left and right | zoom, roll |
+| Circle, F8 or R3 held | back to the game, where it was |
+
+F12 takes the picture as always. The camera goes no further than 20 m from Kratos, or than the game's own camera was,
+and it goes through walls: the rooms are built to be seen from the game's camera, so behind them there are gaps and
+black. The game's own blur of what is out of focus stays. Not in menus, cinematics or multiplayer. The
+[note](notes/2026-12-23-photo-camera.md) has how it works.
 
 ## Frame rate cap
 

@@ -304,6 +304,7 @@ add_executable(${PROJECT_NAME}
     port/sound_fix.cpp
     port/patches.cpp
     port/ultrawide.cpp
+    port/photo_camera.cpp
     port/online.cpp
     port/multiplayer.cpp
     port/precompile.cpp

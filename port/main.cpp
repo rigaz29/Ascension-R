@@ -1452,6 +1452,7 @@ extern "C" int game_module_check(unsigned long* error);
 extern "C" int game_module_sha256(const wchar_t* path, char hex[65]) { return game_file_sha256(path, hex); }
 #endif
 extern "C" void gowa_cheats_apply(void);
+extern "C" void gowa_photo_start(void);       /* photo_camera.cpp */
 extern "C" void gowa_trophies_start(void);
 extern "C" void ps3_pad_tune(double stick_full, int flick_hold);
 /* precompile.cpp: the game's vertex programs into the shader cache, without the game; its pixel shaders ahead of
@@ -2097,6 +2098,7 @@ int main(int argc, char** argv)
     }
     gowa_title_patches_apply();   /* [patches]: the ones switched on (patches.cpp) */
     gowa_cheats_apply();          /* [cheats]: cheats.cpp */
+    gowa_photo_start();           /* graphics.photo_camera: photo_camera.cpp */
     gowa_trophies_start();        /* a notice for each trophy unlocked: trophies.cpp */
 #ifdef PORT_GAME_MODULE
     game_module_sync();

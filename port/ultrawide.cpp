@@ -9,14 +9,18 @@
  * the same way, so they keep their shape in the 16:9 in the middle. scripts/ppu_hooks.json has the lift call these.
  *
  * graphics.fov: the same tangent times a factor (0.8 to 1.4), both ways at once, for the cameras of play only. Play is
- * when the camera controller (func_00314780, gowa_wide_framing) has run in the last 0.15 s: it does not during the
- * in-engine cinematics, which keep the title's own field of view. Its cameras are the ones that share the lens object
- * (+0x47C) of the camera worked out most often (the play camera, twice a frame; the others, the menus' and the HUD's at
- * a fixed 54 degrees, once). The factor eases in and out over 0.4 s at a cut between the two.
+ * when nothing moves Kratos but the player: an in-engine cinematic has him in its hands (creature +0x254, the title's
+ * list of what is driven), and keeps the title's own field of view. The camera controller (func_00314780,
+ * gowa_wide_framing) having run in the last 0.15 s says play too, but alone it misses the rooms with a camera of their
+ * own on rails (camera::AnimatedState) and the fights' (camera::CombatState), which do without it. The cameras of play
+ * are the ones that share the lens object (+0x47C) of the camera worked out most often (the play camera, twice a frame;
+ * the others, the menus' and the HUD's at a fixed 54 degrees, once). The factor eases in and out over 0.4 s at a cut
+ * between the two.
  */
 #include "ppu_recomp.h"
 #include "rsx_d3d12_backend.h"
 #include "ps3emu/ps3_settings.h"
+#include "camera.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -49,6 +53,16 @@ static int probe_on(void)
 
 static double now_s(void) { return (double)clock() / CLOCKS_PER_SEC; }
 static double s_ctrl_last = -10.0;   /* when the camera controller last ran */
+static uint32_t s_play_lens;         /* the lens object of the cameras of play */
+
+extern "C" int gowa_in_play(void)
+{
+    static const uint32_t CREATURE_DRIVEN = 0x254;
+    const uint32_t hero = gowa_hero();
+    return hero && (!vm_read32(hero + CREATURE_DRIVEN) || now_s() - s_ctrl_last < 0.15);
+}
+
+extern "C" int gowa_is_play_camera(uint32_t cam) { return s_play_lens && vm_read32(cam + 0x47C) == s_play_lens; }
 
 static float fov_setting(void)
 {
@@ -69,7 +83,6 @@ extern "C" void gowa_wide_fov(ppu_context* ctx, uint32_t addr)
         static Cam cams[16];
         static int ncam;
         static double t_probe, t_main, t_last;
-        static uint32_t main_lens;
         static float k = 1.0f;
         const double now = now_s();
         const uint32_t cam = (uint32_t)ctx->gpr[31], lens = vm_read32(cam + 0x47C);
@@ -84,27 +97,28 @@ extern "C" void gowa_wide_fov(ppu_context* ctx, uint32_t addr)
             t_main = now;
             unsigned most = 0;
             for (int q = 0; q < ncam; q++) {
-                if (cams[q].window > most) { most = cams[q].window; main_lens = cams[q].lens; }
+                if (cams[q].window > most) { most = cams[q].window; s_play_lens = cams[q].lens; }
                 cams[q].window = 0;
             }
         }
         const float want = fov_setting();
         if (want != 1.0f) {
-            const float target = now - s_ctrl_last < 0.15 ? want : 1.0f;
+            const float target = gowa_in_play() ? want : 1.0f;
             const double dt = now - t_last;
             t_last = now;
             const float step = (float)(dt > 0.0 ? (dt < 0.4 ? dt / 0.4 : 1.0) : 0.0) * fabsf(want - 1.0f);
             if (k < target) k = k + step > target ? target : k + step;
             else if (k > target) k = k - step < target ? target : k - step;
-            if (lens && lens == main_lens) ctx->fpr[1] *= k;
+            if (lens && lens == s_play_lens) ctx->fpr[1] *= k;
         }
+        if (lens && lens == s_play_lens) ctx->fpr[1] *= gowa_photo_zoom();
         if (probe_on() && now - t_probe >= 1.0) {
             t_probe = now;
-            fprintf(stderr, "[fov-probe] t %.0f controller %u, factor %.2f:", now, s_probe_ctrl, k);
+            fprintf(stderr, "[fov-probe] t %.0f controller %u, play %d, factor %.2f:", now, s_probe_ctrl, gowa_in_play(), k);
             for (int q = 0; q < ncam; q++)
                 if (cams[q].n)
                     fprintf(stderr, " | cam 0x%08X lens 0x%08X%s %.1f deg x%u", cams[q].cam, cams[q].lens,
-                            cams[q].lens == main_lens ? " (play)" : "", cams[q].deg, cams[q].n);
+                            cams[q].lens == s_play_lens ? " (play)" : "", cams[q].deg, cams[q].n);
             fprintf(stderr, "%c", 10);
             for (int q = 0; q < ncam; q++) cams[q].n = 0;
             s_probe_ctrl = 0;
