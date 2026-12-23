@@ -3,6 +3,7 @@
  * and the dump is written with Windows' own imaging (WIC).
  */
 #include "textures.h"
+#include "button_icons.h"
 #include "mods.h"
 
 #include <windows.h>
@@ -95,6 +96,8 @@ struct State {
     std::deque<LoadJob> lq;
     std::condition_variable lcv;
     int loaders = 0;
+    bool icons = false;                /* the button icons of the device in use (button_icons.h) */
+    IconPicture icon_over;             /* the last one made over the game's own */
     bool async = true;                 /* GOWA_PICTURE_ASYNC=0: read when asked, as before */
     /* The dump is written on a thread of its own, so the game does not wait for PNGs; the frame waits only when
      * more than k_dump_queue bytes are queued. */
@@ -507,7 +510,32 @@ int has_hook(u64 id)
     State& s = st();
     std::lock_guard<std::mutex> lk(s.mu);
     auto it = s.pics.find(id);
-    return it == s.pics.end() || s.bad.count(id) ? 0 : it->second.kind;
+    if (it == s.pics.end()) return s.icons ? icons_kind(icons_now(), id) : 0;
+    return s.bad.count(id) ? 0 : it->second.kind;
+}
+
+/* A button's icon, which changes with the device in use (button_icons.h); a mod's picture of it stays. */
+u32 state_hook(u64 id)
+{
+    State& s = st();
+    if (!icons_known(id)) return 0;
+    std::lock_guard<std::mutex> lk(s.mu);
+    return s.pics.count(id) ? 0u : 1u + (u32)icons_now();
+}
+
+/* With the icons alone, only textures of their sizes are named. */
+int size_hook(u32 w, u32 h) { return icons_size(w, h); }
+
+int icon_picture(State& s, u64 id, u32 w, u32 h, const u8* base, rsx_tex_picture* out)
+{
+    const int set = icons_now();
+    const IconPicture* p = icons_get(set, id);
+    if (!p && base && icons_over(set, id, w, h, base, &s.icon_over)) p = &s.icon_over;
+    if (!p) return 0;
+    out->w = p->w;
+    out->h = p->h;
+    out->rgba = p->rgba.data();
+    return 1;
 }
 
 /* The content of a picture: its file's bytes' XXH64, read again only when the file's size or time is not as last
@@ -835,7 +863,7 @@ int picture_hook(u64 id, u32 w, u32 h, const u8* base, rsx_tex_picture* out)
     State& s = st();
     std::unique_lock<std::mutex> lk(s.mu);
     auto it = s.pics.find(id);
-    if (it == s.pics.end()) return 0;
+    if (it == s.pics.end()) return s.icons ? icon_picture(s, id, w, h, base, out) : 0;
     if (it->second.kind == 2) return overlay_picture(s, id, it->second, w, h, base, out);
     if (s.bad.count(id)) return 0;
     auto r = s.ready.find(id);
@@ -994,6 +1022,11 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
         if (l.use)
             for (const ModInfo& m : l.mods) {
                 if (!m.on || !m.error.empty() || m.textures.empty()) continue;
+                if (m.name == "Xbox button icons" && m.author == "Ascension-R") {
+                    printf("[tex] the mod Xbox button icons is left out: the button icons are a setting now "
+                           "(Controls, Button icons)\n");
+                    continue;
+                }
                 std::unordered_map<uint64_t, Pic> mine;   /* the mod's own, then the ids its aliases.txt adds */
                 index_dir(m.textures, 0, &mine, &found);
                 int bad = 0;
@@ -1014,7 +1047,8 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
             s.dump.clear();
     }
     rsx_tex_set_pictures_bytes(gpu);   /* the texture cache makes room for them (the backend's vp_tex_budget) */
-    if (s.pics.empty() && s.dump.empty()) {
+    s.icons = icons_start(rsx_tex_pictures_ready) != 0;
+    if (s.pics.empty() && s.dump.empty() && !s.icons) {
         rsx_tex_set_hooks(NULL);
         return 0;
     }
@@ -1023,8 +1057,11 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
     hk.has = has_hook;
     hk.picture = picture_hook;
     hk.ready = ready_hook;
+    hk.state = s.icons ? state_hook : NULL;
+    hk.size = s.pics.empty() && s.dump.empty() ? size_hook : NULL;
     hk.dump = s.dump.empty() ? NULL : dump_hook;
     rsx_tex_set_hooks(&hk);
+    if (s.pics.empty() && s.dump.empty()) return 0;   /* the icons alone, which say so themselves */
     char u8[1200] = "";
     if (!s.dump.empty()) WideCharToMultiByte(CP_UTF8, 0, s.dump.c_str(), -1, u8, sizeof u8, NULL, NULL);
     char more[64] = "", room[96] = "";

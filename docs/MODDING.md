@@ -307,10 +307,9 @@ MyMod\
 - The id is XXH64 of the texture's level 0 as the game has it, with the format, width and height in the seed
   (ps3recomp's `libs/video/rsx_tex_replace.h`).
 
-**Xbox button icons** is a mod of this kind that comes with the port (`optional mods\Xbox button icons` in the
-download, `optional-mods/` in the tree): A, B, X and Y in place of Cross, Circle, Square and Triangle, and View for
-Select, each picture named by its texture's id and the button's name. It is off until it is copied into the mods
-folder; a mod above it with a picture of the same texture wins.
+The game's button icons are replaced the same way by the port itself (Controls tab, Button icons). A mod's picture of
+a button wins over that, and then shows whatever is played with. The ids of the button textures are listed in
+`port/button_icons.cpp`. The mod Xbox button icons that came with 0.4.6 and before is no longer read.
 
 ## Other bone lengths: proportions\
 

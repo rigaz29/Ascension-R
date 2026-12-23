@@ -41,8 +41,9 @@ Xbox controllers and other XInput pads, and through SDL3 the DualShock 4, the Du
 others. A DualShock 3 needs a driver such as DsHidMini. "Controller API" in the Controls tab chooses what reads them;
 with DS4Windows running, set it to XInput, or the same controller counts twice.
 
-The game shows its own PlayStation buttons. For Xbox ones (A, B, X, Y and View), copy the folder Xbox button icons
-from optional mods, in this folder, into the mods folder: the launcher's Mods tab, Open folder.
+The button icons in the game are those of what you play with: Xbox, PlayStation, Nintendo or the keys of the keyboard.
+"Button icons" in the Controls tab keeps one of them; choose PlayStation for a controller that goes through DS4Windows
+or Steam.
 
 
 @KIT@

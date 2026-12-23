@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Texture mods: ps3recomp's libs/video/rsx_tex_replace.c (the ids, the decode, the chain) and port/textures.cpp
-(the pictures of the mods that are on, an overlay over the game's own, the dump, the optional Xbox button icons mod
-that comes with the port).
+(the pictures of the mods that are on, an overlay over the game's own, the dump) with port/button_icons.cpp (the icons of
+the device in use), and what cellPad.c takes for that device.
 
 Builds ps3recomp's tests/test_rsx_tex_replace.c, and a driver of port/textures.cpp with port/mods.cpp, both with
 clang-cl; the pictures are PNGs this test writes. No game file is used.
@@ -36,6 +36,15 @@ DRIVER = r'''
 /* t.exe <ini> <dump dir or -> <command>...: has <id>; picture <id> <w> <h> <r,g,b,a of the base> (a picture read
  * later waited for, as the backend does: ready(), then asked again); first <id> <w> <h> <r,g,b,a>: the first answer
  * alone; dump <id> <w> <h> <r,g,b,a> */
+/* icons: waits until the button icons have settled; state <id>; size <w> <h>. PAD_KIND: the device in use, for them. */
+extern "C" int ps3_pad_kind(void) { const char* e = getenv("PAD_KIND"); return e ? atoi(e) : 0; }
+extern "C" int ps3_pad_key_of(const char* line)
+{
+    static const char* const n[] = { "triangle", "square", "cross", "circle", "l1", "r1", "l2", "r2", "l3", "r3" };
+    for (int i = 0; i < 10; i++) if (!strcmp(line, n[i])) return 'A' + i;
+    return 'Z';
+}
+extern "C" const char* ps3_pad_key_name(int vk) { static char c[2]; c[0] = (char)vk; return c; }
 static void parse4(const char* s, unsigned char* px)
 {
     unsigned a, b, c, d;
@@ -56,6 +65,14 @@ int main(int argc, char** argv)
         if (!strcmp(argv[a], "has")) {
             const u64 id = _strtoui64(argv[++a], NULL, 16);
             printf("has %016llx %d\n", (unsigned long long)id, hk->has ? hk->has(id) : -1);
+        } else if (!strcmp(argv[a], "icons")) {
+            Sleep(1500);
+        } else if (!strcmp(argv[a], "state")) {
+            printf("state %u\n", hk->state ? hk->state(_strtoui64(argv[++a], NULL, 16)) : 0u);
+        } else if (!strcmp(argv[a], "size")) {
+            const u32 w = (u32)atoi(argv[a + 1]), h = (u32)atoi(argv[a + 2]);
+            a += 2;
+            printf("size %d\n", hk->size ? hk->size(w, h) : 1);
         } else if (!strcmp(argv[a], "picture") || !strcmp(argv[a], "first") || !strcmp(argv[a], "dump")) {
             const int pic = strcmp(argv[a], "dump") != 0, wait = !strcmp(argv[a], "picture");
             const u64 id = _strtoui64(argv[++a], NULL, 16);
@@ -171,7 +188,7 @@ class Textures(unittest.TestCase):
         z = ROOT / "third_party" / "zlib"
         cmd = [clang, "/nologo", "/O1", "/EHsc", "/std:c++17", "-D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "port"),
                "/I" + str(ROOT), "/I" + str(PS3 / "include"), "/I" + str(PS3 / "libs" / "video"), src,
-               str(ROOT / "port" / "textures.cpp"), str(ROOT / "port" / "mods.cpp"),
+               str(ROOT / "port" / "textures.cpp"), str(ROOT / "port" / "button_icons.cpp"), "/I" + str(PS3), str(ROOT / "port" / "mods.cpp"),
                str(PS3 / "runtime" / "settings" / "ps3_settings.c"), str(PS3 / "libs" / "video" / "rsx_tex_replace.c"),
                str(PS3 / "libs" / "video" / "rsx_texture_layout.c"),
                *[str(z / f) for f in ("adler32.c", "crc32.c", "inffast.c", "inflate.c", "inftrees.c", "zutil.c")],
@@ -190,6 +207,7 @@ class Textures(unittest.TestCase):
         os.makedirs(self.mods)
         self.ini = os.path.join(self.d, "ascension-r.ini")
         Path(self.ini).write_text("[mods]\nfolder = %s\n" % self.mods)
+        os.environ["GOWA_BUTTON_ICONS"] = "playstation"   # the mods' pictures alone, but in the icons' own tests
 
     def run_t(self, dump="-", *a):
         r = subprocess.run([self.exe, self.ini, dump, *a], capture_output=True, text=True)
@@ -356,26 +374,78 @@ class Textures(unittest.TestCase):
         # Nothing at all: no hooks.
         self.assertEqual(self.run_t("-"), ["textures 0", "hooks none"])
 
-    def test_the_optional_xbox_button_icons(self):
-        # The game's buttons: Cross, Circle, Square, Triangle and Select's bar. None has a picture until the mod that
-        # comes with the port is in the folder.
-        ids = ("d8c17e20cbbe71ac", "1f52688dc50e2bfb", "2133aab0625680af", "660940394f9aee54", "a4f295497b5454b7")
-        has = [w for i in ids for w in ("has", i)]
-        self.assertEqual(self.run_t("-", *has), ["textures 0", "hooks none"])
-        shutil.copytree(ROOT / "optional-mods" / "Xbox button icons", os.path.join(self.mods, "Xbox button icons"))
-        out = self.run_t("-", *has, "picture", ids[0], "64", "64", "0,0,0,0", "picture", ids[4], "64", "32", "0,0,0,0")
-        self.assertEqual(out[0], "textures 5")
-        self.assertEqual(out[1:6], ["has %s 1" % i for i in ids])
-        self.assertTrue(out[6].startswith("picture 1 128x128 "), out[6])
-        self.assertTrue(out[7].startswith("picture 1 128x64 "), out[7])
-        # A mod above it with a picture of a button: that one.
-        png(os.path.join(self.mods, "Mine", "textures", "d8c17e20cbbe71ac.png"), 2, 2, lambda x, y: (5, 5, 5, 255))
-        Path(self.ini).write_text("[mods]\nfolder = %s\norder = Mine|Xbox button icons\n" % self.mods)
-        out = self.run_t("-", "picture", ids[0], "64", "64", "0,0,0,0")
-        self.assertEqual(out[1], "picture 1 2x2 5,5,5,255 5,5,5,255 5,5,5,255 5,5,5,255 5,5,5,255")
-        # Switched off in the Mods tab: the game's own again.
-        Path(self.ini).write_text("[mods]\nfolder = %s\noff = Xbox button icons|Mine\n" % self.mods)
-        self.assertEqual(self.run_t("-", *has), ["textures 0", "hooks none"])
+    def test_the_button_icons(self):
+        # port/button_icons.cpp, by the setting; auto by the device PAD_KIND names here (see the driver).
+        tri, l1, dpad, strip, card = ("660940394f9aee54", "e596ffeb6968b86a", "7851daf3695b1ed6", "a9e9688bf4c5a776",
+                                      "65329469dfd28bfd")
+
+        def run(icons, *a, kind="0"):
+            env = dict(os.environ, GOWA_BUTTON_ICONS=icons, PAD_KIND=kind)
+            r = subprocess.run([self.exe, self.ini, "-", *a], capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            return [ln for ln in r.stdout.splitlines() if not ln.startswith("[")]
+        # The game's own for good: nothing to ask about.
+        self.assertEqual(run("playstation"), ["textures 0", "hooks none"])
+        ask = ("icons", "has", tri, "has", l1, "has", dpad, "has", strip, "has", card, "has", "dd", "state", tri,
+               "state", "dd", "size", "64", "64", "size", "512", "128", "size", "1024", "1024")
+        tail = ["has 00000000000000dd 0"]
+        sizes = ["size 1", "size 1", "size 0"]
+
+        def want(kinds, state):
+            return (["textures 0"] + ["has %s %d" % x for x in zip((tri, l1, dpad, strip, card), kinds)] + tail +
+                    ["state %d" % state, "state 0"] + sizes)
+        xbox, nintendo, keyboard = want((1, 1, 0, 1, 2), 2), want((1, 1, 0, 1, 2), 3), want((1, 1, 0, 1, 0), 4)
+        own = want((0, 0, 0, 0, 0), 1)
+        self.assertEqual(run("xbox", *ask), xbox)
+        self.assertEqual(run("nintendo", *ask), nintendo)
+        self.assertEqual(run("keyboard", *ask), keyboard)
+        # Auto: by the controller or keyboard (cellPad.h's PS3_PAD_KIND_*); none yet, and PlayStation's: the game's own.
+        self.assertEqual([run("auto", *ask, kind=k) for k in "01234"], [own, xbox, own, nintendo, keyboard])
+        # The pictures: twice the game's size, clear at the corners.
+        out = run("xbox", "icons", "picture", tri, "64", "64", "0,0,0,0", "picture", strip, "512", "128", "0,0,0,0",
+                  "picture", card, "512", "256", "9,9,9,255")
+        self.assertRegex(out[1], r"^picture 1 128x128 0,0,0,0 0,0,0,0 0,0,0,0 0,0,0,0 ")
+        self.assertRegex(out[2], r"^picture 1 1024x256 0,0,0,0 ")
+        self.assertRegex(out[3], r"^picture 1 1024x512 9,9,9,255 ")   # over the game's own controller
+
+    def test_a_mods_button_icons_win(self):
+        tri, cross = "660940394f9aee54", "d8c17e20cbbe71ac"
+        png(os.path.join(self.mods, "Mine", "textures", tri + ".png"), 2, 2, lambda x, y: (5, 5, 5, 255))
+        # The mod the icons were until 0.4.6, still in the folder: not read.
+        old = os.path.join(self.mods, "Xbox button icons")
+        png(os.path.join(old, "textures", cross + "_A.png"), 2, 2, lambda x, y: (6, 6, 6, 255))
+        Path(old, "mod.ini").write_text("[mod]\nname = Xbox button icons\nversion = 1.0\nauthor = Ascension-R\n")
+        env = dict(os.environ, GOWA_BUTTON_ICONS="nintendo")
+        r = subprocess.run([self.exe, self.ini, "-", "icons", "picture", tri, "64", "64", "0,0,0,0", "state", tri,
+                            "picture", cross, "64", "64", "0,0,0,0", "size", "1024", "1024"], capture_output=True,
+                           text=True, env=env)
+        out = [ln for ln in r.stdout.splitlines() if not ln.startswith("[")]
+        self.assertEqual(out[0], "textures 1")
+        self.assertEqual(out[1], "picture 1 2x2 " + " ".join(["5,5,5,255"] * 5))
+        self.assertEqual(out[2], "state 0")
+        self.assertTrue(out[3].startswith("picture 1 128x128 "), out[3])
+        self.assertEqual(out[4], "size 1")   # a mod's pictures are of any size
+        self.assertIn("Xbox button icons is left out", r.stdout)
+
+
+class PadKind(unittest.TestCase):
+    """What ps3recomp's cellPad.c takes for the device in use (ps3_pad_kind): its tests/test_pad_kind.c."""
+
+    def test_the_device_in_use(self):
+        clang, env = toolchain()
+        import gowa
+        with tempfile.TemporaryDirectory(prefix="pad-kind-") as d:
+            exe = os.path.join(d, "t.exe")
+            sdl3 = gowa.find_sdl3()   # its headers alone, for the kinds of controller SDL3 names; CI has none
+            sdl3 = ["-DPS3RECOMP_PAD_SDL3", "/I" + os.path.join(sdl3, "include")] if sdl3 else []
+            r = subprocess.run([clang, "/nologo", "/O1", "-w", *sdl3, "-D_CRT_SECURE_NO_WARNINGS", "/I" + str(PS3 / "include"),
+                                str(PS3 / "libs" / "input" / "tests" / "test_pad_kind.c"),
+                                str(PS3 / "runtime" / "settings" / "ps3_settings.c"), "user32.lib", "/Fe" + exe,
+                                "/Fo" + d + "\\"], capture_output=True, text=True, env=env, cwd=d)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = subprocess.run([exe], capture_output=True, text=True, cwd=d)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("test_pad_kind: ok", r.stdout)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The mods that come with the port (optional-mods/, "optional mods" in the download): each names itself in its
 mod.ini, and Skip intro has an empty boot list (archive/INTRO/BOOT_<id>.TXT) for every release the port takes, so a
-release added to scripts/gowa.py's TITLES without one fails here. Their pictures are tests/test_textures.py's.
+release added to scripts/gowa.py's TITLES without one fails here.
 
 Usage:
     python tests/test_optional_mods.py
@@ -21,7 +21,7 @@ MODS = ROOT / "optional-mods"
 class OptionalMods(unittest.TestCase):
     def test_each_names_itself(self):
         mods = sorted(p for p in MODS.iterdir() if p.is_dir())
-        self.assertEqual([p.name for p in mods], ["Skip intro", "Xbox button icons"])
+        self.assertEqual([p.name for p in mods], ["Skip intro"])
         for m in mods:
             ini = configparser.ConfigParser(interpolation=None)
             ini.read(m / "mod.ini", encoding="utf-8")

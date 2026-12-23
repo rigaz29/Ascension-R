@@ -13,8 +13,9 @@
  * texture until one is ready (GOWA_PICTURE_ASYNC=0: when asked). An AG normal map (red full, blue none, x in alpha)
  * gets a chain of plain means. What the pictures take on the GPU makes the texture cache bigger.
  *
- * Ascension-R's own Xbox button icons are such a mod: optional-mods\Xbox button icons, which comes in the download
- * ("optional mods" beside the exe) and is off until a player copies it into the mods folder.
+ * The button icons of the controller or keyboard in use (button_icons.h) go the same way, for the ids no mod has a
+ * picture of. The mod they were until 0.4.6 ("Xbox button icons", in the download's optional mods) is left out: a copy
+ * of it still in the mods folder would keep Xbox's four face buttons whatever is played with.
  */
 #ifndef GOWA_TEXTURES_H
 #define GOWA_TEXTURES_H
@@ -23,7 +24,8 @@
 
 struct ModList;
 
-/* The hooks, when a mod that is on has pictures or dump_dir is not empty: the dump writes each texture the game
+/* The hooks, when a mod that is on has pictures, the button icons are not the game's own for good, or dump_dir is not
+ * empty: the dump writes each texture the game
  * loads, once, as <id>_<w>x<h>_<format>.png there. The number of textures given a picture. */
 int gowa_textures_start(const ModList& l, const std::wstring& dump_dir);
 

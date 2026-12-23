@@ -71,8 +71,8 @@ problems further in.
 - **Cheats:** damage to and from Kratos, max red orbs, infinite magic and items, infinite rage and double jumps.
 - **Controls:** a controller or keyboard and mouse. Xbox and other XInput pads, and through SDL3 the DualShock 4, the
   DualSense, Switch controllers and many others; stick dead zone, confirm button, vibration and controller API settings.
-  Xbox button icons in place of the PlayStation ones come as an optional mod in the download (`optional mods`), as
-  does skipping the opening intro.
+  The button icons in the game are those of what you play with: Xbox, PlayStation, Nintendo or the keys of the
+  keyboard, changing as you play. Skipping the opening intro comes as an optional mod in the download.
 - **Multiplayer (beta):** the game's online modes, from the launcher's Multiplayer tab. Auto finds other Ascension-R
   players by itself, as torrent clients find their peers (the BitTorrent DHT and the local network), with no server;
   Host and Join let one PC host its friends. The router is asked to open the port (UPnP), and two players who cannot

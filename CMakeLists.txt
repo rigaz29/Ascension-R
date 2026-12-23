@@ -311,6 +311,7 @@ add_executable(${PROJECT_NAME}
     port/precompile_music.cpp
     port/mods.cpp
     port/textures.cpp
+    port/button_icons.cpp
     port/edge_prop.c
     port/skel_prop.c
     ${PS3RECOMP_SCAFFOLD}
@@ -507,6 +508,7 @@ endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${RECOMP_DIR}"                            # the generated ppu_recomp.h
+    "${PS3RECOMP_DIR}"
     "${PS3RECOMP_DIR}/include"
     "${PS3RECOMP_DIR}/runtime/ppu"
     "${PS3RECOMP_DIR}/runtime/spu"

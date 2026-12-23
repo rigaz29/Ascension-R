@@ -317,11 +317,15 @@ out; SDL3 reads every controller, Xbox ones too. The Play tab's ready check name
 DualShock 3 needs a driver such as DsHidMini, and with DS4Windows XInput is the setting, or the pad counts twice
 ([note](notes/2026-11-10-controllers.md)).
 
-**Xbox button icons** are an optional mod that comes in the download (`optional mods\Xbox button icons`; in the tree
-`optional-mods/`): the game shows its own PlayStation buttons until a player copies the mod into the mods folder.
-Then A, B, X and Y stand where Cross, Circle, Square and Triangle are, and View for Select: Ascension-R's own
-pictures, drawn by `scripts/button_icons.ps1`, in place of the game's button textures as a texture mod's are (below)
-([note](notes/2026-11-18-mods-textures.md)).
+**The button icons are those of what you play with** (Controls tab, Button icons; `input.button_icons`). Auto, the
+default, shows Xbox's, PlayStation's or Nintendo's buttons, or the keys of the keyboard, by the one last pressed, and
+changes while the game runs: menus, tutorial texts, the prompts over enemies and chests, and the quick time events.
+PlayStation, Xbox, Nintendo and Keyboard stay with one. A controller XInput reads counts as an Xbox one, so a DualShock 4
+or DualSense through DS4Windows or Steam wants PlayStation chosen. Buttons go by their place: Cross, the bottom one, is
+A on Xbox's and B on Nintendo's. The keys are the first one set for each button. The PlayStation icons are the game's
+own; the others are Ascension-R's, drawn when the game starts (`port/button_icons.cpp`). The sticks and the D-pad stay
+the game's on every controller; with the keyboard, the D-pad does too unless it is on the arrow keys
+([note](notes/2026-12-23-button-icons.md)).
 
 **Select + Start closes the game** (System tab, `system.pad_quit`, on): Select and Start held together for a second
 ask whether to close the game, over the picture as deleting a save asks, and Yes closes it as the window's close
