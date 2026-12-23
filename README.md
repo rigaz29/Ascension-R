@@ -48,8 +48,9 @@ problems further in.
 - **Platform:** Windows 10 or 11, 64-bit. Tested on Windows 11.
 - **Speed:** above 30 frames a second in the two scenes measured, a fight of the first level and the gate, on a Ryzen 5 4600H with
   a GTX 1650 Ti and the Smooth preset.
-- **Multiplayer:** a beta, with no PSN account and nothing sent to Sony's servers. Played on one PC so far, two games
-  in whole matches; players on different networks and more than two players have not been tried yet.
+- **Multiplayer:** a beta, with no PSN account and nothing sent to Sony's servers. Two games
+  on one PC play whole matches here, and players on different networks report matches of two and three; four have been
+  less reliable.
 - **Downloads:** the Kit, on the [releases page](https://github.com/rigaz29/Ascension-R/releases). It holds none of the game's code
   and builds it on your PC from your copy.
 
@@ -68,7 +69,8 @@ problems further in.
   of each version, on an 8-bit screen with music of its own, and the pixel shaders of the game's files built ahead from
   the launcher (Build all shaders now). The graphics driver's own cache is filled before play too.
 - **Game patches:** switch off MLAA, depth of field, motion blur, mesh trimming or dynamic shadows.
-- **Cheats:** damage to and from Kratos, max red orbs, infinite magic and items, infinite rage and double jumps.
+- **Cheats:** damage to and from Kratos, max red orbs and more orbs for each picked up, infinite magic and items, infinite
+  rage and double jumps, automatic QTEs, and Unlock all: New Game+, Titan difficulty, the costumes and the artefacts.
 - **Controls:** a controller or keyboard and mouse. Xbox and other XInput pads, and through SDL3 the DualShock 4, the
   DualSense, Switch controllers and many others; stick dead zone, confirm button, vibration and controller API settings.
   The button icons in the game are those of what you play with: Xbox, PlayStation, Nintendo or the keys of the
@@ -85,7 +87,7 @@ problems further in.
 - **Mods:** a `mods` folder beside the settings, which the launcher's Mods tab opens. A mod's folder or `.zip` dropped in shows on the
   launcher's Mods tab, where each one is switched on or off and ordered. Its files are read in place of the game's,
   files inside the game's archives and lines of its text go in as one more update, and its pictures take the place of
-  the game's textures; the game's own folder is never changed ([docs/MODDING.md](docs/MODDING.md)).
+  the game's textures. A mod can add a language the game does not have; the game's own folder is never changed ([docs/MODDING.md](docs/MODDING.md)).
 - **Problem reports:** one button makes a zip of the logs, with your paths hidden.
 
 [docs/FEATURES.md](docs/FEATURES.md) describes each one and its setting.
