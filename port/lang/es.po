@@ -502,6 +502,10 @@ msgstr "Polaco"
 msgid "Turkish"
 msgstr "Turco"
 
+#: launcher.cpp:252
+msgid "The one a mod adds"
+msgstr "El que añade un mod"
+
 #: launcher.cpp:256
 msgid "Auto: find players"
 msgstr "Auto: buscar jugadores"
@@ -1038,8 +1042,8 @@ msgid "Language"
 msgstr "Idioma"
 
 #: launcher.cpp:448
-msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it."
-msgstr "El idioma del juego: texto y voces. El disco europeo lo fija en su primer inicio, cuando lo pregunta (Cruz para este, Triángulo para griego), y lo conserva."
+msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
+msgstr "El idioma del juego: texto y voces. El disco europeo lo fija en su primer inicio, cuando lo pregunta (Cruz para este, Triángulo para griego), y lo conserva: después se cambia en las opciones del juego (texto del juego)."
 
 #: launcher.cpp:450
 msgid "Esc closes the game"

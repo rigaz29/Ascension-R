@@ -502,6 +502,10 @@ msgstr "Польский"
 msgid "Turkish"
 msgstr "Турецкий"
 
+#: launcher.cpp:252
+msgid "The one a mod adds"
+msgstr "Добавленный модом"
+
 #: launcher.cpp:256
 msgid "Auto: find players"
 msgstr "Авто: поиск игроков"
@@ -1038,8 +1042,8 @@ msgid "Language"
 msgstr "Язык"
 
 #: launcher.cpp:448
-msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it."
-msgstr "Язык игры: текст и речь. Диск EU берёт его при первом запуске, где спрашивает («Крестик» — этот язык, «Треугольник» — греческий), и запоминает."
+msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
+msgstr "Язык игры: текст и речь. Диск EU берёт его при первом запуске, где спрашивает («Крестик» — этот язык, «Треугольник» — греческий), и запоминает: потом его меняют в настройках самой игры (текст)."
 
 #: launcher.cpp:450
 msgid "Esc closes the game"

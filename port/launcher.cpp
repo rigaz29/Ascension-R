@@ -244,12 +244,12 @@ static const char* const k_spk[] = { "auto", "stereo", "5.1", "7.1" };
 static const char* const k_spk_n[] = { "As Windows has the output device", "Stereo", "5.1", "7.1" };
 static const char* const k_spk_s[] = { "Auto", "Stereo", "5.1", "7.1" };
 static const char* const k_lang[] = { "auto", "en", "en-gb", "fr", "es", "de", "it", "nl", "pt", "pt-br",
-                                      "ru", "ja", "ko", "zh-t", "zh-s", "fi", "sv", "da", "no", "pl", "tr" };
+                                      "ru", "ja", "ko", "zh-t", "zh-s", "fi", "sv", "da", "no", "pl", "tr", "mod" };
 static const char* const k_lang_n[] = { "Windows language", "English (US)", "English (UK)", "French", "Spanish",
                                         "German", "Italian", "Dutch", "Portuguese", "Portuguese (Brazil)",
                                         "Russian", "Japanese", "Korean", "Chinese (traditional)",
                                         "Chinese (simplified)", "Finnish", "Swedish", "Danish", "Norwegian",
-                                        "Polish", "Turkish" };
+                                        "Polish", "Turkish", "The one a mod adds" };
 
 /* online.mode (multiplayer.cpp). */
 static const char* const k_omode[] = { "off", "auto", "host", "join" };
@@ -446,7 +446,7 @@ static Opt s_opt[] = {
       "has no translation. The game's own text and speech are the next row's." },
     { T_SYSTEM, "system", "language", "auto", "Language", 0, LIST(k_lang, k_lang_n), NULL,
       "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for "
-      "this one, Triangle for Greek), and keeps it." },
+      "this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)." },
     { T_SYSTEM, "system", "esc_quits", "off", "Esc closes the game", 1, SW,
       "Esc is not a PS3 button; off leaves it free." },
     { T_SYSTEM, "system", "pad_quit", "on", "Select + Start closes the game", 1, SW,

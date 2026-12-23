@@ -253,6 +253,31 @@ class Table:
         return "\r\n".join(self.lines).encode("utf-8")
 
 
+def with_entry(raw, eid, text):
+    """A MSGS_TXT table with entry eid holding text alone: put in at its place (the ids are in order), or over the one
+    it has. The first line counts the entries, the subtitle cues, the other [[..]] marks and the lines of text."""
+    lines = raw.decode("utf-8").split("\r\n")
+    at = len(lines) - 1 if lines[-1] in ("\0", "") else len(lines)
+    counts = [int(c) for c in lines[0].split()]
+    end = None
+    for i, ln in enumerate(lines[1:at], 1):
+        m = ID_LINE.fullmatch(ln)
+        if m and int(m.group(1)) >= eid:
+            if int(m.group(1)) == eid:
+                end = next((j for j in range(i + 1, at) if ID_LINE.fullmatch(lines[j])), at)
+            at = i
+            break
+    if end is None:
+        end = at
+        counts[0] += 1
+        counts[-1] += 1
+    else:
+        counts[-1] -= end - at - 2
+    lines[at:end] = ["*%d*" % eid, text]
+    lines[0] = " ".join(str(c) for c in counts)
+    return "\r\n".join(lines).encode("utf-8")
+
+
 # ---------------------------------------------------------------------------
 # the game's folder
 # ---------------------------------------------------------------------------

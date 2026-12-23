@@ -502,6 +502,10 @@ msgstr "波蘭文"
 msgid "Turkish"
 msgstr "土耳其文"
 
+#: launcher.cpp:252
+msgid "The one a mod adds"
+msgstr "模組新增的語言"
+
 #: launcher.cpp:256
 msgid "Auto: find players"
 msgstr "自動：尋找玩家"
@@ -1038,8 +1042,8 @@ msgid "Language"
 msgstr "語言"
 
 #: launcher.cpp:448
-msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it."
-msgstr "遊戲的語言：文字與語音。歐版光碟會在首次啟動時詢問並採用（按 ×鈕 選此語言，按 △鈕 選希臘文），之後維持不變。"
+msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
+msgstr "遊戲的語言：文字與語音。歐版光碟會在首次啟動時詢問並採用（按 ×鈕 選此語言，按 △鈕 選希臘文），之後維持不變；日後可在遊戲內的選項中變更（遊戲文字）。"
 
 #: launcher.cpp:450
 msgid "Esc closes the game"

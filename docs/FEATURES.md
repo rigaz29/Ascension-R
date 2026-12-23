@@ -381,7 +381,9 @@ changes. A mod's `archive\` (files for entries of the game's archives, by their 
 game's text, as `gowa.py text export` writes them) go into one more update of the game, which the game makes as it
 starts, with the Kit's Python, and again only when they change: an entry the game's updates patch goes in as a `.PATCH`
 of one step, a line that fails the text checks is left out, and the first mod in the list wins
-([note](notes/2026-11-18-mods-archive-and-text.md)). A mod can bring only what it changes of a big file: a `.PATCH` in
+([note](notes/2026-11-18-mods-archive-and-text.md)). A `text\` file for a language the game does not have, with a line
+that names it, adds that language beside the game's own, with the English voices
+([note](notes/2026-12-23-added-language.md)). A mod can bring only what it changes of a big file: a `.PATCH` in
 the game's own form, made by `scripts/modtools.py patch`, with a `.PATCH.base` naming the game's file it is for, which
 the packer checks first ([note](notes/2026-11-20-mods-aliases-and-patches.md)). A mod's `textures\` has PNGs named by
 the id of a texture of the game's: each goes in that texture's place as the texture reaches the graphics card, at any

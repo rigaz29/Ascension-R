@@ -184,6 +184,25 @@ The languages are the game's: `en`, `en-gb`, `fr`, `es`, `es-la`, `de`, `it`, `n
 - A mod whose `archive\` brings a language's whole `R_LANG_<lang>.WAD` comes first: the text lines for that language
   are left out, and the tab says which mod brings it.
 
+**A language the game does not have.** Name the file for its code (`text\id.tsv`), and give its name in a line of the
+file:
+
+```
+# language: Bahasa Indonesia
+6021.1<TAB>Halo, Kratos.
+```
+
+- The game then lists it beside its own, in **Options > Game Text**. The voices stay English, and so does each line the
+  mod does not have. The mod's lines are for the game's English text: start from
+  `gowa.py text export --lang EN-GB` (`EN` for the US and digital releases).
+- A new player gets it with **Language** on the launcher's System tab at **The one a mod adds**, or at **Windows
+  language** where Windows is in that language. An existing save keeps the language it has: change it once in Options.
+  Subtitles are on at a first start; an existing save keeps its own setting there too.
+- The code is two or three letters, with a region if needed (`sr-latn`). The game's font has the letters of its own
+  languages only, and a line with a character the English never uses is left out.
+- With the mod off, a save in that language goes back to English
+  ([note](notes/2026-12-23-added-language.md)).
+
 ## Pictures in place of the game's textures: textures\
 
 A mod's `textures\` has PNG or DDS files, each named by the id of the texture it stands for: sixteen hex digits,

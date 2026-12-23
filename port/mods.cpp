@@ -650,6 +650,7 @@ ModInfo* mod_of(ModList* l, const std::string& id)
 void read_result(ModList* l, const std::wstring& out)
 {
     const std::string r = read_all(out + L"\\result.txt");
+    l->languages.clear();
     size_t at = 0;
     while (at < r.size()) {
         size_t e = r.find('\n', at);
@@ -676,6 +677,9 @@ void read_result(ModList* l, const std::wstring& out)
                 if (f[4] != "0") { t += ", " + f[4] + " left out (" + f[5] + ")"; m->pack_warn = 1; }
                 m->packed += (m->packed.empty() ? "" : "; ") + t;
             }
+        } else if (f.size() >= 5 && f[0] == "language") {
+            l->languages.emplace_back(f[2], atoi(f[3].c_str()));
+            if (ModInfo* m = mod_of(l, f[1])) m->packed += (m->packed.empty() ? "" : "; ") + ("new language: " + f[4]);
         } else if (f.size() >= 3 && f[0] == "error") {
             if (ModInfo* m = mod_of(l, f[1])) {
                 m->packed += (m->packed.empty() ? "" : "; ") + std::string("not packed: ") + f[2];
@@ -837,6 +841,7 @@ void mods_scan(ModList* out, int unpack)
 void mods_pack(ModList* l, const std::wstring& usrdir, const std::wstring& disc)
 {
     l->built.clear();
+    l->languages.clear();
     l->pack_error.clear();
     for (ModInfo& m : l->mods) { m.packed.clear(); m.pack_warn = 0; }
     bool any = false;

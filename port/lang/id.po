@@ -502,6 +502,10 @@ msgstr "Polandia"
 msgid "Turkish"
 msgstr "Turki"
 
+#: launcher.cpp:252
+msgid "The one a mod adds"
+msgstr "Yang ditambahkan mod"
+
 #: launcher.cpp:256
 msgid "Auto: find players"
 msgstr "Otomatis: cari pemain"
@@ -1038,8 +1042,8 @@ msgid "Language"
 msgstr "Bahasa"
 
 #: launcher.cpp:448
-msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it."
-msgstr "Bahasa game: teks dan suara. Disk EU mengambilnya saat pertama kali dijalankan, ketika game bertanya (Silang untuk bahasa ini, Segitiga untuk bahasa Yunani), lalu tetap memakainya."
+msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
+msgstr "Bahasa game: teks dan suara. Disk EU mengambilnya saat pertama kali dijalankan, ketika game bertanya (Silang untuk bahasa ini, Segitiga untuk bahasa Yunani), lalu tetap memakainya: setelah itu, ubah lewat Options di dalam game (Game Text)."
 
 #: launcher.cpp:450
 msgid "Esc closes the game"

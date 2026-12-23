@@ -19,6 +19,9 @@ game reads before any mod's own files (docs/notes/2026-11-18-mods-archive-and-te
   English) where the mod has no en-gb file of its own. Each line is checked as `text build` checks it, and one that
   fails is left out. Both of the language's patches get the lines (R_LANG_<lang>.WAD.PATCH and its _MP), made from
   the game's newest ones.
+- A language the game does not have: a text file named for another code (id.tsv) with a line "# language: <its name>"
+  adds it (docs/notes/2026-12-23-added-language.md). Its text is the game's English with the mod's lines in it, whole
+  R_LANG_<code>.WAD and _MP files; a line in each LANGS_<title>.TXT puts it on the game's list, with the English voices.
 - The first mod in the list wins: an entry or a line a mod above has is left out.
 
 input.txt, UTF-8, a tab between the fields:
@@ -31,9 +34,11 @@ input.txt, UTF-8, a tab between the fields:
     update  <n+1, or 0 for none> <entries>
     archive <id> <entries> <of them as a .PATCH> <left out> <the first one left out, or ->
     text    <id> <lang> <lines> <left out> <why the first one was, or ->
+    language <id> <code> <number> <name>    a language added, and its number in the game's list (cellSysutil.h's too)
     error   <id or -> <message>
 """
 import os
+import re
 import struct
 import sys
 import time
@@ -45,6 +50,15 @@ import modtools  # noqa: E402
 # The game's languages as its R_LANG_<lang>.WAD files name them; a file's name is matched with the longest first.
 LANGS = ("EN-GB", "ES-LA", "PT-BR", "EN", "FR", "ES", "DE", "IT", "NL", "PT", "RU", "PL", "TR", "EL", "JA", "KO", "ZH")
 PATCH_VERSION = 4
+# A language a mod adds: the code its file's name starts with, and the line that names it.
+CODE = re.compile(r"([A-Za-z]{2,3}(?:-[A-Za-z]{2,4})?)(?=$|[-_. ])")
+NAME_LINE = re.compile(r"#\s*language\s*:\s*(\S.*?)\s*$", re.I)
+# The numbers it can take in the game's list, which no release uses. The game keeps 11 out of its Speech row, and there
+# is no voice to choose; the others show there as one more English.
+FREE_NUMBERS = (11, 12, 13, 14, 15)
+# The code the game itself has for each. At a first start it takes the news by it, before it reads its list.
+OWN_CODES = {11: "ZH", 12: "FI", 13: "SV", 14: "DA", 15: "NO"}
+NAME_ENTRY = 15286   # the entry of the game's text with language 0's name; language n's is n further on
 # What Windows and other systems leave in folders, which no mod means as a file of the game's.
 LITTER = {"desktop.ini", "thumbs.db", ".ds_store"}
 
@@ -99,15 +113,43 @@ def lang_of(name):
 
 
 def text_files(folder):
-    """{lang: [paths]} of a mod's text folder."""
+    """{lang: [paths]} of a mod's text folder; a file for a language the game does not have is under its code."""
     out = {}
     for d, _, fs in os.walk(folder):
         for f in sorted(fs):
             if f.lower().endswith(".tsv"):
                 lang = lang_of(os.path.splitext(f)[0]) or lang_of(os.path.basename(d))
+                if not lang:
+                    m = CODE.match(f[:-4]) or (d != folder and CODE.match(os.path.basename(d)))
+                    lang = m.group(1).upper() if m else None
                 if lang:
                     out.setdefault(lang, []).append(os.path.join(d, f))
     return out
+
+
+def language_name(paths):
+    """The name a "# language:" line in the files gives, or None."""
+    for p in paths:
+        with open(p, encoding="utf-8-sig", errors="replace") as f:
+            for ln in f:
+                m = NAME_LINE.match(ln)
+                if m:
+                    return m.group(1)
+    return None
+
+
+def newest_entries(disc, usrdir, match):
+    """{name: bytes} of the entries match(name) takes in the updates' archives and the game's GAME.PSARC, the newest
+    of each."""
+    got = {}
+    arcs = [os.path.join(usrdir, "TPPS%s.PSARC" % (k or "")) for k in range(gt.patch_count(usrdir), -1, -1)]
+    arcs += [os.path.join(d, "GAME.PSARC") for d in (disc, usrdir) if d]
+    for arc in arcs:
+        if os.path.isfile(arc):
+            want = {n for n in gt.psarc_names(arc) if n not in got and match(n)}
+            if want:
+                got.update(gt.psarc_read(arc, want))
+    return got
 
 
 def one_step(data):
@@ -157,7 +199,29 @@ def pack_archive(mods, official, files, results, usrdir=None, disc=None):
     return owner
 
 
-def pack_text(mods, usrdir, owner, files, results):
+def put_lines(tables, here, lang, results):
+    """The mods' lines for a language into its tables, the first mod's first."""
+    given = set()
+    for mid, paths, implicit in here:
+        tr, errors = gt.read_translation(paths)
+        above = sorted(k for k in tr if k in given)
+        tr = {k: v for k, v in tr.items() if k not in given}
+        bad, first = set(), errors[0] if errors else None
+        for t in tables.values():
+            for e in gt.apply(t, dict(tr))[1]:
+                key = e.split(":", 1)[0]
+                if implicit and e.endswith("no such line in the game's text"):
+                    tr.pop(key, None)   # a line EN has and EN-GB has not
+                    continue
+                bad.add(key)
+                first = first or e
+        given.update(k for k in tr if k not in bad)
+        if above and not first:
+            first = "%s: a mod above has it" % above[0]
+        results.append(["text", mid, lang, len(tr) - len(bad), len(bad) + len(errors) + len(above), first or "-"])
+
+
+def pack_text(mods, usrdir, owner, files, results, disc=None):
     by_lang = {}
     for m in mods:
         if not m["text"]:
@@ -167,8 +231,18 @@ def pack_text(mods, usrdir, owner, files, results):
             by_lang.setdefault(lang, []).append((m["id"], paths, False))
         if "EN" in tf and "EN-GB" not in tf:
             by_lang.setdefault("EN-GB", []).append((m["id"], tf["EN"], True))
+    added = {}
     for lang in sorted(by_lang):
         here = by_lang[lang]
+        if lang not in LANGS:
+            name = language_name([p for _, paths, _ in here for p in paths])
+            if name:
+                added[lang] = (name, here)
+            else:
+                for mid, _, _ in here:
+                    results.append(["error", mid, 'the game has no %s text; a line "# language: <its name>" in the file '
+                                    "adds it" % lang])
+            continue
         names = [gt.WAD_DIR + "R_LANG_%s.WAD" % lang, gt.WAD_DIR + "R_LANG_%s_MP.WAD" % lang]
         brought = next((owner.get(n) or owner.get(n + ".PATCH") for n in names
                         if n in owner or n + ".PATCH" in owner), None)
@@ -185,26 +259,91 @@ def pack_text(mods, usrdir, owner, files, results):
                     results.append(["error", mid, "the game has no %s text" % lang])
             continue
         tables = {nm: gt.Table(gt.patch_msgs(p)) for nm, (_, p) in found.items()}
-        given = set()
-        for mid, paths, implicit in here:
-            tr, errors = gt.read_translation(paths)
-            above = sorted(k for k in tr if k in given)
-            tr = {k: v for k, v in tr.items() if k not in given}
-            bad, first = set(), errors[0] if errors else None
-            for t in tables.values():
-                for e in gt.apply(t, dict(tr))[1]:
-                    key = e.split(":", 1)[0]
-                    if implicit and e.endswith("no such line in the game's text"):
-                        tr.pop(key, None)   # a line EN has and EN-GB has not
-                        continue
-                    bad.add(key)
-                    first = first or e
-            given.update(k for k in tr if k not in bad)
-            if above and not first:
-                first = "%s: a mod above has it" % above[0]
-            results.append(["text", mid, lang, len(tr) - len(bad), len(bad) + len(errors) + len(above), first or "-"])
+        put_lines(tables, here, lang, results)
         for nm, (_, p) in found.items():
             files[nm] = gt.patch_with_msgs(p, tables[nm].raw())
+    if added:
+        add_languages(added, usrdir, disc, owner, files, results)
+
+
+def list_language(raw, number, code):
+    """A LANGS_<title>.TXT with one more language, after its others and before its options (-bootSelect...). It has no
+    voices of its own, so a first start has the subtitles on, by the game's own option for it."""
+    lines = raw.rstrip(b"\0").decode("ascii", "replace").splitlines()
+    langs = [ln.split() for ln in lines if ln.strip() and not ln.startswith("-")]
+    voice = next((c[2] for c in langs if len(c) > 2 and c[1].lower() in ("en-gb", "en")),
+                 langs[0][2] if langs and len(langs[0]) > 2 else "ENGLISH")
+    at = next((i for i, ln in enumerate(lines) if ln.startswith("-")), len(lines))
+    lines.insert(at, "%d %s %s" % (number, code.lower(), voice))
+    if "-subtitlesOn" not in lines:
+        lines.append("-subtitlesOn")
+    return ("\r\n".join(lines) + "\r\n").encode("ascii", "replace")
+
+
+def add_languages(added, usrdir, disc, owner, files, results):
+    """The languages the game does not have, {code: (name, [(mod, paths, _)])}: each one's text and its place in the
+    game's list."""
+    def fail(why):
+        for _, here in added.values():
+            for mid, _, _ in here:
+                results.append(["error", mid, why])
+
+    lists = newest_entries(disc, usrdir, lambda n: re.fullmatch(re.escape(gt.WAD_DIR) + r"LANGS_\w+\.TXT", n))
+    if not lists:
+        return fail("the game's list of languages was not found")
+    lists.update((n, files[n]) for n in lists if n in files)   # a mod's own
+    used = {int(ln.split()[0]) for raw in lists.values() for ln in raw.decode("ascii", "replace").splitlines()
+            if ln[:1].isdigit()}
+    free = [n for n in FREE_NUMBERS if n not in used]
+    title = os.path.basename(os.path.dirname(os.path.abspath(usrdir))).upper()   # game\<title>\USRDIR
+    own = lists.get(gt.WAD_DIR + "LANGS_%s.TXT" % title, b"").decode("ascii", "replace")
+    codes = {ln.split()[1].upper() for ln in own.splitlines() if ln[:1].isdigit() and len(ln.split()) > 1}
+    found = english = None
+    for english in ("EN-GB", "EN"):
+        try:
+            found, _ = gt.newest_patches(usrdir, english)
+            break
+        except gt.TextError:
+            pass
+    if not found:
+        return fail("the game's English text was not found")
+    bases = {}
+    for nm in found:
+        whole = modtools.newest_whole(nm[:-len(".PATCH")], disc, usrdir)
+        if not whole:
+            return fail("the game has no %s" % nm.rsplit("/", 1)[1][:-len(".PATCH")])
+        bases[nm] = whole[1]
+    news = newest_entries(disc, usrdir, lambda n: n == "/MOTD/MOTD_%s.TXT" % english)
+    for code in sorted(added):
+        name, here = added[code]
+        whole = gt.WAD_DIR + "R_LANG_%s.WAD" % code
+        if whole in owner:
+            for mid, paths, _ in here:
+                results.append(["text", mid, code, 0, len(gt.read_translation(paths)[0]),
+                                "%s brings the %s text whole" % (owner[whole], code)])
+            continue
+        if not free:
+            for mid, _, _ in here:
+                results.append(["error", mid, "no room for one more language: %s" % name])
+            continue
+        number = free.pop(0)
+        tables = {nm: gt.Table(gt.patch_msgs(p)) for nm, (_, p) in found.items()}
+        name = "".join(c for c in name if c in tables[min(tables)].chars()).strip() or code
+        put_lines(tables, here, code, results)
+        made = {}
+        for nm, (_, p) in found.items():
+            msgs = gt.with_entry(tables[nm].raw(), NAME_ENTRY + number, name)
+            entry = nm[:-len(".PATCH")].replace("R_LANG_" + english, "R_LANG_" + code)
+            made[entry] = modtools.apply_patch(bases[nm], gt.patch_with_msgs(p, msgs))
+        files.update(made)
+        for raw in news.values():   # Latest News; without one the game keeps the language's before
+            raw = files.setdefault("/MOTD/MOTD_%s.TXT" % code, raw)
+            if OWN_CODES[number] not in codes:
+                files.setdefault("/MOTD/MOTD_%s.TXT" % OWN_CODES[number], raw)
+        for n in lists:
+            lists[n] = list_language(lists[n], number, code)
+        results.append(["language", here[0][0], code.lower(), number, name])
+        files.update(lists)
 
 
 def pack(cfg, out_dir, log=print):
@@ -212,7 +351,7 @@ def pack(cfg, out_dir, log=print):
     usrdir = cfg["usrdir"]
     official = official_names(usrdir) if usrdir and os.path.isdir(usrdir) else set()
     owner = pack_archive(cfg["mods"], official, files, results, usrdir, cfg.get("disc"))
-    pack_text(cfg["mods"], usrdir, owner, files, results)
+    pack_text(cfg["mods"], usrdir, owner, files, results, cfg.get("disc"))
     n = cfg["updates"]
     dst = os.path.join(out_dir, "files")
     os.makedirs(dst, exist_ok=True)
@@ -239,7 +378,7 @@ def main(argv):
     os.makedirs(out_dir, exist_ok=True)
     try:
         results, code = pack(read_input(argv[1]), out_dir), 0
-    except (OSError, ValueError, gt.TextError) as e:
+    except (OSError, ValueError, gt.TextError, modtools.ModError) as e:
         results, code = [["update", 0, 0], ["error", "-", str(e)]], 1
     with open(os.path.join(out_dir, "result.txt"), "w", encoding="utf-8", newline="\n") as f:
         for r in results:

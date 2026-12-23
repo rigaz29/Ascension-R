@@ -126,6 +126,7 @@ void     cellGcm_fifo_kick_wait(unsigned ms); /* idle wait, woken by a kick */
 #if defined(_WIN32)
 extern "C" void gowa_cheats_frame(void);     /* cheats.cpp: the button prompts won by themselves */
 extern "C" void gowa_skel_prop_start(void);   /* skel_prop.c: a mod's proportions where the animation takes them */
+extern "C" void cellSysutil_add_language(const char* code, int32_t id);   /* the runtime's: a language a mod adds */
 extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title);
 extern "C" void rsx_d3d12_backend_present(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
@@ -1703,6 +1704,11 @@ static void title_environment(int pack_mods)
             if (!mods.built.empty() || !mods.pack_error.empty())
                 printf("[mods] pack: %s (%.1f s)\n", mods.pack_error.empty() ? "one more update" : mods.pack_error.c_str(),
                        (double)(GetTickCount64() - t0) / 1000.0);
+            /* The languages they add: system.language by the code, or "mod" for the first. */
+            for (size_t i = 0; i < mods.languages.size(); i++) {
+                if (!i) cellSysutil_add_language("mod", mods.languages[i].second);
+                cellSysutil_add_language(mods.languages[i].first.c_str(), mods.languages[i].second);
+            }
         }
         /* Their textures\ and the dump for those who make mods (textures.h). */
         if (pack_mods)
