@@ -16,7 +16,7 @@
  * again. If the build fails, the screen says why and the game starts all the same: the next start tries again.
  *
  * Then, on the same screen, the pixel shaders of the archives (graphics.shader_prebuild, on by default), into
- * <shader cache>.dxil.prebuilt (--prebuild-pixel-shaders): some 7 minutes on six cores the first time, seconds after an
+ * <shader cache>.dxil.prebuilt (--prebuild-pixel-shaders): some 2 minutes on six cores the first time, seconds after an
  * update. These the player may leave for later, with Enter (or Space) or a controller's Start: the build stops where it
  * is, the game starts, and the next start goes on from there, as Build all shaders now in the launcher does. Not Esc:
  * in the game it closes the game when system.esc_quits is on, so here it does the same (as closing the window), and

@@ -1470,6 +1470,7 @@ extern "C" void ps3_pad_tune(double stick_full, int flick_hold);
 extern "C" int gowa_precompile(void);
 extern "C" int gowa_prebuild(void);
 extern "C" int gowa_warm(void);
+extern "C" int gowa_list_pixel_shaders(const char* path);   /* --list-pixel-shaders <file>, for scripts/shader_order.py */
 /* multiplayer.cpp: the launcher's Multiplayer settings, started (the node, and its variables before anything reads
  * them). 1 done or off; 0 when it could not be, which it reports, and the game plays without it. */
 extern "C" int gowa_online_start(char* why, size_t n);
@@ -1897,6 +1898,7 @@ int main(int argc, char** argv)
     const char* settings = NULL;
     char settings_buf[1100];
     const char* sets[32];
+    const char* list = NULL;
     int nsets = 0, no_launcher = 0, precompile = 0, report = 0, report_saves = 0, prebuild = 0, warm = 0, anr_get = 0, dlss_get = 0;
     const char* prepare = NULL, *prep_rpcs3 = NULL, *prep_rap = NULL, *find_under = NULL, *anr_zip = NULL;
     int find_game = 0;   /* --find-game [folder]: what Auto detect, or Browse to the folder, finds (game_find.cpp) */
@@ -1907,6 +1909,7 @@ int main(int argc, char** argv)
         else if (!strcmp(argv[i], "--precompile-shaders"))             precompile = 1;
         else if (!strcmp(argv[i], "--prebuild-pixel-shaders"))         prebuild = precompile = 1;
         else if (!strcmp(argv[i], "--warm-driver"))                    warm = precompile = 1;
+        else if (!strcmp(argv[i], "--list-pixel-shaders") && i + 1 < argc) { list = argv[++i]; precompile = 1; }
         else if (!strcmp(argv[i], "--report"))                         report = 1;
         else if (!strcmp(argv[i], "--with-saves"))                     report_saves = 1;
         else if (!strcmp(argv[i], "--anr-zip") && i + 1 < argc)        anr_zip = argv[++i];
@@ -1995,7 +1998,7 @@ int main(int argc, char** argv)
 #endif
     if (precompile) {
         title_environment(0);   /* the environment the game runs in: the same shader cache keys */
-        return warm ? gowa_warm() : prebuild ? gowa_prebuild() : gowa_precompile();
+        return list ? gowa_list_pixel_shaders(list) : warm ? gowa_warm() : prebuild ? gowa_prebuild() : gowa_precompile();
     }
 #ifdef _WIN32
     s_open_failed_says = !no_launcher;

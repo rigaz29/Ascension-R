@@ -188,7 +188,8 @@ static bool fp_ends_at(const uint8_t* p, uint32_t size)
  * is 0x80, or 0x100 and 0x180 when that table is longer: the scan of 2026-11-18 took 0x80 alone and missed 36 of the
  * 74 programs a replay met that were not built ahead (docs/notes/2026-11-18-pixel-shader-prebuild-step2.md). Every one
  * ends at its size. Found by the 0x84, as each header has it in the files. */
-static void scan_fps(const std::vector<uint8_t>& d, std::unordered_map<std::string, uint32_t>& found)
+template <typename Add>
+static void walk_fps(const std::vector<uint8_t>& d, Add add)
 {
     const uint8_t* p = d.data();
     const size_t n = d.size();
@@ -202,9 +203,67 @@ static void scan_fps(const std::vector<uint8_t>& d, std::unordered_map<std::stri
         if (!size || (size & 15) || size > 0x10000 || tcm > 0xFFFF || off < 0x80 || off > 0x1000 || (off & 15) ||
             h + off + (size_t)size > n || !fp_ends_at(p + h + off, size))
             continue;
-        found.emplace(std::string((const char*)p + h + off, size), rc & 0xFFu);
+        add(std::string((const char*)p + h + off, size), rc & 0xFFu, h);
     }
 }
+
+/* The name of the entry the header at h is in: behind 000100B5 and a length that reaches past h. "" if none. */
+static std::string entry_name(const std::vector<uint8_t>& d, size_t h)
+{
+    const uint8_t* p = d.data();
+    for (size_t o = h & ~(size_t)3, k = 0; k < 0x4000 && o >= 0x20; k += 4, o -= 4) {
+        const uint8_t* e = p + o - 0x20;
+        if (be32(e) != 0x000100B5u || o - 0x20 + 8 + be32(e + 4) < h - 0x40) continue;
+        const char* n = (const char*)e + 8;
+        return std::string(n, strnlen(n, 24));
+    }
+    return std::string();
+}
+
+/* A fragment program of the files: its control bits, and whether no draw takes it.
+ *
+ * A material's entry is <material>_<lights>, a program a set of dynamic lights: 00000000 with none, FFFFFFFF for any,
+ * others for one set (651291EA, C0EFD9EB, ...). Where a material has the 00000000 one, the game drew with that and with
+ * 651291EA's, never with another: of 24,990 such sources none was among the 7,704 that much play and its multiplayer
+ * had left in shader caches, and of the 14,619 others more than half were
+ * (docs/notes/2026-12-24-pixel-shaders-drawn.md). So those are not built ahead. One a draw asks for after all is
+ * compiled there, and the log says so ("not built ahead"). */
+struct FpInfo { uint32_t ctrl; bool undrawn; };
+typedef std::unordered_map<std::string, FpInfo> FpMap;
+
+/* The sets never drawn: any lights, one light's two, and the six a character has besides. */
+static const uint32_t k_undrawn[] = { 0xFFFFFFFFu, 0xC0EFD9EBu, 0x421150A8u, 0x47766391u, 0x1F964773u, 0x727ABD80u,
+                                      0x12574F53u, 0x62DC2DCDu, 0x18E6FCD8u };
+
+class FpScan {
+public:
+    void add(const std::vector<uint8_t>& d)
+    {
+        walk_fps(d, [&](std::string&& prog, uint32_t ctrl, size_t h) {
+            unsigned mat = 0, lights = 0;
+            const std::string e = entry_name(d, h);
+            const bool named = e.size() == 17 && sscanf(e.c_str(), "%8X_%8X", &mat, &lights) == 2;
+            if (named && !lights) m_unlit.insert(mat);
+            Prog& p = m_progs.try_emplace(std::move(prog), Prog{ ctrl, false, {} }).first->second;
+            if (!named || std::find(std::begin(k_undrawn), std::end(k_undrawn), lights) == std::end(k_undrawn)) p.drawn = true;
+            else if (!p.drawn) p.mats.insert(mat);
+        });
+    }
+    FpMap done() const
+    {
+        FpMap out;
+        for (const auto& p : m_progs) {
+            bool drawn = p.second.drawn;
+            for (uint32_t m : p.second.mats) drawn = drawn || !m_unlit.count(m);
+            out.emplace(p.first, FpInfo{ p.second.ctrl, !drawn });
+        }
+        return out;
+    }
+private:
+    struct Prog { uint32_t ctrl; bool drawn; std::unordered_set<uint32_t> mats; };
+    std::unordered_map<std::string, Prog> m_progs;
+    std::unordered_set<uint32_t> m_unlit;   /* the materials with a program for no lights */
+};
 
 /* The texture units a draw of the fragment program compares depth on, besides the text that compares none: which it is
  * follows from the texture's format as it is bound, not from the program. The title's shadow maps are on unit 5, and
@@ -237,7 +296,7 @@ static uint16_t fp_depth_units(const std::string& prog)
  * with before and beside the WADs' (the copy of a picture). Behind "CGB" and a zero, 0 (u32), the program's size (u16),
  * 1 or 0 for a fragment or a vertex one (u8); the program 0x20 from there. Read each time, not kept in the lists: those
  * go by the archives. */
-static void scan_elf(std::unordered_set<std::string>* vps, std::unordered_map<std::string, uint32_t>* fps)
+static void scan_elf(std::unordered_set<std::string>* vps, FpMap* fps)
 {
     const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
     FILE* f = elf && *elf ? fopen(elf, "rb") : NULL;
@@ -257,7 +316,7 @@ static void scan_elf(std::unordered_set<std::string>* vps, std::unordered_map<st
         const uint8_t* u = p + h + 0x20;
         if (!size || (size & 15) || h + 0x20 + size > d.size()) continue;
         if (p[h + 10] == 1) {
-            if (fps && fp_ends_at(u, size)) fps->emplace(std::string((const char*)u, size), 0);
+            if (fps && fp_ends_at(u, size)) fps->emplace(std::string((const char*)u, size), FpInfo{ 0, false });
         } else if (p[h + 10] == 0) {
             bool ok = true;
             for (uint32_t k = 0; k < size && ok; k += 16) ok = ((u[k + 15] & 1) != 0) == (k + 16 == size);
@@ -266,17 +325,37 @@ static void scan_elf(std::unordered_set<std::string>* vps, std::unordered_map<st
     }
 }
 
-/* The fragment programs as the backend takes them: each, and once more for the text that compares depth. */
+/* The ids (their upper halves, sorted) of the programs that play has been seen to draw with, for the order alone: a
+ * build left early (Enter) then has those. From shader caches, by --list-pixel-shaders. */
+static const uint32_t k_drawn[] = {
+#include "pixel_shaders_drawn.inc"
+};
+
+/* The fragment programs as the backend takes them: those seen drawn first, each once, and once more for the text that
+ * compares depth; without those no draw takes (GOWA_PREBUILD_UNDRAWN=1: with them, last). */
 struct FpBatch {
     std::vector<const uint8_t*> ptr;
     std::vector<uint32_t> len, ctrl;
     std::vector<uint16_t> depth;
-    explicit FpBatch(const std::unordered_map<std::string, uint32_t>& found)
+    uint32_t left_out = 0;
+    explicit FpBatch(const FpMap& found)
     {
+        const char* e = getenv("GOWA_PREBUILD_UNDRAWN");
+        const bool all = e && *e && strcmp(e, "0");
+        std::vector<const FpMap::value_type*> order[3];
         for (const auto& p : found) {
-            add(p.first, p.second, 0);
-            if (const uint16_t u = fp_depth_units(p.first)) add(p.first, p.second, u);
+            const uint32_t id = (uint32_t)(rsx_d3d12_fragment_program_id((const uint8_t*)p.first.data(),
+                                                                         (uint32_t)p.first.size()) >> 32);
+            if (std::binary_search(std::begin(k_drawn), std::end(k_drawn), id)) order[0].push_back(&p);
+            else if (!p.second.undrawn) order[1].push_back(&p);
+            else if (all) order[2].push_back(&p);
+            else left_out++;
         }
+        for (const auto& o : order)
+            for (const auto* p : o) {
+                add(p->first, p->second.ctrl, 0);
+                if (const uint16_t u = fp_depth_units(p->first)) add(p->first, p->second.ctrl, u);
+            }
     }
     void add(const std::string& s, uint32_t c, uint16_t units)
     {
@@ -351,12 +430,12 @@ static void vp_list_write(const std::string& path, uint32_t narc, uint64_t bytes
     if (!ok || !MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) DeleteFileA(tmp.c_str());
 }
 
-/* The fragment programs found, as <cache>.fprogs: the same, each with its control bits. 2: the scan takes the headers
- * longer than 0x80 too (scan_fps), so a list of 1 is read again. */
-static const char k_fpl_magic[8] = { 'G', 'O', 'W', 'A', 'F', 'P', 'L', '2' };
+/* The fragment programs found, as <cache>.fprogs: the same, each with its control bits, and bit 31 if no draw takes
+ * it (FpInfo). 3: that bit, so a list of 2 is read again. */
+static const char k_fpl_magic[8] = { 'G', 'O', 'W', 'A', 'F', 'P', 'L', '3' };
 
 static bool fp_list_read(const std::string& path, uint32_t narc, uint64_t bytes,
-                         std::unordered_map<std::string, uint32_t>& out)
+                         FpMap& out)
 {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return false;
@@ -372,7 +451,7 @@ static bool fp_list_read(const std::string& path, uint32_t narc, uint64_t bytes,
         if (!ok) break;
         b.resize(len);
         ok = fread(b.data(), 1, len, f) == len;
-        if (ok) out.emplace(std::string(b.data(), len), ctrl);
+        if (ok) out.emplace(std::string(b.data(), len), FpInfo{ ctrl & 0xFFu, ctrl >> 31 != 0 });
     }
     fclose(f);
     if (!ok) out.clear();
@@ -380,7 +459,7 @@ static bool fp_list_read(const std::string& path, uint32_t narc, uint64_t bytes,
 }
 
 static void fp_list_write(const std::string& path, uint32_t narc, uint64_t bytes,
-                          const std::unordered_map<std::string, uint32_t>& progs)
+                          const FpMap& progs)
 {
     const std::string tmp = path + ".tmp";
     FILE* f = fopen(tmp.c_str(), "wb");
@@ -389,7 +468,7 @@ static void fp_list_write(const std::string& path, uint32_t narc, uint64_t bytes
     bool ok = fwrite(k_fpl_magic, 1, 8, f) == 8 && fwrite(&narc, 4, 1, f) == 1 && fwrite(&bytes, 8, 1, f) == 1 &&
               fwrite(&n, 4, 1, f) == 1;
     for (const auto& s : progs) {
-        const uint32_t len = (uint32_t)s.first.size(), ctrl = s.second;
+        const uint32_t len = (uint32_t)s.first.size(), ctrl = s.second.ctrl | (s.second.undrawn ? 1u << 31 : 0u);
         if (!ok) break;
         ok = fwrite(&len, 4, 1, f) == 1 && fwrite(&ctrl, 4, 1, f) == 1 && fwrite(s.first.data(), 1, len, f) == len;
     }
@@ -558,7 +637,7 @@ static void read_archives(const char* tag, const std::vector<std::string>& arcs,
             }
             std::sort(want.begin(), want.end(), [](const PsarcEntry* x, const PsarcEntry* y) { return x->off < y->off; });
             for (const PsarcEntry* e : want)
-                if (psarc_read(f, *e, zs, block, buf, span)) scan(buf);
+                if (psarc_read(f, *e, zs, block, buf, span)) scan(buf, e->name);
         }
         CloseHandle(f);
     }
@@ -598,11 +677,12 @@ extern "C" int gowa_precompile(void)
     if (!listed) {
         /* The fragment programs in the same reading, for the pixel shaders' build (gowa_prebuild): it then reads no
          * archive. */
-        std::unordered_map<std::string, uint32_t> fps;
-        read_archives("precompile", arcs, arc_dir, [&](const std::vector<uint8_t>& d) {
+        FpScan scan;
+        read_archives("precompile", arcs, arc_dir, [&](const std::vector<uint8_t>& d, const std::string&) {
             scan_vps(d, found);
-            scan_fps(d, fps);
+            scan.add(d);
         });
+        const FpMap fps = scan.done();
         if (!sc.empty() && !found.empty()) vp_list_write(sc + ".vprogs", (uint32_t)arcs.size(), arc_bytes, found);
         if (!sc.empty() && !fps.empty()) fp_list_write(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, fps);
     }
@@ -680,14 +760,17 @@ extern "C" int gowa_prebuild(void)
     std::vector<std::string> arcs, arc_dir;
     uint64_t arc_bytes = 0;
     if (!game_archives("prebuild", arcs, arc_dir, &arc_bytes)) return 1;
-    std::unordered_map<std::string, uint32_t> found;
+    FpMap found;
     if (!fp_list_read(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found)) {
-        read_archives("prebuild", arcs, arc_dir, [&](const std::vector<uint8_t>& d) { scan_fps(d, found); });
+        FpScan scan;
+        read_archives("prebuild", arcs, arc_dir, [&](const std::vector<uint8_t>& d, const std::string&) { scan.add(d); });
+        found = scan.done();
         if (!found.empty()) fp_list_write(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found);
     }
     scan_elf(NULL, &found);
-    printf("prebuild: found %u\n", (unsigned)found.size());
     const FpBatch b(found);
+    printf("prebuild: found %u\n", (unsigned)b.ptr.size());
+    printf("prebuild: %u more that no draw takes, left out\n", b.left_out);
     SYSTEM_INFO si;
     GetSystemInfo(&si);
     const int lp = (int)si.dwNumberOfProcessors;
@@ -701,11 +784,54 @@ extern "C" int gowa_prebuild(void)
     }
     FILE* f = fopen((sc + ".dxil.prebuilt.done").c_str(), "wb");
     if (f) {
-        fprintf(f, "%s\n%u found, %u compiled, %u had, %u failed\n", AR_SHADERS_FOR, (unsigned)found.size(),
-                stats[0], stats[1], stats[2]);
+        fprintf(f, "%s\n%u found, %u left out, %u compiled, %u had, %u failed\n", AR_SHADERS_FOR, (unsigned)found.size(),
+                b.left_out, stats[0], stats[1], stats[2]);
         fclose(f);
     }
     printf("prebuild: done %u %u %u %.0f\n", stats[0], stats[1], stats[2], (GetTickCount() - t0) / 1000.0);
+    return 0;
+}
+
+/* --list-pixel-shaders <file> [--settings <file>]: the fragment programs of the archives for a study of which are
+ * drawn. "W <name>" a file of the archives, then a line a program in it, in its order: its id, its source's key and
+ * length in the shader cache, and its entry's name; one more for the text that compares depth where there is one. */
+extern "C" int gowa_list_pixel_shaders(const char* path)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    std::vector<std::string> arcs, arc_dir;
+    uint64_t arc_bytes = 0;
+    if (!game_archives("list", arcs, arc_dir, &arc_bytes)) return 1;
+    FILE* f = fopen(path, "wb");
+    if (!f) {
+        printf("list: error cannot write %s\n", path);
+        return 1;
+    }
+    struct Src { uint64_t id, key[2]; uint32_t len[2]; };
+    std::unordered_map<std::string, Src> srcs;   /* a program's, made once */
+    read_archives("list", arcs, arc_dir, [&](const std::vector<uint8_t>& d, const std::string& name) {
+        fprintf(f, "W %s\n", name.c_str());
+        walk_fps(d, [&](std::string&& prog, uint32_t ctrl, size_t h) {
+            const auto got = srcs.try_emplace(prog);
+            Src& s = got.first->second;
+            if (got.second) {
+                const uint8_t* u = (const uint8_t*)prog.data();
+                const uint32_t n = (uint32_t)prog.size();
+                const uint16_t depth = fp_depth_units(prog);
+                s.id = rsx_d3d12_fragment_program_id(u, n);
+                for (int k = 0; k < 2; k++)
+                    if ((k && !depth) ||
+                        !rsx_d3d12_fragment_program_source(u, n, ctrl, k ? depth : 0, &s.key[k], &s.len[k]))
+                        s.len[k] = 0;
+            }
+            const std::string e = entry_name(d, h);
+            for (int k = 0; k < 2; k++)
+                if (s.len[k])
+                    fprintf(f, "%016llx %016llx %u %s\n", (unsigned long long)s.id, (unsigned long long)s.key[k],
+                            s.len[k], e.empty() ? "-" : e.c_str());
+        });
+    });
+    fclose(f);
+    printf("list: done %u\n", (unsigned)srcs.size());
     return 0;
 }
 
@@ -827,7 +953,7 @@ extern "C" int gowa_warm(void)
     /* The fragment programs' list, which the pixel shaders' build has just used: which are drawn with two targets. */
     std::vector<std::string> arcs, arc_dir;
     uint64_t arc_bytes = 0;
-    std::unordered_map<std::string, uint32_t> found;
+    FpMap found;
     if (level == 2 && game_archives("warm", arcs, arc_dir, &arc_bytes) &&
         fp_list_read(sc + ".fprogs", (uint32_t)arcs.size(), arc_bytes, found))
         scan_elf(NULL, &found);

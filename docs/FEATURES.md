@@ -49,9 +49,12 @@ text reads what its draw binds and sets as it runs, so it can be built before a 
 ([note](notes/2026-11-18-fp-text-without-state.md)). The precompile's screen builds them after the vertex shaders, on
 the first start of each version (Enter or a controller's Start leaves the rest for the next start), and **Build all
 shaders now**, down the launcher's sidebar or as Build in the Play tab's ready check, does the same from the launcher:
-those of the archives into `<cache>.dxil.prebuilt` (49,997 programs, 39,609
-pixel shaders, 309 MB; some 7 minutes on six cores), and the game takes them from there: on the fight replay from an
-empty cache 282 of its 283 pixel shaders came from it. The alpha test is read as each program runs, so the
+those of the archives into `<cache>.dxil.prebuilt` (14,634
+pixel shaders, 108 MB; some 2 minutes on six cores), and the game takes them from there. Those that much play
+has drawn with come first, so Enter half way leaves only ones not met yet. The files have 39,609: the other
+24,975 are a material's versions for sets of dynamic lights that no draw was ever seen to take, and are left out
+(`GOWA_PREBUILD_UNDRAWN=1` builds them as well, [note](notes/2026-12-24-pixel-shaders-drawn.md)).
+On the fight replay from an empty cache 282 of its 283 pixel shaders came from it. The alpha test is read as each program runs, so the
 alpha-tested draws share the same programs ([note](notes/2026-11-18-pixel-shader-prebuild-alpha-test.md)). It never runs beside the game,
 which cost 7% of the frames ([note](notes/2026-11-18-pixel-shader-prebuild-step2.md)). With it on, the pipelines and
 pixel shaders of the old texts leave the cache at the next pack and are not built at the start
@@ -59,7 +62,7 @@ pixel shaders of the old texts leave the cache at the next pack and are not buil
 The graphics driver (`graphics.driver_warm`, Prepare the graphics driver, `vertex` by default): the driver compiles what
 the two builds made once more, the first time each program is used, and keeps the result in a cache of its own on the
 system disk. The same screen has it do so before play, on every thread but one: the vertex shaders, 37 s and 270 MB on
-six cores with an RX 6700 XT; with `all` the pixel shaders built ahead too, some 6 minutes and 2 GB,
+six cores with an RX 6700 XT; with `all` the pixel shaders built ahead too, under 3 minutes and 1 GB,
 those drawn with two colour targets or none made for that as well. Done once for each
 version, a second when the driver has them, and again after a driver update or on another GPU (`<cache>.warmed` names
 them). Enter or Start leaves the rest for the next start; `off` leaves it all to play

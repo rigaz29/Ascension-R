@@ -154,7 +154,7 @@ static const char* const k_swait_n[] = { "Off: never, a gap for a moment instead
                                          "Full: up to two seconds" };
 static const char* const k_swait_s[] = { "Off", "Short", "Full" };
 static const char* const k_warm[] = { "off", "vertex", "all" };
-static const char* const k_warm_n[] = { "Off", "Vertex shaders: under a minute, 300 MB", "All shaders: some 6 minutes, 2 GB" };
+static const char* const k_warm_n[] = { "Off", "Vertex shaders: under a minute, 300 MB", "All shaders: some 3 minutes, 1 GB" };
 static const char* const k_warm_s[] = { "Off", "Vertex", "All" };
 /* launcher.language (i18n.cpp): each language by its own name. */
 static const char* const k_uilang[] = { "auto", "en", "id", "zh-s", "zh-t", "ru", "es", "pt-br", "de" };

@@ -123,8 +123,8 @@ msgid "Vertex shaders: under a minute, 300 MB"
 msgstr "Vertex-Shader: unter einer Minute, 300 MB"
 
 #: launcher.cpp:157
-msgid "All shaders: some 6 minutes, 2 GB"
-msgstr "Alle Shader: etwa 6 Minuten, 2 GB"
+msgid "All shaders: some 3 minutes, 1 GB"
+msgstr "Alle Shader: etwa 3 Minuten, 1 GB"
 
 #: launcher.cpp:158
 msgid "Vertex"
