@@ -407,6 +407,10 @@ static Opt s_opt[] = {
       "Kratos can jump again in the air, as often as he likes." },
     { T_CHEATS, "cheats", "auto_qte", "off", "Automatic QTEs", 1, SW,
       "Button prompts are won by themselves, as with Archimedes' Treatise, an item for beating the game." },
+    { T_CHEATS, "cheats", "unlock_all", "off", "Unlock all", 1, SW,
+      "Opens what beating the game opens, in single player: New Game+, Titan difficulty, the costumes and the artefacts, "
+      "which the game lets you use in New Game+ only. Turned off, they lock again. New Game+ gives no trophies and "
+      "writes over the profile you start it in." },
     { T_TROPHIES, "trophies", "notices", "on", "Trophy notices", 1, SW,
       "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here." },
     { T_MODS, "mods", "use", "on", "Use mods", 1, SW,

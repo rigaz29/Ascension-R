@@ -363,9 +363,11 @@ The [note](notes/2026-11-11-audio-output.md) has the details.
 
 The launcher's Cheats tab: Damage to Kratos (half, a quarter or none), Kratos's damage (2x, 5x or one hit), Max red
 orbs, Red orbs picked up (2x, 3x, 5x or 10x: only what comes in, never what a save holds), Infinite magic and items,
-Infinite rage, Infinite double jumps and Automatic QTEs (what the game's own Archimedes' Treatise does, without having
-to beat the game first). All are off by default and hook the title's own code, its damage, its meters and its jump, or
-set its own switch ([note](notes/2026-11-07-cheats.md)). They go off when the game goes online for multiplayer.
+Infinite rage, Infinite double jumps, Automatic QTEs (what the game's own Archimedes' Treatise does, without having
+to beat the game first) and Unlock all (New Game+, Titan difficulty, the costumes and the artefacts, in single player,
+without writing the unlocks to the save). All are off by default and hook the title's own code, its damage, its meters
+and its jump, or set its own switch ([note](notes/2026-11-07-cheats.md)). They go off when the game goes online for
+multiplayer.
 
 ## Mods
 

@@ -4,6 +4,7 @@
  * infinite_rage and infinite_jumps: the meters of red orbs (tPowerUpMeter), magic
  * (tMagicMeterPlayer), items (tItemMeter) and rage (tRageMeter), and the flag of the jump in the air.
  * auto_qte: the button prompts won by themselves, the way the game's own Archimedes' Treatise does it (issue #96).
+ * unlock_all: what beating the game opens, open from the start.
  *
  * A creature keeps its health at +0x214 and its maximum at +0x218, and all its damage goes through
  * func_00087440 (r3 the creature, f1 the damage, negative to heal). What one creature does to
@@ -36,6 +37,7 @@ static double s_taken = 1.0;   /* what a hit on Kratos takes, of what it would *
 static double s_dealt = 1.0;   /* what his hits on enemies take; below 0, all their health */
 static int s_max_orbs, s_infinite_magic, s_infinite_rage, s_infinite_jumps;
 static int s_auto_qte;
+static int s_unlock_all;
 static double s_orbs_gain = 1.0;   /* what red orbs Kratos picks up count for, of what they would (issue #49) */
 static volatile LONG s_off;    /* gowa_cheats_off: none from now on, whatever the settings say */
 
@@ -105,9 +107,9 @@ extern "C" void gowa_cheats_off(const char* why)
 {
     if (InterlockedExchange(&s_off, 1)) return;
     const int any = s_taken != 1.0 || s_dealt != 1.0 || s_max_orbs || s_infinite_magic || s_infinite_rage ||
-                    s_infinite_jumps || s_auto_qte || s_orbs_gain != 1.0;
+                    s_infinite_jumps || s_auto_qte || s_unlock_all || s_orbs_gain != 1.0;
     s_taken = s_dealt = s_orbs_gain = 1.0;
-    s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = 0;
+    s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = s_unlock_all = 0;
     if (s_auto_qte) {
         s_auto_qte = 0;
         vm_write8(AUTO_QTE, 0);
@@ -131,6 +133,7 @@ extern "C" void gowa_cheats_apply(void)
     s_infinite_rage = ps3_settings_bool("cheats", "infinite_rage", "GOWA_CHEAT_INFINITE_RAGE", 0);
     s_infinite_jumps = ps3_settings_bool("cheats", "infinite_jumps", "GOWA_CHEAT_INFINITE_JUMPS", 0);
     s_auto_qte = ps3_settings_bool("cheats", "auto_qte", "GOWA_CHEAT_AUTO_QTE", 0);
+    s_unlock_all = ps3_settings_bool("cheats", "unlock_all", "GOWA_CHEAT_UNLOCK_ALL", 0);
     if (s_taken == 0.0) fprintf(stderr, "[cheats] infinite health\n");
     else if (s_taken != 1.0) fprintf(stderr, "[cheats] damage to Kratos x%.2f\n", s_taken);
     if (s_dealt < 0.0) fprintf(stderr, "[cheats] one hit kill\n");
@@ -141,6 +144,7 @@ extern "C" void gowa_cheats_apply(void)
     if (s_infinite_magic) fprintf(stderr, "[cheats] infinite magic and items\n");
     if (s_infinite_jumps) fprintf(stderr, "[cheats] infinite double jumps\n");
     if (s_auto_qte) fprintf(stderr, "[cheats] automatic button prompts\n");
+    if (s_unlock_all) fprintf(stderr, "[cheats] what beating the game opens is open\n");
 }
 
 extern "C" void gowa_cheat_damage(ppu_context* ctx, uint32_t)
@@ -199,4 +203,21 @@ extern "C" void gowa_cheat_jump(ppu_context* ctx, uint32_t addr)
     const int creature = addr == 0x00270F6Cu ? 23 : 31;
     if (controller_class(ctx->gpr[creature]) != GO_PLAYER) return;
     ctx->gpr[flags] &= ~(uint64_t)4u;
+}
+
+/* What beating the game opens. The game keeps two words of it in its system save: at 0x861E78 a bit for each difficulty
+ * beaten, 0 to 3, and at 0x861E80 one for each artefact, 0 to 10. The words stay as they are: only the answers to the
+ * menus' questions and to the artefacts' effects change, so the save never holds the cheat and turning it off takes it
+ * all back. Three readers are left with the true words: the save itself, func_000A1908 as an artefact is picked up (it
+ * skips one that is had, and the trophy for all of them comes from there) and the end of the game, which asks whether
+ * it was beaten before. */
+extern "C" void gowa_cheat_unlock(ppu_context* ctx, uint32_t addr)
+{
+    if (!s_unlock_all) return;
+    switch (addr) {
+    case 0x0022A668u: ctx->gpr[4] |= 0xF; break;      /* the scripts' "treasure": the difficulties beaten */
+    case 0x0022A6BCu: ctx->gpr[3] = 3; break;         /* "difficultyBeaten": the hardest one, -1 for none */
+    case 0x005AA618u: ctx->gpr[5] |= 0x7FF; break;    /* "urnsAcquired": the artefacts had */
+    case 0x0009EECCu: ctx->gpr[5] |= 0x7FF; break;    /* the same, as the ones that are on take effect */
+    }
 }
