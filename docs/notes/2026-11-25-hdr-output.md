@@ -13,6 +13,10 @@ Three launcher rows in the Display tab: **HDR** (`display.hdr` = off, on; `D3D12
   before they are first taken) and its colour space HDR10 (`CheckColorSpaceSupport`, `SetColorSpace1`). Off, with its
   reason logged, where Windows has HDR off or the swap chain refuses it, and with frame generation (its swap chain is
   FSR's or Streamline's). Peak auto: what the display reports, 400 to 2000, 1000 where it reports nothing.
+- Paper white auto (the default since 2026-12-24, 200 nits before): the SDR white level Windows has for the window's
+  display (`DisplayConfigGetDeviceInfo`, `DISPLAYCONFIG_SDR_WHITE_LEVEL`, the "SDR content brightness" slider), so the
+  game's white is as bright as other windows'. At most half the peak, and 200 where Windows does not say. It is read at
+  the start; a settings file that already has a number keeps it.
 - `bb_get`: with HDR, the swap chain's buffers go to `s_hdr_swap[]` and `backbuffers[]` become R8G8B8A8 targets of
   the same size. Every pass that drew into the swap chain draws into those as before (the scaling, FSR's upscaler,
   SMAA, the overlay), and a screenshot of the output takes them: screenshots stay SDR. `bb_resize` makes both again.

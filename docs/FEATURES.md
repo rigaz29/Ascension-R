@@ -136,7 +136,7 @@ the game** in the launcher's System tab). It has the settings that can change wi
 |---|---|
 | Cheats | all of them but Unlock all |
 | Graphics | field of view, photo camera, scaling (bilinear, sharp bilinear, FSR 1), FSR sharpening, CAS, SMAA, anisotropic filtering, vibrance, contrast, debanding |
-| Display | frame rate display, frame rate cap (off, 20, 30), VSync, shader build indicator, trophy notices |
+| Display | frame rate display, frame rate cap (off, 20, 30), VSync, shader build indicator, trophy notices, mute in the background |
 | Controls | vibration, stick dead zone |
 
 The D-pad, the left stick or the arrow keys choose and change, Cross or Enter takes the next value, L1 and R1 or Page Up
@@ -265,8 +265,8 @@ and CPU's names, and Kratos's position.
 **HDR** in the launcher's Display tab (`display.hdr`) sends HDR10 to a display Windows has HDR on for (Settings,
 System, Display, Use HDR). The game's own picture is SDR: its highlights (fire, the sky, lightning, magic) are raised
 toward **HDR peak brightness** (`display.hdr_peak`: Auto takes what the display reports, or 400 to 2000 nits) and the
-rest sits at **HDR paper white** (`display.hdr_paper_white`, 100 to 300 nits, 200 by default; raise it in a bright
-room). The HUD and menus are part of the same picture, so their white is raised too, as with Windows' Auto HDR; lower
+rest sits at **HDR paper white** (`display.hdr_paper_white`: Auto takes Windows' SDR content brightness, at most half the
+peak, or 100 to 300 nits; raise it in a bright room). The HUD and menus are part of the same picture, so their white is raised too, as with Windows' Auto HDR; lower
 the peak if they are too bright. Not with frame generation. Screenshots stay SDR. The log says on every start whether
 Windows has HDR on for the display and the peak it reports. The [note](notes/2026-11-25-hdr-output.md) has how it is
 made and what was checked.
@@ -409,6 +409,8 @@ Nahimic suites. The stream says it is a game's, which some of those suites use t
   Headphones, which make surround for headphones out of it. On a plain stereo device Windows folds it down. The game is
   told what the output takes, but it fills the surround channels only with its own Sound Mode (Options, Audio) on 5.1
   or 7.1 Surround.
+- **Mute in the background** (`system.mute_background`, off): no sound while another program's window is in front. The
+  game runs on, and the sound fades back in with its window.
 - **Bypass sound effects** (`system.raw_audio`, off): the stream skips those effects, where the driver has a way past
   them. The log says whether it did.
 - **A change of output device**, such as headphones plugged in, a Bluetooth headset or another default device in

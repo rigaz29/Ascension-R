@@ -52,7 +52,7 @@ static const Item k_items[] = {
     { M_GRAPHICS, "graphics", "contrast" },     { M_GRAPHICS, "graphics", "deband" },
     { M_DISPLAY, "display", "show_fps" },       { M_DISPLAY, "display", "frame_cap", 3 },
     { M_DISPLAY, "display", "vsync" },          { M_DISPLAY, "display", "shader_hint" },
-    { M_DISPLAY, "trophies", "notices" },
+    { M_DISPLAY, "trophies", "notices" },       { M_DISPLAY, "system", "mute_background" },
     { M_CONTROLS, "input", "vibration" },       { M_CONTROLS, "input", "deadzone" },
 };
 enum { N_ITEMS = sizeof k_items / sizeof k_items[0] };

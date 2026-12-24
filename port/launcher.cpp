@@ -132,8 +132,9 @@ static const char* const k_hdrpk[] = { "auto", "400", "600", "800", "1000", "150
 static const char* const k_hdrpk_n[] = { "What the display reports", "400 nits", "600 nits", "800 nits", "1000 nits",
                                          "1500 nits", "2000 nits" };
 static const char* const k_hdrpk_s[] = { "Auto", "400", "600", "800", "1000", "1500", "2000" };
-static const char* const k_hdrpw[] = { "100", "150", "200", "250", "300" };
-static const char* const k_hdrpw_n[] = { "100 nits", "150 nits", "200 nits", "250 nits", "300 nits" };
+static const char* const k_hdrpw[] = { "auto", "100", "150", "200", "250", "300" };
+static const char* const k_hdrpw_n[] = { "As Windows shows white", "100 nits", "150 nits", "200 nits", "250 nits", "300 nits" };
+static const char* const k_hdrpw_s[] = { "Auto", "100", "150", "200", "250", "300" };
 static const char* const k_mode[] = { "windowed", "borderless" };
 static const char* const k_mode_n[] = { "Windowed", "Borderless fullscreen" };
 static const char* const k_mode_s[] = { "Windowed", "Borderless" };
@@ -284,8 +285,9 @@ static Opt s_opt[] = {
       "the next start." },
     { T_DISPLAY, "display", "hdr_peak", "auto", "HDR peak brightness", 0, LIST(k_hdrpk, k_hdrpk_n), k_hdrpk_s,
       "How bright the brightest highlights get: fire, the sky, lightning. Auto takes what the display reports." },
-    { T_DISPLAY, "display", "hdr_paper_white", "200", "HDR paper white", 0, LIST(k_hdrpw, k_hdrpw_n), k_hdrpw_n,
-      "How bright white is in the rest of the picture and the HUD. Raise it in a bright room." },
+    { T_DISPLAY, "display", "hdr_paper_white", "auto", "HDR paper white", 0, LIST(k_hdrpw, k_hdrpw_n), k_hdrpw_s,
+      "How bright white is in the rest of the picture and the HUD. Auto takes Windows' SDR content brightness. Raise "
+      "it in a bright room." },
     { T_DISPLAY, "launcher", "style", "clean", "Window style", 0, LIST(k_style, k_style_n), k_style_s,
       "How this window looks: Clean, smooth at every Windows scale, or Retro, a pixel font and 8-bit bevels. The game "
       "is not changed." },
@@ -469,6 +471,8 @@ static Opt s_opt[] = {
     { T_SYSTEM, "system", "speakers", "auto", "Speakers", 0, LIST(k_spk, k_spk_n), k_spk_s,
       "Auto follows the output device; 7.1 for Windows Sonic or Dolby Atmos for Headphones. Surround also needs "
       "the game's Sound Mode (Options, Audio) on 5.1 or 7.1." },
+    { T_SYSTEM, "system", "mute_background", "off", "Mute in the background", 1, SW,
+      "No sound while another program's window is in front. The game runs on." },
     { T_SYSTEM, "system", "raw_audio", "off", "Bypass sound effects", 1, SW,
       "The game's sound skips Windows' and the sound card's effects (equalizers, loudness, virtual "
       "surround), where the device has a way past them." },
