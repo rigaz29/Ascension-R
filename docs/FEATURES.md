@@ -391,6 +391,9 @@ Nahimic suites. The stream says it is a game's, which some of those suites use t
 - **Steady audio** (System, on): the game's sound runs on a worker of its own, so heavy fights do not break it up.
 - **Late sound**: when the game is late with its sound, the port waits for it, so the silence lasts as long as the game is
   late and not a whole turn of its buffer, 43 ms ([note](notes/2026-12-22-audio-ring-dry.md)).
+  If the sound still comes late on a CPU with 4 cores or more and two threads each, that worker gets a core to itself
+  until 2 minutes pass without it ([note](notes/2026-12-24-audio-own-core.md)); the frame rate is some 6-8% lower
+  meanwhile on 4 cores.
 - **Speakers** (`system.speakers`, Auto): the game mixes up to 7.1. Auto sends 7.1 to a 7.1 device, 5.1 to a 5.1 one
   and stereo to the rest, as Windows has each set up. Set 7.1 or 5.1 by hand for Windows Sonic or Dolby Atmos for
   Headphones, which make surround for headphones out of it. On a plain stereo device Windows folds it down. The game is

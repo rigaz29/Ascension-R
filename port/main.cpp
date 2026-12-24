@@ -1595,6 +1595,9 @@ static void title_environment(int pack_mods)
      * plan, 2.25). SPURS_RESERVE set by hand takes its place. */
     if (ps3_settings_bool("system", "steady_audio", "GOWA_STEADY_AUDIO", 1) && !getenv("SPURS_RESERVE"))
         env_default("SPURS_LANE", "7:5");
+    /* While blocks still come late with that worker, it has a core to itself: on 4 cores with 8 threads the core's
+     * other thread took what the fights' audio needed (#83, docs/notes/2026-12-24-audio-own-core.md). 0: never. */
+    env_default("SPURS_LANE_CORE", "1");
     /* [system] speakers (the launcher's "Speakers"): the output's channels. The title's port is 7.1
      * (PortOpen nChannel=8), filled as its own Sound Mode says: two channels on Stereo, the default;
      * auto follows the device's own layout, and Windows folds a layout it lacks down. raw_audio
