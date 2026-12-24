@@ -808,8 +808,8 @@ msgid "Leave out hidden objects"
 msgstr "Omitir objetos ocultos"
 
 #: launcher.cpp:374
-msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 18 to 26 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
-msgstr "Los objetos detrás de otros no se dibujan, según lo que estaba oculto un momento antes: de 18 a 26 fotogramas por segundo en la cueva de la Gruta, donde casi todo está oculto; poco en otros lugares. De vez en cuando puede faltar un trozo del nivel durante un fotograma. Solo al jugar, no en las cinemáticas. Se aplica en el próximo inicio."
+msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
+msgstr "Los objetos detrás de otros no se dibujan, según lo que estaba oculto un momento antes: de 32 a 37 fotogramas por segundo en la cueva de la Gruta, donde casi todo está oculto; poco en otros lugares. De vez en cuando puede faltar un trozo del nivel durante un fotograma. Solo al jugar, no en las cinemáticas. Se aplica en el próximo inicio."
 
 #: launcher.cpp:377
 msgid "Build pipelines first"

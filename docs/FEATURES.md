@@ -107,7 +107,7 @@ The [note](notes/2026-12-23-gpu-overlap.md) has what it takes and what was check
 
 The game asks the GPU which objects are hidden behind others, and the answers come too late here to leave them out.
 **Leave out hidden objects** in the Graphics tab (`graphics.skip_hidden = on`, off by default) goes by the answers of a
-moment ago: 18 to 26 frames a second in the Grotto's cave at a field of view of 140%. A piece of the level can be missing
+moment ago: 32 to 37 frames a second in the Grotto's cave at a field of view of 140%. A piece of the level can be missing
 for a frame now and then, which is why it is off ([note](notes/2026-12-24-grotto-frame-rate.md)).
 
 ## Older CPUs

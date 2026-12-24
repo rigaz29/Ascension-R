@@ -371,7 +371,7 @@ static Opt s_opt[] = {
       "is the limit. Not with frame generation. New: if the picture breaks, turn it off. Takes effect at the next "
       "start." },
     { T_GRAPHICS, "graphics", "skip_hidden", "off", "Leave out hidden objects", 1, SW,
-      "Objects behind others are not drawn, going by what was hidden a moment ago: 18 to 26 frames a second in the "
+      "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the "
       "Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and "
       "then. In play only, not in cinematics. Takes effect at the next start." },
     { T_GRAPHICS, "graphics", "pipeline_wait", "on", "Build pipelines first", 1, SW,

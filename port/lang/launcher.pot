@@ -809,7 +809,7 @@ msgid "Leave out hidden objects"
 msgstr ""
 
 #: launcher.cpp:374
-msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 18 to 26 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
+msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
 msgstr ""
 
 #: launcher.cpp:377

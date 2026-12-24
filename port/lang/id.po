@@ -808,8 +808,8 @@ msgid "Leave out hidden objects"
 msgstr "Lewati objek yang tersembunyi"
 
 #: launcher.cpp:374
-msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 18 to 26 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
-msgstr "Objek di balik objek lain tidak digambar, berdasarkan apa yang tersembunyi sesaat sebelumnya: 18 menjadi 26 frame per detik di gua The Grotto, tempat sebagian besar objek tersembunyi; di tempat lain hanya sedikit. Sesekali sebagian level bisa hilang selama satu frame. Hanya saat bermain, tidak di sinematik. Berlaku saat game dijalankan berikutnya."
+msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
+msgstr "Objek di balik objek lain tidak digambar, berdasarkan apa yang tersembunyi sesaat sebelumnya: 32 menjadi 37 frame per detik di gua The Grotto, tempat sebagian besar objek tersembunyi; di tempat lain hanya sedikit. Sesekali sebagian level bisa hilang selama satu frame. Hanya saat bermain, tidak di sinematik. Berlaku saat game dijalankan berikutnya."
 
 #: launcher.cpp:377
 msgid "Build pipelines first"

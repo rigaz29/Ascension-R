@@ -808,8 +808,8 @@ msgid "Leave out hidden objects"
 msgstr "略過被遮擋的物件"
 
 #: launcher.cpp:374
-msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 18 to 26 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
-msgstr "根據片刻之前被遮擋的情況，不繪製位於其他物件後面的物件：在大部分物件都被遮擋的石窟洞穴中，幀率從每秒 18 幀提高到 26 幀；其他地方提升很小。偶爾會有一部分場景缺少一幀。僅在遊玩時生效，過場動畫中不生效。下次啟動時生效。"
+msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
+msgstr "根據片刻之前被遮擋的情況，不繪製位於其他物件後面的物件：在大部分物件都被遮擋的石窟洞穴中，幀率從每秒 32 幀提高到 37 幀；其他地方提升很小。偶爾會有一部分場景缺少一幀。僅在遊玩時生效，過場動畫中不生效。下次啟動時生效。"
 
 #: launcher.cpp:377
 msgid "Build pipelines first"
