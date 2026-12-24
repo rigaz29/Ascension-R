@@ -90,6 +90,10 @@
     {"addr": "0x00104E5C", "fn": "gowa_mp_tutorial",
      "note": "func_00104CD8, the multiplayer profile's DecodeJson, after \"tutorial complete\" was put in the word r27 points at, +0x14 of the profile (online.skip_tutorial)"},
     {"addr": "0x0065FB2C", "fn": "gowa_sound_stop",
-     "note": "func_0065FAD0, the sound engine's shutdown, after func_0066338C cleared its running bit and before it joins the client thread: r31 the engine (issue #67)"}
+     "note": "func_0065FAD0, the sound engine's shutdown, after func_0066338C cleared its running bit and before it joins the client thread: r31 the engine (issue #67)"},
+    {"addr": "0x000A2954", "fn": "gowa_level_unload",
+     "note": "func_000A28C0, a player letting go of a level that is unloaded, about to call func_002A7F6C: r3 the move state (issue #101)"},
+    {"addr": "0x000A295C", "fn": "gowa_level_unload",
+     "note": "the same after the call: r3 0 when tracks of the level were dropped, which stops all the player's animations"}
   ]
 }

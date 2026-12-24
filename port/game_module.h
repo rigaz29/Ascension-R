@@ -19,8 +19,9 @@
  * 12: gowa_sound_stop (port/sound_fix.cpp). 13: gowa_cheat_orb_gain, the red orbs picked up (port/cheats.cpp).
  * 14: cellGcm_zpass_expect, a model's second copy (native/spu_edge_copy.c). 15: gowa_mp_tutorial (port/online.cpp).
  * 16: gowa_cheat_unlock (port/cheats.cpp). 17: gowa_photo_step and gowa_photo_place (port/photo_camera.cpp).
- * 18: gowa_ray_seen (port/god_rays.cpp). 19: cellGcm_zpass_hidden, the meshes not seen (native/spu_edge_copy.c). */
-#define GAME_MODULE_ABI 19
+ * 18: gowa_ray_seen (port/god_rays.cpp). 19: cellGcm_zpass_hidden, the meshes not seen (native/spu_edge_copy.c).
+ * 20: gowa_level_unload (port/level_unload.cpp). */
+#define GAME_MODULE_ABI 20
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
@@ -35,7 +36,8 @@
     X(vm_read8) X(vm_read16) X(vm_read32) X(vm_read64) X(vm_write8) X(vm_write16) X(vm_write32) X(vm_write64)                 \
     X(gowa_vram_alloc) X(gowa_vram_cut) X(gowa_vram_move) X(gowa_vram_runs) X(gowa_vram_stream) X(gowa_vram_texture)    \
     X(gowa_vram_manager) X(gowa_vram_manager_works) X(gowa_vram_budget) X(gowa_vram_budget_init)                              \
-    X(cellGcm_zpass_expect) X(cellGcm_zpass_hidden) X(gowa_edge_prop) X(gowa_game_log) X(gowa_mp_tutorial) X(gowa_online_pass) X(gowa_sam_ssl) X(gowa_tss_seen) X(gowa_sound_stop)
+    X(cellGcm_zpass_expect) X(cellGcm_zpass_hidden) X(gowa_edge_prop) X(gowa_game_log) X(gowa_mp_tutorial) X(gowa_online_pass) X(gowa_sam_ssl) X(gowa_tss_seen) X(gowa_sound_stop) \
+    X(gowa_level_unload)
 
 /* The C runtime's, called by name. */
 #define GAME_MODULE_CRT(X) X(atexit) X(fputc) X(fwrite) X(memcmp) X(memcpy) X(memmove) X(sqrt) X(sqrtf)

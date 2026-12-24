@@ -302,6 +302,7 @@ add_executable(${PROJECT_NAME}
     port/trophies.cpp
     port/vram_guard.cpp
     port/sound_fix.cpp
+    port/level_unload.cpp
     port/patches.cpp
     port/ultrawide.cpp
     port/photo_camera.cpp
