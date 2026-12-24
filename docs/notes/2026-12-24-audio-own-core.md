@@ -33,6 +33,22 @@ loses nothing. While it is on, the frame rate is some 6-8% lower on 4 cores.
 
 The log says `[audio] the audio's SPU work has a core to itself (2 of 8 threads)`, and `shares its core again` after.
 
+## Which of the two it is (issue #103)
+
+A Ryzen 5 4600H laptop on 0.5.0 (#103, "shrill sounds") has the same gaps, worse: 98% of them with the audio's work
+running, up to 694 of 937 blocks silent in 5 s. A core of its own helps when the work shares one, not when the work is
+more than a core does: with workload 7 slowed by 150-200% on all 12 threads here it ran 90-97% of the time, and hundreds
+of blocks were lost with that core as without. The log could not tell the two apart. The `[audio]` line now ends its 5 s
+with, for example, `its SPU work ran 97% of the time (CPU 97%), 7.5 ms a block of 5.3, on a core of its own`, and its
+totals, which a problem report shows, with the heaviest 5 s:
+
+- ran much more than its CPU: other threads take the processor;
+- both near 100%: more than the core does, by itself or because the core's other thread is busy. On a core of its own,
+  by itself;
+- the time a block is the time run over the blocks that came, so lost blocks raise it.
+
+At its own speed here: 8% and 0.4 ms in the calm of the fight's replay.
+
 ## Not done
 
 - A real i7-4790: the slower CPU is imitated here, and how much slower the audio's work runs there is not known.
