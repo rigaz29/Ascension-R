@@ -1107,6 +1107,22 @@ static const wchar_t* game_titles_line(void)
     return b;
 }
 
+/* [paths] elf when it names no file: the GOWA.elf in the game's folder, or for a disc in its update (GOWA.SELF is
+ * the update's), where a player who decrypted it by hand puts it (issue #102). 1: changed. */
+static int elf_path_fill(void)
+{
+    const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
+    if (elf && *elf && GetFileAttributesW(W(elf)) != INVALID_FILE_ATTRIBUTES) return 0;
+    wchar_t p[GAME_PATH_MAX + 32], u[GAME_PATH_MAX + 32];
+    swprintf(p, sizeof p / sizeof p[0], L"%ls\\USRDIR\\GOWA.elf", s_game.link_vfs);
+    swprintf(u, sizeof u / sizeof u[0], L"%ls\\USRDIR\\GOWA.elf", s_game.link_hdd0);
+    if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(u) != INVALID_FILE_ATTRIBUTES)
+        swprintf(p, sizeof p / sizeof p[0], L"%ls", u);
+    if (elf && !strcmp(elf, U8(p))) return 0;
+    ps3_settings_set("paths", "elf", U8(p));
+    return 1;
+}
+
 /* What the links lead to now, and whether the game can start. */
 static void game_refresh(void)
 {
@@ -1114,7 +1130,9 @@ static void game_refresh(void)
     wchar_t dir[GAME_PATH_MAX], upd[GAME_PATH_MAX];
     if (!game_link_target(s_game.link_vfs, dir, GAME_PATH_MAX))
         swprintf(dir, GAME_PATH_MAX, L"%ls", s_game.link_vfs);   /* a real folder, or none */
-    if (!game_link_target(s_game.link_hdd0, upd, GAME_PATH_MAX)) upd[0] = 0;   /* a disc's update */
+    /* A disc's update: a link, or the update itself where the player set [paths] hdd0 to a folder of their own
+     * (issue #102). What is no update there is passed over (find_update). */
+    if (!game_link_target(s_game.link_hdd0, upd, GAME_PATH_MAX)) swprintf(upd, GAME_PATH_MAX, L"%ls", s_game.link_hdd0);
     game_probe_pair(dir, upd, &s_game.g);
     if (s_game.g.state == GAME_NO_ELF) {   /* decrypted here: the game's folder is only read */
         wchar_t p[GAME_PATH_MAX + 16];
@@ -1128,6 +1146,7 @@ static void game_refresh(void)
             }
         }
     }
+    if (s_game.g.state == GAME_OK && elf_path_fill()) ps3_settings_save(NULL);
     const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
     s_rc.elf_ok = elf && *elf && GetFileAttributesA(elf) != INVALID_FILE_ATTRIBUTES;
     /* Not the whole game: nothing is built or played from it, whatever was decrypted before (game_status says what
@@ -1190,10 +1209,10 @@ static int game_status(wchar_t* b, size_t n)
     case GAME_NO_ELF:
         if (s_prep.thread) return prep_line(b, n, NULL);
         if (s_prep.err[0]) swprintf(b, n, L"%ls", s_prep.err);
-        else if (g.disc) swprintf(b, n, TW(L"To decrypt the game this needs the RPCS3 its update is installed in"));
-        else swprintf(b, n, !s_prep.rap[0] && !s_prep.rpcs3[0] ? TW(L"To decrypt the game this needs RPCS3 and its license file (.rap)")
-                            : !s_prep.rap[0] ? TW(L"To decrypt the game this needs its license file (.rap)")
-                                             : TW(L"To decrypt the game this needs RPCS3"));
+        else if (g.disc) swprintf(b, n, TW(L"The update's GOWA.SELF is encrypted: RPCS3 can decrypt it, or choose your own GOWA.elf"));
+        else swprintf(b, n, !s_prep.rap[0] && !s_prep.rpcs3[0] ? TW(L"GOWA.SELF is encrypted: this needs RPCS3 and the license file (.rap), or your own GOWA.elf")
+                            : !s_prep.rap[0] ? TW(L"GOWA.SELF is encrypted: this needs the license file (.rap), or your own GOWA.elf")
+                                             : TW(L"GOWA.SELF is encrypted: this needs RPCS3, or your own GOWA.elf"));
         return -1;
     case GAME_OTHER_TITLE:
         swprintf(b, n, TW(L"That is %ls %ls. This port runs %ls 1.12"), W(g.title_id), game_version(), game_titles_line());
@@ -2353,7 +2372,7 @@ static float text_h(const wchar_t* s, IDWriteTextFormat* f, float w)
 enum {
     H_NAV = 1000, H_SEG = 2000, H_SW = 5000, H_DD = 6000, H_PSW = 7000, H_PRESET = 7500, H_TXT = 7700,
     H_PLAY = 8000, H_SAVE, H_DEFAULTS, H_QUIT, H_KEYS, H_SAVES, H_SHADERS, H_GAME_BROWSE, H_GAME_AUTO, H_REPORT,
-    H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PREP_RETRY, H_PREP_STOP, H_KB_OK, H_KB_CANCEL, H_KB_DEFAULTS,
+    H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PICK_ELF, H_PREP_RETRY, H_PREP_STOP, H_KB_OK, H_KB_CANCEL, H_KB_DEFAULTS,
     H_UPDATE_OPEN, H_UPDATE_CLOSE, H_PREBUILD, H_MODS_OPEN, H_ANR_ZIP, H_ANR_STOP, H_DLSS_GET, H_DLSS_STOP, H_SUPPORT,
 #ifdef PORT_GAME_MODULE
     H_KIT_BUILD, H_KIT_STOP, H_KIT_LOG,
@@ -3244,11 +3263,12 @@ static void draw_game_row(float x, float y, float w)
     if (prep_asks()) {   /* what the decrypting needs, left to right, each button as wide as its name */
         const float by = y + 106;
         float bx = x;
-        const wchar_t* name[4] = { L"Choose rpcs3.exe\x2026", L"Download RPCS3", L"Choose .rap\x2026", L"Try again" };
-        const int id[4] = { H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PREP_RETRY };
+        const wchar_t* name[5] = { L"Choose rpcs3.exe\x2026", L"Download RPCS3", L"Choose .rap\x2026", L"Choose GOWA.elf\x2026",
+                                   L"Try again" };
+        const int id[5] = { H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PICK_ELF, H_PREP_RETRY };
         const int disc = s_game.g.disc;   /* no .rap for a disc */
-        const int shown[4] = { 1, !s_prep.rpcs3[0], !disc, s_prep.err[0] && s_prep.rpcs3[0] && (disc || s_prep.rap[0]) };
-        for (int i = 0; i < 4; i++) {
+        const int shown[5] = { 1, !s_prep.rpcs3[0], !disc, 1, s_prep.err[0] && s_prep.rpcs3[0] && (disc || s_prep.rap[0]) };
+        for (int i = 0; i < 5; i++) {
             if (!shown[i]) continue;
             const float bw = snap(text_w(name[i], s_tf_ui_b) + 32.0f);
             w_button(name[i], R(bx, by, bw, SEG_H), id[i], B_PLAIN);
@@ -4120,15 +4140,9 @@ static void game_paths_fill(void)
     int changed = 0;
     const char* vfs = ps3_settings_str("paths", "vfs", "PS3_VFS_ROOT", NULL);
     const char* hdd0 = ps3_settings_str("paths", "hdd0", "PS3_HDD0_ROOT", NULL);
-    const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
     if (!vfs || !*vfs) { ps3_settings_set("paths", "vfs", U8(s_game.vfs)); changed = 1; }
     if (!hdd0 || !*hdd0) { ps3_settings_set("paths", "hdd0", U8(s_game.hdd0)); changed = 1; }
-    if (!elf || !*elf || GetFileAttributesA(elf) == INVALID_FILE_ATTRIBUTES) {
-        wchar_t p[GAME_PATH_MAX + 32];
-        swprintf(p, sizeof p / sizeof p[0], L"%ls\\USRDIR\\GOWA.elf", s_game.link_vfs);
-        ps3_settings_set("paths", "elf", U8(p));
-        changed = 1;
-    }
+    if (elf_path_fill()) changed = 1;
     if (changed) ps3_settings_save(NULL);
 }
 
@@ -4242,15 +4256,11 @@ static void prepare_end(void)
     s_prep.thread = NULL;
 }
 
-static void prepare_done(void)
+static int pick_file(const wchar_t* title, const wchar_t* kind, const wchar_t* spec, wchar_t* out, size_t n);
+
+/* GOWA.elf is there: the game can be built, or played. */
+static void prepare_ready(void)
 {
-    prepare_end();
-    KillTimer(s_main, 2);
-    s_prep.download = 0;
-    if (!s_prep.ok) {
-        toast_bad(s_prep.progress.stop ? "Stopped" : "The game could not be prepared");
-        return;
-    }
     game_paths_fill();
     game_refresh();
 #ifdef PORT_GAME_MODULE
@@ -4260,6 +4270,40 @@ static void prepare_done(void)
     }
 #endif
     toast("Game ready");
+}
+
+static void prepare_done(void)
+{
+    prepare_end();
+    KillTimer(s_main, 2);
+    s_prep.download = 0;
+    if (!s_prep.ok) {
+        toast_bad(s_prep.progress.stop ? "Stopped" : "The game could not be prepared");
+        return;
+    }
+    prepare_ready();
+}
+
+/* A GOWA.elf the player decrypted: checked, then kept where the decrypting here leaves its own. */
+static void prepare_own_elf(void)
+{
+    wchar_t from[GAME_PATH_MAX] = L"", to[GAME_PATH_MAX + 16], part[GAME_PATH_MAX + 32];
+    if (s_prep.thread || !pick_file(L"Choose GOWA.elf", L"GOWA.elf", L"*.elf", from, GAME_PATH_MAX)) return;
+    if (!game_elf_ok(from)) {
+        swprintf(s_prep.err, 320, L"%ls", TW(L"Not GOWA.elf 1.12: decrypt GOWA.SELF of the update, not EBOOT.BIN"));
+        toast_bad("Not the game's GOWA.elf");
+        return;
+    }
+    s_prep.err[0] = 0;
+    data_file(to, sizeof to / sizeof to[0], L"GOWA.elf");
+    swprintf(part, sizeof part / sizeof part[0], L"%ls.part", to);
+    if (_wcsicmp(from, to) && (!CopyFileW(from, part, FALSE) || !MoveFileExW(part, to, MOVEFILE_REPLACE_EXISTING))) {
+        DeleteFileW(part);
+        swprintf(s_prep.err, 320, L"%ls", TW(L"Could not keep GOWA.elf"));
+        toast_bad("The game could not be prepared");
+        return;
+    }
+    prepare_ready();
 }
 
 /* What the search came to. */
@@ -4275,7 +4319,15 @@ static void find_done(void)
     static const char* const states[] = { "none", "another release", "incomplete", "not decrypted", "another build", "ok" };
     printf("[find] %s: %s %s, %ls%ls%ls\n", states[b.state], b.title_id[0] ? b.title_id : "-",
            b.app_ver[0] ? b.app_ver : "-", b.dir[0] ? b.dir : L"-", b.update[0] ? L", update " : L"", b.update);
-    if (b.state >= GAME_NO_ELF && (picked || game_rank(&b) >= game_rank(&s_game.g))) {
+    wchar_t why[GAME_PATH_MAX + 64];
+    if (!picked && s_game.g.state >= GAME_NO_ELF && game_rank(&b) == game_rank(&s_game.g) &&
+        (!game_link_possible(s_game.link_vfs, b.dir, why, sizeof why / sizeof why[0]) ||
+         (b.disc && b.update[0] && !strcmp(b.title_id, s_game.g.title_id) &&
+          !game_link_possible(s_game.link_hdd0, b.update, why, sizeof why / sizeof why[0])))) {
+        /* Folders the player set in [paths] by hand: as good as what was found, and not links to lead elsewhere. */
+        toast("No better copy found");
+        prepare_begin();
+    } else if (b.state >= GAME_NO_ELF && (picked || game_rank(&b) >= game_rank(&s_game.g))) {
         if (game_use(b)) {
             toast(b.state == GAME_OK ? "Game found" : "Game folder set");
             prepare_begin();
@@ -5196,6 +5248,7 @@ static void act(int id)
         case H_PICK_RAP:
             if (pick_file(L"The game's license file", L"License file (*.rap)", L"*.rap", s_prep.rap, GAME_PATH_MAX)) prepare_begin();
             break;
+        case H_PICK_ELF: prepare_own_elf(); break;
         case H_PREP_RETRY: prepare_begin(); break;
         case H_PREP_STOP: if (s_prep.thread) game_progress_stop(&s_prep.progress); break;
 #ifdef PORT_GAME_MODULE
