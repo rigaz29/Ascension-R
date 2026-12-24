@@ -94,6 +94,8 @@
     {"addr": "0x000A2954", "fn": "gowa_level_unload",
      "note": "func_000A28C0, a player letting go of a level that is unloaded, about to call func_002A7F6C: r3 the move state (issue #101)"},
     {"addr": "0x000A295C", "fn": "gowa_level_unload",
-     "note": "the same after the call: r3 0 when tracks of the level were dropped, which stops all the player's animations"}
+     "note": "the same after the call: r3 0 when tracks of the level were dropped, which stops all the player's animations"},
+    {"addr": "0x00419010", "fn": "gowa_boot_screens",
+     "note": "func_00418E98, the list of screens before the opening movie (INTRO/BOOT_<id>.TXT) read: r3 its first word, 0 for none"}
   ]
 }

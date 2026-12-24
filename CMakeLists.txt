@@ -303,6 +303,7 @@ add_executable(${PROJECT_NAME}
     port/vram_guard.cpp
     port/sound_fix.cpp
     port/level_unload.cpp
+    port/boot_screens.cpp
     port/patches.cpp
     port/ultrawide.cpp
     port/photo_camera.cpp
