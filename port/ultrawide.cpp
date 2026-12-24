@@ -55,11 +55,16 @@ static double now_s(void) { return (double)clock() / CLOCKS_PER_SEC; }
 static double s_ctrl_last = -10.0;   /* when the camera controller last ran */
 static uint32_t s_play_lens;         /* the lens object of the cameras of play */
 
+/* In play the camera controller runs, or, in the rooms with a camera of their own, Kratos is there and not driven by a
+ * scene. The scenes that tell a story in the level itself (the illusion of chapter 16) do not drive him: there both
+ * the ground under him and his limbs' animation are let go of (issue #99). */
 extern "C" int gowa_in_play(void)
 {
-    static const uint32_t CREATURE_DRIVEN = 0x254;
+    static const uint32_t CREATURE_DRIVEN = 0x254, CREATURE_GROUND = 0x143C, CREATURE_LIMBS = 0x18C8;
     const uint32_t hero = gowa_hero();
-    return hero && (!vm_read32(hero + CREATURE_DRIVEN) || now_s() - s_ctrl_last < 0.15);
+    if (!hero) return 0;
+    if (now_s() - s_ctrl_last < 0.15) return 1;
+    return !vm_read32(hero + CREATURE_DRIVEN) && (vm_read32(hero + CREATURE_GROUND) || vm_read32(hero + CREATURE_LIMBS));
 }
 
 extern "C" int gowa_is_play_camera(uint32_t cam) { return s_play_lens && vm_read32(cam + 0x47C) == s_play_lens; }

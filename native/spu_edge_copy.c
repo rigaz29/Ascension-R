@@ -7,10 +7,14 @@
  * (chapter 16): the title has two whole copies of Kratos in one place, the second in the glow of the restore
  * material, and the second's counts are all 0. Drawn every time, it made him white.
  *
- * A lit skinned job whose output has attribute 20 (the restore and decay materials) hands its report over with the
+ * A lit job whose output has attribute 20 (the restore and decay materials) hands its report over with the
  * mesh's vertex stream and what the stream holds, the same for the copies (cellGcm_zpass_expect). The report reads 0
  * only when this copy's last counts were 0 and another copy's were not, or when that was so 30 times before and this
  * copy was not seen since (docs/notes/2026-12-22-white-kratos-unlocked.md). Everything else keeps "visible".
+ *
+ * Kratos's eyes hang on a bone and are not skinned. What is not skinned is often a thing that stands in many places,
+ * so it is not matched with others of its shape: it is left out only as a part of a copy that is known, by where its
+ * stream lies (gcm_zx_in_layer; docs/notes/2026-12-24-light-shafts-and-eyes.md).
  *
  * GOWA_EDGE_COPY=0: off.
  */
@@ -58,7 +62,8 @@ void edge_copy_job(const spu_context* ctx)
     uint32_t a = ec_be32(ls + 0x10918) == 0x11000 ? 0x1D000 : 0x11000, stream = 0;
     const uint8_t* const lst = ls + a + 0xC000 - 176;                             /* 22 of size, address */
     const uint32_t vtx = ec_be32(lst + 8 * 11 + 4), bytes = ec_be32(lst + 8 * 11) & 0x7FFFFFFF;
-    if (!(ec_be32(lst + 8 * 6) & 0x7FFFFFFF) || !vtx) return;                     /* not skinned */
+    const int skinned = (ec_be32(lst + 8 * 6) & 0x7FFFFFFF) != 0;
+    if (!vtx) return;
     uint32_t size = 0;
     for (int i = 0; i <= 16; i++) {                                               /* to the output's format */
         a += (size + 15) & ~15u;
@@ -67,5 +72,7 @@ void edge_copy_job(const spu_context* ctx)
         if (i == 11) stream = a;
     }
     if (size < 16 || a + size > 0x29000 || !ec_attr20(ls + a, size)) return;
-    cellGcm_zpass_expect(report, vtx, ec_shape(ls + stream, bytes));
+    uint32_t shape = ec_shape(ls + stream, bytes);
+    if (!skinned) shape = (shape ^ vtx * 2654435761u) | 1u;                       /* its own: no other has it */
+    cellGcm_zpass_expect(report, vtx, shape);
 }
