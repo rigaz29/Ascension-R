@@ -36,6 +36,7 @@ int ej_read(const spu_context* ctx, ej_view* v, uint32_t base);
 /* A model's second copy (spu_edge_copy.c): its last counts, where the new one is still out. At the job's start. */
 void edge_copy_job(const spu_context* ctx);
 int cellGcm_zpass_expect(uint32_t report_ea, uint32_t key, uint32_t shape);
+int cellGcm_zpass_hidden(uint32_t report_ea, uint32_t key);
 
 /* A mod's proportions (spu_edge_prop.c): a skinned job's palette pieces made anew, at its start. */
 void edge_prop_job(spu_context* ctx);

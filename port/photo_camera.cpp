@@ -201,12 +201,47 @@ extern "C" void gowa_photo_step(ppu_context*, uint32_t)
     write_f(TIME_SCALE, 0.0f);
 }
 
+/* graphics.skip_hidden. The view in play goes on from frame to frame or it cuts: the meshes left out by their last counts go by that
+ * (cellGcm_zpass_hidden). Not in play, a cinematic for one, there is no word of it, and nothing is left out. */
+extern "C" void cellGcm_zpass_view(int cut);
+static void tell_view(uint32_t cam)
+{
+    static struct { uint32_t cam; float back[3], pos[3]; } seen[4];
+    static int next, s_skip_hidden = -1;
+    if (s_skip_hidden < 0) s_skip_hidden = ps3_settings_bool("graphics", "skip_hidden", "GOWA_SKIP_HIDDEN", 0);
+    if (!s_skip_hidden || !gowa_in_play()) return;
+    float back[3], pos[3];
+    for (int i = 0; i < 3; i++) {
+        back[i] = read_f(cam + 0x170 + 4 * i);
+        pos[i] = read_f(cam + 0x180 + 4 * i);
+    }
+    int k = 0, cut = 1;
+    while (k < 4 && seen[k].cam != cam) k++;
+    if (k < 4) {
+        float turn = 0.0f, way = 0.0f;
+        for (int i = 0; i < 3; i++) {
+            turn += back[i] * seen[k].back[i];
+            way += (pos[i] - seen[k].pos[i]) * (pos[i] - seen[k].pos[i]);
+        }
+        cut = !(turn > 0.99f && way < 2.25f);   /* 8 degrees, 1.5 m */
+    } else {
+        k = next;
+        next = (next + 1) & 3;
+        seen[k].cam = cam;
+    }
+    for (int i = 0; i < 3; i++) { seen[k].back[i] = back[i]; seen[k].pos[i] = pos[i]; }
+    cellGcm_zpass_view(cut);
+}
+
 /* func_003B0F60: r31 the camera, r26 the same for its first eye; v28 to v30 hold the rows of its axes. */
 extern "C" void gowa_photo_place(ppu_context* ctx, uint32_t)
 {
-    if (!s_on) return;
     const uint32_t cam = (uint32_t)ctx->gpr[31];
     if ((uint32_t)ctx->gpr[26] != cam || !gowa_is_play_camera(cam)) return;
+    if (!s_on) {
+        tell_view(cam);
+        return;
+    }
     float w[16];
     if (!s_placed) {   /* from where the title's own camera is */
         for (int i = 0; i < 16; i++) w[i] = read_f(cam + 0x150 + 4 * i);

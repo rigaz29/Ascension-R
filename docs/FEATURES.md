@@ -105,6 +105,11 @@ Each frame is recorded once the GPU has drawn the one before. **Next frame besid
 Unlocked, on an i5-12400F and an RX 6700 XT, and nothing where the GPU alone is the limit. Off with frame generation.
 The [note](notes/2026-12-23-gpu-overlap.md) has what it takes and what was checked.
 
+The game asks the GPU which objects are hidden behind others, and the answers come too late here to leave them out.
+**Leave out hidden objects** in the Graphics tab (`graphics.skip_hidden = on`, off by default) goes by the answers of a
+moment ago: 18 to 26 frames a second in the Grotto's cave at a field of view of 140%. A piece of the level can be missing
+for a frame now and then, which is why it is off ([note](notes/2026-12-24-grotto-frame-rate.md)).
+
 ## Older CPUs
 
 On a CPU with AVX and without AVX2 and FMA3 (Intel's 2nd and 3rd generation Core, AMD FX) the launcher builds the game's

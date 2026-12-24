@@ -70,11 +70,17 @@ static double read_float(uint64_t addr)
 static const uint32_t PLAYER_GLOBALS[] = { 0x009BC3D0, 0x009C1830 };
 static const uint32_t CREATURE_POSITION = 0x40;
 
+/* Not VirtualQuery: it goes through the whole region after the address, half a millisecond in the guest's heap, and
+ * gowa_in_play asks for each camera of a frame. */
 static int is_there(uint32_t addr, uint32_t bytes)
 {
-    MEMORY_BASIC_INFORMATION mi;
-    if (!VirtualQuery(vm_base + addr, &mi, sizeof mi) || mi.State != MEM_COMMIT) return 0;
-    return (uint8_t*)mi.BaseAddress + mi.RegionSize >= vm_base + (uint64_t)addr + bytes;
+    const uint64_t end = (uint64_t)addr + bytes;
+    for (uint64_t at = addr; at < end; at = (at | 0xFFFu) + 1u) {
+        uint8_t v;
+        SIZE_T n = 0;
+        if (!ReadProcessMemory(GetCurrentProcess(), vm_base + at, &v, 1, &n) || n != 1) return 0;
+    }
+    return 1;
 }
 
 extern "C" uint32_t gowa_hero(void)

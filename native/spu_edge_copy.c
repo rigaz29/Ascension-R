@@ -50,29 +50,48 @@ static uint32_t ec_shape(const uint8_t* p, uint32_t size)
     return (uint32_t)h ? (uint32_t)h : 1u;
 }
 
-void edge_copy_job(const spu_context* ctx)
+/*
+ * graphics.skip_hidden (off by default: port/photo_camera.cpp says when it holds): the rest of the meshes with a report
+ * are left out while their last counts were all 0 (cellGcm_zpass_hidden, which has the terms). In the Grotto's cave 85
+ * to 95% of the counts are 0, 1,700 a frame, and few are back in time: the jobs work out, light and draw all of it
+ * (issue #100, docs/notes/2026-12-24-grotto-frame-rate.md). The mesh goes by its vertex stream's address.
+ */
+static void hidden_job(const uint8_t* ls, uint32_t report)
+{
+    const uint32_t a = ec_be32(ls + 0x10918) == 0x11000 ? 0x1D000 : 0x11000;
+    cellGcm_zpass_hidden(report, ec_be32(ls + a + 0xC000 - 176 + 8 * 11 + 4));
+}
+
+/* 1: the report was made to read 0. */
+static int copy_job(const uint8_t* ls, uint32_t report)
 {
     static int on = -1;
     if (on < 0) { const char* e = getenv("GOWA_EDGE_COPY"); on = !(e && e[0] == '0'); }
-    if (!on) return;
-    const uint8_t* const ls = ctx->ls;
-    const uint32_t kind = ec_be32(ls + 0xC00 + 4 * 19), report = ec_be32(ls + 0xC00 + 4 * 22) & ~15u;
-    if (!report || (kind != 0x3204520C && kind != 0x3200520C)) return;            /* no report, not lit */
+    if (!on) return 0;
+    const uint32_t kind = ec_be32(ls + 0xC00 + 4 * 19);
+    if (kind != 0x3204520C && kind != 0x3200520C) return 0;                       /* not lit */
     /* The input set where the job takes it from, slot by slot: ej_read turns these jobs' segment header down. */
     uint32_t a = ec_be32(ls + 0x10918) == 0x11000 ? 0x1D000 : 0x11000, stream = 0;
     const uint8_t* const lst = ls + a + 0xC000 - 176;                             /* 22 of size, address */
     const uint32_t vtx = ec_be32(lst + 8 * 11 + 4), bytes = ec_be32(lst + 8 * 11) & 0x7FFFFFFF;
     const int skinned = (ec_be32(lst + 8 * 6) & 0x7FFFFFFF) != 0;
-    if (!vtx) return;
+    if (!vtx) return 0;
     uint32_t size = 0;
     for (int i = 0; i <= 16; i++) {                                               /* to the output's format */
         a += (size + 15) & ~15u;
         size = ec_be32(lst + 8 * i) & 0x7FFFFFFF;
-        if (size > 0x4000) return;
+        if (size > 0x4000) return 0;
         if (i == 11) stream = a;
     }
-    if (size < 16 || a + size > 0x29000 || !ec_attr20(ls + a, size)) return;
+    if (size < 16 || a + size > 0x29000 || !ec_attr20(ls + a, size)) return 0;
     uint32_t shape = ec_shape(ls + stream, bytes);
     if (!skinned) shape = (shape ^ vtx * 2654435761u) | 1u;                       /* its own: no other has it */
-    cellGcm_zpass_expect(report, vtx, shape);
+    return cellGcm_zpass_expect(report, vtx, shape);
+}
+
+void edge_copy_job(const spu_context* ctx)
+{
+    const uint8_t* const ls = ctx->ls;
+    const uint32_t report = ec_be32(ls + 0xC00 + 4 * 22) & ~15u;
+    if (report && !copy_job(ls, report)) hidden_job(ls, report);
 }
