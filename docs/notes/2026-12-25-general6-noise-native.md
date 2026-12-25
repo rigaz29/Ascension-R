@@ -49,7 +49,7 @@ General6 there: 104-108% of a core -> 39-44%.
 
 ## What is left in the cavern
 
-The workers are still full. EDGE takes 3 x 90% of a core, RenderJobs 97%, General6 52%, the three RenJobSets about 90%
+The workers are still full. EDGE takes 3 x 90% of a core, RenderJobs 97%, General6 52%, the four RenJobSets about 100%
 together, and no function is above 3% of the samples.
 
 ## Tried and dropped
