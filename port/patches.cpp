@@ -78,15 +78,19 @@ extern "C" void gowa_title_patches_apply(void)
     for (const gowa_title_patch* p = k_title_patches; p->id; p++) {
         if (!patch_wanted(p))
             continue;
-        /* Frame generation and the upscaler take what moves from the blur's draws. In the frame
-         * order without MLAA, which they need (mlaa_path_off), the blur itself never reaches the
-         * picture; without it FSR stays off (main.cpp). */
+        /* Frame generation and the upscalers (AMD FSR, NVIDIA DLSS) take what moves from the
+         * blur's draws. In the frame order without MLAA, which they need (mlaa_path_off), the blur
+         * itself never reaches the picture; without it FSR stays off (main.cpp). */
         const char* fg = ps3_settings_str("graphics", "frame_generation", "D3D12_FRAME_GENERATION", "off");
+        const char* sc = ps3_settings_str("graphics", "scaling", NULL, "bilinear");
+        const int fg_on = fg && (ps3_settings_ieq(fg, "on") || ps3_settings_ieq(fg, "anr") ||
+                                 ps3_settings_ieq(fg, "dlss"));
+        const int dlss_up = sc && ps3_settings_ieq(sc, "dlss");
         if (!strcmp(p->id, "disable_motion_blur") && gowa_title_patch_wanted("mlaa_path_off") &&
-            (ps3_settings_ieq(fg, "on") || ps3_settings_ieq(fg, "anr") || ps3_settings_ieq(fg, "dlss") ||
-             ps3_settings_ieq(ps3_settings_str("graphics", "scaling", NULL, "bilinear"), "fsr3")) &&
+            (fg_on || (sc && ps3_settings_ieq(sc, "fsr3")) || dlss_up) &&
             ps3_settings_bool("graphics", "frame_generation_objects", "D3D12_FG_OBJECTS", 1)) {
-            fprintf(stderr, "[patches] %s: left off for FSR's motion\n", p->name);
+            fprintf(stderr, "[patches] %s: left off for %s motion\n", p->name,
+                    dlss_up && !fg_on ? "DLSS's" : "FSR's");
             continue;
         }
         const int self = (int)(p - k_title_patches);
