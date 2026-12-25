@@ -11,6 +11,9 @@ default in a replay and a capture; 2 the check). Replay of `logs/jobcap6` in eac
 
 **And since then, 2026-11-06:** the pixel loop runs one pass in 16: see [the cells](#the-cells).
 
+**2026-12-25:** option B after all: levels like the Grotto do set the scale, and the noise is
+[native code](2026-12-25-general6-noise-native.md) now.
+
 **The result:** no native code is needed. In the levels the game sets the noise's scale to zero, so
 every call computes the noise at (0, 0, 0, 0) and gets 0. A test of the four arguments at the
 routine's entry is the whole fix, and it is exact.

@@ -51,6 +51,8 @@ was 7 or more for a third of them. Two more host workers of its own (`SPURS_LANE
 made it worse, 26.73 flips a second against 30.3, and the time on two to six workers barely moved. What is left is the
 noise's own cost.
 
+**Since then, 2026-12-25:** the noise is [native code](2026-12-25-general6-noise-native.md).
+
 ## Not done
 
 - A native noise (the chain `0x4930`, `0x4AB0`, `0x4E9C`, `0x4F00`, four lanes as the SPU's): it has to give the SPU's
