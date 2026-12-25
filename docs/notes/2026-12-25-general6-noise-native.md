@@ -43,6 +43,15 @@ The reporter's input from the checkpoint to the cavern, flips a second, two runs
 A run plays the input by time, so the two sides are not at the same spot to the second; the first and last rows
 stand still or nearly so. General6 on the way in: 196-264% of a core -> 52-143%.
 
+The hall of the Trial of Archimedes (chapter 28), standing still, two runs a side in turns, with "Next frame beside the
+GPU": 36.3 and 34.8 -> 41.3 and 39.2 flips a second, +13%. With the noise left out completely it was +14%.
+General6 there: 104-108% of a core -> 39-44%.
+
+## What is left in the cavern
+
+The workers are still full. EDGE takes 3 x 90% of a core, RenderJobs 97%, General6 52%, the three RenJobSets about 90%
+together, and no function is above 3% of the samples.
+
 ## Tried and dropped
 
 - More SPURS workers than the PS3 has SPUs (each as a second worker of an SPU number, for another workload): the game
