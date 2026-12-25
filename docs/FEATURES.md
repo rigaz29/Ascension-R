@@ -16,6 +16,9 @@ put `GOWA.elf` beside it, or pick it with **Choose GOWA.elf…** in the System t
 disc and its update can be in any folders: Browse links to them, or set them in the settings, `[paths] vfs` the folder that holds
 `PS3_GAME` and `hdd0` the one that holds `game\<title id>`; the saves then go in that `hdd0` folder too.
 
+The game goes straight to its opening movie: the copyright notice, the Sony and Santa Monica logos and the online terms
+before it, some 30 s, are left out (`GOWA_BOOT_SCREENS=1` shows them).
+
 The launcher shows the game's folder in its System tab. Browse picks another one, and Auto detect looks for the game
 on every disk; it starts by itself when the game is not where the settings say.
 

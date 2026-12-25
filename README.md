@@ -64,7 +64,10 @@ problems further in.
   depth of field at the internal resolution, ambient occlusion, a field of view from 80% to 140% of the game's in play,
   debanding, CAS sharpening, colour vibrance and contrast, and NVIDIA Reflex in beta.
 - **Display:** windowed or borderless, ultrawide with its window sizes, HDR10 with its peak brightness and paper white,
-  VSync, a frame rate cap (20 or 30, or past 60: 120, 144 or Unlocked, experimental), and the frame rate on screen.
+  VSync, a frame rate cap (20 or 30, or past 60: 120, 144 or Unlocked, experimental), and the frame rate on screen. The
+  game goes straight to its opening movie, without the logos and notices before it.
+- **Menu over the game:** F1 or L3 held opens the cheats and the settings that can change while you play.
+- **Photo camera (experimental):** stops the world and flies around it, with F8 or R3 held. Off at first.
 - **Shaders:** a compressed cache, pipelines built before the title, every vertex shader built before the first start
   of each version, on an 8-bit screen with music of its own, and the pixel shaders of the game's files built ahead from
   the launcher (Build all shaders now). The graphics driver's own cache is filled before play too.
@@ -74,7 +77,7 @@ problems further in.
 - **Controls:** a controller or keyboard and mouse. Xbox and other XInput pads, and through SDL3 the DualShock 4, the
   DualSense, Switch controllers and many others; stick dead zone, confirm button, vibration and controller API settings.
   The button icons in the game are those of what you play with: Xbox, PlayStation, Nintendo or the keys of the
-  keyboard, changing as you play. Skipping the opening intro comes as an optional mod in the download.
+  keyboard, changing as you play.
 - **Multiplayer (beta):** the game's online modes, from the launcher's Multiplayer tab. Auto finds other Ascension-R
   players by itself, as torrent clients find their peers (the BitTorrent DHT and the local network), with no server;
   Host and Join let one PC host its friends. The router is asked to open the port (UPnP), and two players who cannot
@@ -96,6 +99,8 @@ problems further in.
 
 The [releases page](https://github.com/rigaz29/Ascension-R/releases) has the Kit: a zip of the program without the game's code.
 Its launcher finds your copy of the game, decrypts it with RPCS3 and builds the game's code on your PC, once, in about ten minutes.
+If you have decrypted the game's `GOWA.SELF` yourself, RPCS3 is not needed: **Choose GOWA.elf** in the System tab takes yours
+([details](docs/FEATURES.md#game-folder-shaders-logs-and-recordings)).
 There is nothing else to install: the Kit brings its own Python and LLVM. Each release's notes have the steps.
 
 [RecompLauncher](https://recomplauncher.com/game/ascension-r) installs and updates the same Kit, and shows the settings on
@@ -159,7 +164,7 @@ Open `build\Ascension-R.exe`. The launcher checks the game's folder and your set
 
 The first start of each version builds the game's vertex shaders before the game begins, on a screen of its own: a
 minute or two the first time, seconds after an update. Then the same screen builds the pixel shaders of the game's
-files, some 7 minutes on six cores the first time: **Enter** or a controller's **Start** leaves the rest for the next
+files that the game draws with, two to three minutes on six cores the first time: **Enter** or a controller's **Start** leaves the rest for the next
 start, or for **Build all shaders now** in the launcher's sidebar (Build on the Play tab). The few it cannot build come
 the first time they are needed. Last, the graphics driver compiles the vertex shaders for your GPU, under a minute on six
 cores and again after a driver update (**Prepare the graphics driver**, in the Graphics tab: off, or the pixel shaders
@@ -225,7 +230,8 @@ No. It came out on PlayStation 3 only. Ascension-R is an unofficial fan project,
 ### How is this different from playing on RPCS3?
 
 RPCS3 emulates the PS3 and runs the game's code as it goes. Ascension-R translates that code to native x86-64 code ahead of time,
-on your PC, and draws with Direct3D 12, so no emulator runs while you play. RPCS3 is used only to decrypt your copy.
+on your PC, and draws with Direct3D 12, so no emulator runs while you play. RPCS3 is used only to decrypt your copy,
+and not at all if you bring your own decrypted `GOWA.elf`.
 
 ### Do I need to own the game?
 
