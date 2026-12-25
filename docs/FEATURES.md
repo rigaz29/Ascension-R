@@ -352,6 +352,9 @@ FSR's place, from the same jitter, depth and motion, on GeForce RTX and other NV
 which shook with the upscaler's jitter (with AMD FSR too), keeps still since. The [note](notes/2026-11-23-dlss.md) has
 what was checked here.
 
+- It takes what moves from the title's motion blur draws, as AMD FSR does, so Disable Motion Blur is left off with it
+  (since 2026-12-26; before, DLSS alone had the camera's motion only). `graphics.frame_generation_objects = off` goes
+  back to that.
 - The build fetches NVIDIA's NGX SDK (DLSS SDK 310.9.16) into the build folder; nothing of NVIDIA's is in this repository
   or the download. Picked without the DLL, the launcher asks, and with the player's yes downloads `nvngx_dlss.dll`
   310.9.16 (59 MB) from NVIDIA's own DLSS repository on GitHub, checks its size, SHA-256 and NVIDIA's signature, and puts
