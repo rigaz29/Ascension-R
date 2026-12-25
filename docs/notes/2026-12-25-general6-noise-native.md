@@ -47,6 +47,23 @@ The hall of the Trial of Archimedes (chapter 28), standing still, two runs a sid
 GPU": 36.3 and 34.8 -> 41.3 and 39.2 flips a second, +13%. With the noise left out completely it was +14%.
 General6 there: 104-108% of a core -> 39-44%.
 
+## Which levels have it
+
+The noise belongs to the game's layered fog. Its settings are `SCR_LayeredFog` records (276 bytes) in the levels' WADs,
+the scale in the three floats at `+0xE4`: the menu's record, `shellTSFog`, holds the 9.9, 5.1, 1.5 seen at run time.
+All 134 records of the disc and its updates, by the scale:
+
+| | WADs with a fog | with the noise on in one or more |
+|---|---|---|
+| the story's levels | 48 | 29 |
+| multiplayer | 15 | 9 |
+| the menu, the upgrade screen | 2 | 2 |
+
+By archive: FURY 5 of 8, CYN 8 of 12, HECA 5 of 11, PHI (Delphi) 2 of 2, CRTN (the Grotto is its CYNUW) 5 of 9, HRTN 2
+of 4, LAN 2 of 2. The first level's (HECA100SKY) are all off. A WAD can hold fogs of both kinds, and the game picks one
+by place, so this says where the noise can run, not for how long. Only the Grotto and the Trial of Archimedes were
+measured.
+
 ## What is left in the cavern
 
 The workers are still full. EDGE takes 3 x 90% of a core, RenderJobs 97%, General6 52%, the four RenJobSets about 100%
