@@ -92,6 +92,8 @@ int main(void)
         if (it & 1) b = _mm256_blendv_epi8(a, b, c);
         TWO(and_si256); TWO(or_si256); TWO(xor_si256); TWO(andnot_si256);
         TWO(add_epi32); TWO(sub_epi32); TWO(add_epi64); TWO(sub_epi64); TWO(mullo_epi32); TWO(mul_epu32); TWO(max_epu32);
+        TWO(min_epu32); TWO(packs_epi32); SAME("abs_epi32", p_mm256_abs_epi32(a), _mm256_abs_epi32(a)); BY(srai_epi32, 11);
+        BY(permute4x64_epi64, 0xD8); BY(permute4x64_epi64, 0x1B);
         TWO(cmpeq_epi8); TWO(cmpeq_epi32); TWO(cmpeq_epi64); TWO(cmpgt_epi32); TWO(cmpgt_epi64); TWO(shuffle_epi8);
         TWO(unpacklo_epi32); TWO(unpackhi_epi32); TWO(unpacklo_epi64); TWO(unpackhi_epi64);
         BY(slli_epi16, 3); BY(srli_epi16, 4); BY(slli_epi32, 5); BY(srli_epi32, 9); BY(slli_epi64, 29); BY(srli_epi64, 52);

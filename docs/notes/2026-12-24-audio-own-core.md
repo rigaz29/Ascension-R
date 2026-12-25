@@ -52,6 +52,5 @@ At its own speed here: 8% and 0.4 ms in the calm of the fight's replay.
 ## Not done
 
 - A real i7-4790: the slower CPU is imitated here, and how much slower the audio's work runs there is not known.
-- The work itself is as dear as before. Its samples are spread over some 400 lifted functions, none above 5%. The
-  largest cost of ours is loading its two job modules again and again: about 7% goes to comparing their code with what
-  was lifted, and about 9% to copying (all transfers).
+- The work itself: made a third cheaper the day after ([note](2026-12-25-audio-native.md)). The shares given here at first for
+  comparing and copying its job modules (7% and 9%) came from a biased sampler: comparing is under 2%.

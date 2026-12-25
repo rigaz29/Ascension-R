@@ -30,11 +30,12 @@ PB(and_si256, _mm256_and_ps) PB(or_si256, _mm256_or_ps) PB(xor_si256, _mm256_xor
 P2(add_epi32, _mm_add_epi32) P2(sub_epi32, _mm_sub_epi32) P2(add_epi64, _mm_add_epi64) P2(sub_epi64, _mm_sub_epi64)
 P2(cmpeq_epi8, _mm_cmpeq_epi8) P2(cmpeq_epi32, _mm_cmpeq_epi32) P2(cmpeq_epi64, _mm_cmpeq_epi64)
 P2(cmpgt_epi32, _mm_cmpgt_epi32) P2(cmpgt_epi64, _mm_cmpgt_epi64) P2(shuffle_epi8, _mm_shuffle_epi8)
-P2(max_epu32, _mm_max_epu32)
+P2(max_epu32, _mm_max_epu32) P2(min_epu32, _mm_min_epu32) P2(packs_epi32, _mm_packs_epi32)
 P2(mullo_epi32, _mm_mullo_epi32) P2(mul_epu32, _mm_mul_epu32)
 PB(unpacklo_epi32, _mm256_unpacklo_ps) PB(unpackhi_epi32, _mm256_unpackhi_ps)
 P2(unpacklo_epi64, _mm_unpacklo_epi64) P2(unpackhi_epi64, _mm_unpackhi_epi64)
 PI_ __m256i p_mm256_blendv_epi8(__m256i a, __m256i b, __m256i m) { return PJ(_mm_blendv_epi8(PLO(a), PLO(b), PLO(m)), _mm_blendv_epi8(PHI(a), PHI(b), PHI(m))); }
+PI_ __m256i p_mm256_abs_epi32(__m256i a) { return PJ(_mm_abs_epi32(PLO(a)), _mm_abs_epi32(PHI(a))); }
 PI_ int p_mm256_movemask_epi8(__m256i a)
 {
     return (int)((unsigned)_mm_movemask_epi8(PLO(a)) | ((unsigned)_mm_movemask_epi8(PHI(a)) << 16));
@@ -45,6 +46,7 @@ PI_ __m256i p_mm256_slli_epi16(__m256i a, int n) { return PJ(_mm_slli_epi16(PLO(
 PI_ __m256i p_mm256_srli_epi16(__m256i a, int n) { return PJ(_mm_srli_epi16(PLO(a), n), _mm_srli_epi16(PHI(a), n)); }
 PI_ __m256i p_mm256_slli_epi32(__m256i a, int n) { return PJ(_mm_slli_epi32(PLO(a), n), _mm_slli_epi32(PHI(a), n)); }
 PI_ __m256i p_mm256_srli_epi32(__m256i a, int n) { return PJ(_mm_srli_epi32(PLO(a), n), _mm_srli_epi32(PHI(a), n)); }
+PI_ __m256i p_mm256_srai_epi32(__m256i a, int n) { return PJ(_mm_srai_epi32(PLO(a), n), _mm_srai_epi32(PHI(a), n)); }
 PI_ __m256i p_mm256_slli_epi64(__m256i a, int n) { return PJ(_mm_slli_epi64(PLO(a), n), _mm_slli_epi64(PHI(a), n)); }
 PI_ __m256i p_mm256_srli_epi64(__m256i a, int n) { return PJ(_mm_srli_epi64(PLO(a), n), _mm_srli_epi64(PHI(a), n)); }
 #define p_mm256_slli_si256(a, n) __extension__({ const __m256i a_ = (a); PJ(_mm_slli_si128(PLO(a_), n), _mm_slli_si128(PHI(a_), n)); })
@@ -56,6 +58,12 @@ PI_ __m256i p_mm256_srli_epi64(__m256i a, int n) { return PJ(_mm_srli_epi64(PLO(
 #define p_mm256_extracti128_si256(a, n) _mm256_extractf128_si256(a, n)
 #define p_mm256_inserti128_si256(a, b, n) _mm256_insertf128_si256(a, b, n)
 #define p_mm256_permute2x128_si256(a, b, n) _mm256_permute2f128_si256(a, b, n)
+/* two quadwords from any: the pair of 64-bit lanes for each half, from the half or halves they lie in */
+#define p_mm256_permute4x64_epi64(a, n) __extension__({ const __m256d a_ = _mm256_castsi256_pd(a); \
+    const __m256d l_ = _mm256_permute2f128_pd(a_, a_, 0x00), h_ = _mm256_permute2f128_pd(a_, a_, 0x11); \
+    _mm256_castpd_si256(_mm256_blend_pd(_mm256_permute_pd(l_, ((n) & 1) | (((n) >> 1) & 2) | (((n) >> 2) & 4) | (((n) >> 3) & 8)), \
+                                        _mm256_permute_pd(h_, ((n) & 1) | (((n) >> 1) & 2) | (((n) >> 2) & 4) | (((n) >> 3) & 8)), \
+                                        (((n) >> 1) & 1) | (((n) >> 2) & 2) | (((n) >> 3) & 4) | (((n) >> 4) & 8))); })
 #define p_mm256_broadcastsi128_si256(a) __extension__({ const __m128i a_ = (a); PJ(a_, a_); })
 PI_ __m256i p_mm256_cvtepu16_epi32(__m128i a) { return PJ(_mm_cvtepu16_epi32(a), _mm_cvtepu16_epi32(_mm_srli_si128(a, 8))); }
 PI_ __m256i p_mm256_cvtepu32_epi64(__m128i a) { return PJ(_mm_cvtepu32_epi64(a), _mm_cvtepu32_epi64(_mm_srli_si128(a, 8))); }
@@ -219,6 +227,8 @@ PI_ double p_fma(double a, double b, double c)
 #ifndef __FMA__
 #define __FMA__ 1
 #endif
+#undef _mm256_abs_epi32
+#define _mm256_abs_epi32 p_mm256_abs_epi32
 #undef _mm256_add_epi32
 #define _mm256_add_epi32 p_mm256_add_epi32
 #undef _mm256_add_epi64
@@ -267,6 +277,8 @@ PI_ double p_fma(double a, double b, double c)
 #define _mm256_inserti128_si256 p_mm256_inserti128_si256
 #undef _mm256_max_epu32
 #define _mm256_max_epu32 p_mm256_max_epu32
+#undef _mm256_min_epu32
+#define _mm256_min_epu32 p_mm256_min_epu32
 #undef _mm256_movemask_epi8
 #define _mm256_movemask_epi8 p_mm256_movemask_epi8
 #undef _mm256_mul_epu32
@@ -275,8 +287,12 @@ PI_ double p_fma(double a, double b, double c)
 #define _mm256_mullo_epi32 p_mm256_mullo_epi32
 #undef _mm256_or_si256
 #define _mm256_or_si256 p_mm256_or_si256
+#undef _mm256_packs_epi32
+#define _mm256_packs_epi32 p_mm256_packs_epi32
 #undef _mm256_permute2x128_si256
 #define _mm256_permute2x128_si256 p_mm256_permute2x128_si256
+#undef _mm256_permute4x64_epi64
+#define _mm256_permute4x64_epi64 p_mm256_permute4x64_epi64
 #undef _mm256_permutevar8x32_epi32
 #define _mm256_permutevar8x32_epi32 p_mm256_permutevar8x32_epi32
 #undef _mm256_permutevar8x32_ps
@@ -297,6 +313,8 @@ PI_ double p_fma(double a, double b, double c)
 #define _mm256_slli_si256 p_mm256_slli_si256
 #undef _mm256_sllv_epi32
 #define _mm256_sllv_epi32 p_mm256_sllv_epi32
+#undef _mm256_srai_epi32
+#define _mm256_srai_epi32 p_mm256_srai_epi32
 #undef _mm256_srav_epi32
 #define _mm256_srav_epi32 p_mm256_srav_epi32
 #undef _mm256_srl_epi32

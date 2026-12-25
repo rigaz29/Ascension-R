@@ -54,7 +54,7 @@ class StandIns(unittest.TestCase):
             return r.stdout.strip()
 
     def test_the_same_as_the_cpus_own(self):
-        self.assertEqual(self.run_it(), "54 of 54 the same")
+        self.assertEqual(self.run_it(), "60 of 60 the same")
 
     def test_the_same_toward_zero(self):
         self.assertEqual(self.run_it("-DAVX_ONLY_TOWARD_ZERO"), "6 of 6 the same")

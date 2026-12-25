@@ -30,6 +30,8 @@ typedef struct {
     volatile long long calls, declined, ls_differ, reg_differ;
     volatile long printed;
     int all_regs;             /* compare all 128 registers (a leaf whose callers spill what it leaves) */
+    /* gives the native run the words the lifted one leaves without a meaning (spu_audio_mp3.c) */
+    void (*level)(const spu_context* lifted, spu_context* native);
 } edge_vstat;
 
 static int edge_verify_on(void)
@@ -92,6 +94,7 @@ static int edge_verify(spu_context* ctx, edge_vstat* st, int (*native)(spu_conte
     if (!native(copy)) {
         __atomic_add_fetch(&st->declined, 1, __ATOMIC_RELAXED);
     } else {
+        if (st->level) st->level(ctx, copy);
         const uint32_t top = copy->gpr[1]._u32[0] & (SPU_LS_SIZE - 16);
         const uint32_t low = top > st->stack_bytes ? top - st->stack_bytes : 0;
         int ls_bad = 0, reg_bad = 0;

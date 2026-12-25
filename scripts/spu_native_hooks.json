@@ -7,6 +7,29 @@
   "jobmod_1bdd67b54c3b_e7F60_spu_func_00009FB8": "gowa_g6_memset_9fb8",
   "jobmod_1bdd67b54c3b_e7F60_spu_func_0000A588": "?gowa_g6_joint_a588"
  },
+ "jobmod_3105a33a1cbe_e16A80": {
+  "jobmod_3105a33a1cbe_e16A80_spu_func_00004F30": "?gowa_audio_04F30",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_000050D0": "?gowa_audio_050D0",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_00005268": "?gowa_audio_05268",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_00019280": "?gowa_audio_19280",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_00019780": "?gowa_audio_19780",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_00019D00": "?gowa_audio_19D00",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_0001A080": "?gowa_audio_1A080",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_0001A200": "?gowa_audio_1A200",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_0001A680": "?gowa_audio_1A680",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_0001EF80": "?gowa_audio_1EF80",
+  "jobmod_3105a33a1cbe_e16A80_spu_func_0001F080": "?gowa_audio_1F080"
+ },
+ "jobmod_5bc2fdee17f4_e11A08": {
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00013A00": "?gowa_audio_13A00",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00013C80": "?gowa_audio_13C80",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00014000": "?gowa_audio_14000",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00014380": "?gowa_audio_14380",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00014D80": "?gowa_audio_14D80",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_00015400": "?gowa_audio_15400",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_0001A000": "?gowa_audio_1A000",
+  "jobmod_5bc2fdee17f4_e11A08_spu_func_0001A100": "?gowa_audio_1A100"
+ },
  "jobmod_9b03908f93a9_e77C8": {
   "jobmod_9b03908f93a9_e77C8_spu_func_0000B7C8": "gowa_edge_job_b7c8"
  },
@@ -14,6 +37,14 @@
   "jobmod_a67e549fa0ab_e41E8_spu_func_00004930": "?gowa_g6_noise_4930",
   "jobmod_a67e549fa0ab_e41E8_spu_func_000063B4": "gowa_g6_cell_63b4",
   "jobmod_a67e549fa0ab_e41E8_spu_func_00006A90": "gowa_g6_cell_6a90"
+ },
+ "jobmod_c5a3bed2f4a5_eE430": {
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00010780": "?gowa_audio_10780",
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00010B00": "?gowa_audio_10B00",
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00010D80": "?gowa_audio_10D80",
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00011100": "?gowa_audio_11100",
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00011600": "?gowa_audio_11600",
+  "jobmod_c5a3bed2f4a5_eE430_spu_func_00011B00": "?gowa_audio_11B00"
  },
  "jobmod_e8f44fbc6dbf_e6D98": {
   "jobmod_e8f44fbc6dbf_e6D98_spu_func_00005DA8": "gowa_edge_lzero_5da8",
