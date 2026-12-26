@@ -319,6 +319,86 @@ class P2P(unittest.TestCase):
         self.assertTrue(self.until(how, 15), (self.status(a), self.lines[-20:]))
         self.assertNotIn("community", self.status(a)[1])            # a community node is no player
 
+    def test_accept_after_member_left_aborts_without_partial_commit(self):
+        # If member B drops after accepting a 3-player proposal and member C then accepts, the leader must abort
+        # cleanly instead of raising KeyError after partially committing C.
+        rs = sorted((self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")), key=lambda r: r.node.id)
+        lead, b, c = rs
+        self.link(*rs)
+        sent = []
+
+        def setup():
+            # Build a 3-player proposal directly with C ordered before B so the old loop commits C before hitting B.
+            blob = mp_sam.world_blob_of(4, [b"\x00" * mp_sam.ENTRY_SEARCH] * 3)
+            lead.node.local = None
+            lead.node.proposal = {
+                "wid": 4242,
+                "members": [lead.node.id, c.node.id, b.node.id],
+                "accepted": {lead.node.id, b.node.id},
+                "mode": 4,
+                "blob": blob,
+                "players": [
+                    {"id": lead.node.id, "name": lead.node.name, "p2p": 3658, "via": None},
+                    {"id": c.node.id, "name": c.node.name, "p2p": 3660, "via": None},
+                    {"id": b.node.id, "name": b.node.name, "p2p": 3659, "via": None},
+                ],
+                "until": time.monotonic() + 10.0,
+            }
+            lead.node.lock = {"wid": 4242, "leader": lead.node.id, "until": time.monotonic() + 10.0}
+            orig_send = lead.node.send_to
+
+            def spy(peer_obj, /, **m):
+                sent.append((peer_obj.id, m.get("t"), m.get("wid")))
+                return orig_send(peer_obj, **m)
+            lead.node.send_to = spy
+            del lead.node.peers[b.node.id]
+            lead.node.on_accept(lead.node.peers[c.node.id], {"wid": 4242})
+            return lead.node.proposal, lead.node.lock
+
+        proposal, lock = lead.call(setup)
+        time.sleep(0.1)
+        self.assertIsNone(proposal)
+        self.assertIsNone(lock)
+        self.assertEqual([x for x in sent if x[1] == "commit"], [])
+        self.assertIn((c.node.id, "abort", 4242), sent)
+
+    def test_drop_aborts_active_proposal_immediately(self):
+        # When a member leaves while a proposal is waiting for answers, drop() aborts it right away.
+        rs = sorted((self.node("Player%s" % c, 3658 + i) for i, c in enumerate("ABC")), key=lambda r: r.node.id)
+        lead, b, c = rs
+        self.link(*rs)
+        sent = []
+
+        def run_case():
+            blob = mp_sam.world_blob_of(4, [b"\x00" * mp_sam.ENTRY_SEARCH] * 3)
+            lead.node.proposal = {
+                "wid": 4343,
+                "members": [lead.node.id, b.node.id, c.node.id],
+                "accepted": {lead.node.id},
+                "mode": 4,
+                "blob": blob,
+                "players": [
+                    {"id": lead.node.id, "name": lead.node.name, "p2p": 3658, "via": None},
+                    {"id": b.node.id, "name": b.node.name, "p2p": 3659, "via": None},
+                    {"id": c.node.id, "name": c.node.name, "p2p": 3660, "via": None},
+                ],
+                "until": time.monotonic() + 10.0,
+            }
+            lead.node.lock = {"wid": 4343, "leader": lead.node.id, "until": time.monotonic() + 10.0}
+            orig_send = lead.node.send_to
+
+            def spy(peer_obj, /, **m):
+                sent.append((peer_obj.id, m.get("t"), m.get("wid")))
+                return orig_send(peer_obj, **m)
+            lead.node.send_to = spy
+            lead.node.drop(lead.node.peers[b.node.id], "left")
+            return lead.node.proposal, lead.node.lock
+
+        proposal, lock = lead.call(run_case)
+        self.assertIsNone(proposal)
+        self.assertIsNone(lock)
+        self.assertIn((c.node.id, "abort", 4343), sent)
+
     def test_the_signaling_port_when_udp_cannot_have_it(self):
         # The number the signaling server's TCP got, refused to UDP (Windows keeps ranges of ports by protocol): the
         # node takes another for both, and the game is welcomed there.

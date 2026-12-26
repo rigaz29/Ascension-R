@@ -585,6 +585,8 @@ class Node:
                 for q in self.peers.values():
                     if q.via is old:
                         q.via = p
+                if self.proposal and old.id in self.proposal["members"]:
+                    self.abort("%s started again before the world started" % (old.name or old.id[:8]))
         if via is None:
             if p.via is not None:
                 self.log("node %s (%s) reached at %s:%d itself" % ((nid[:8], p.name) + addr))
@@ -828,6 +830,8 @@ class Node:
             return
         self.log("node %s (%s) %s" % (p.id[:8], p.name, why))
         del self.peers[p.id]
+        if self.proposal and p.id in self.proposal["members"]:
+            self.abort("%s left before the world started" % (p.name or p.id[:8]))
         for q in list(self.peers.values()):
             if q.via is p:
                 other = self.way_to(q.id)
@@ -1062,10 +1066,15 @@ class Node:
             return
         pr["accepted"].add(p.id)
         if len(pr["accepted"]) == len(pr["members"]):
+            if any(nid not in self.peers for nid in pr["members"][1:]):
+                self.abort("a node left before the world started")
+                return
             loop = asyncio.get_running_loop()
+            wid = pr["wid"]
             for nid in pr["members"][1:]:      # three times: a node that misses it plays a world of its own
                 for k in range(3):
-                    loop.call_later(0.2 * k, lambda q=self.peers[nid]: self.send_to(q, t="commit", wid=pr["wid"]))
+                    loop.call_later(0.2 * k, lambda nid=nid, wid=wid: (
+                        self.send_to(self.peers[nid], t="commit", wid=wid) if nid in self.peers else None))
             self.proposal = None
             self.enter_world(pr["wid"], pr["blob"], pr["players"], pr["mode"])
 
