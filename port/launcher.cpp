@@ -883,7 +883,7 @@ static struct {
 } s_prep;
 
 /* Build all shaders now (pb_start, below clear_shaders): the pixel shaders' build as a process of its own. */
-enum { WM_PREBUILD = WM_APP + 31, WM_ANR = WM_APP + 32, WM_DLSS = WM_APP + 34 };
+enum { WM_PREBUILD = WM_APP + 31, WM_ANR = WM_APP + 32, WM_DLSS = WM_APP + 34, WM_UPDATE_DL = WM_APP + 35 };
 static struct {
     HANDLE proc, out, job, reader;
     volatile LONG running, done, total;
@@ -2398,7 +2398,7 @@ enum {
     H_NAV = 1000, H_SEG = 2000, H_SW = 5000, H_DD = 6000, H_PSW = 7000, H_PRESET = 7500, H_TXT = 7700,
     H_PLAY = 8000, H_SAVE, H_DEFAULTS, H_QUIT, H_KEYS, H_SAVES, H_SHADERS, H_GAME_BROWSE, H_GAME_AUTO, H_REPORT,
     H_PICK_RPCS3, H_GET_RPCS3, H_PICK_RAP, H_PICK_ELF, H_PREP_RETRY, H_PREP_STOP, H_KB_OK, H_KB_CANCEL, H_KB_DEFAULTS,
-    H_UPDATE_OPEN, H_UPDATE_CLOSE, H_PREBUILD, H_MODS_OPEN, H_ANR_ZIP, H_ANR_STOP, H_DLSS_GET, H_DLSS_STOP, H_SUPPORT,
+    H_UPDATE_OPEN, H_UPDATE_CLOSE, H_UPDATE_APPLY, H_UPDATE_STOP, H_PREBUILD, H_MODS_OPEN, H_ANR_ZIP, H_ANR_STOP, H_DLSS_GET, H_DLSS_STOP, H_SUPPORT,
 #ifdef PORT_GAME_MODULE
     H_KIT_BUILD, H_KIT_STOP, H_KIT_LOG,
 #endif
@@ -2776,6 +2776,7 @@ static void draw_progress(float x, float y, float w, float frac, int warn, float
 /* A newer release (update_check.cpp): in gold under the version in the sidebar, and on the Play tab a notice until it
  * is closed for that release. Either opens its page. Check for updates off: neither. */
 static UpdateState s_upd;
+static int s_apply_update;
 enum { WM_UPDATE = WM_APP + 30 };
 
 static int update_shown(void)
@@ -2794,6 +2795,22 @@ static void update_open(void)
 {
     if (!strncmp(s_upd.rel.url, UPDATE_PAGE_PREFIX, sizeof UPDATE_PAGE_PREFIX - 1))
         ShellExecuteW(s_main, L"open", W(s_upd.rel.url), NULL, NULL, SW_SHOWNORMAL);
+}
+
+static void update_apply_done(unsigned long long wparam)
+{
+    char err[480] = "";
+    const int rc = update_install_done(wparam, err, sizeof err);
+    if (rc == 1) {
+        s_apply_update = 1;
+        s_done = 2;
+    } else if (rc < 0) {
+        toast("Update stopped");
+    } else {
+        char b[560];
+        snprintf(b, sizeof b, T("Update failed: %s"), err[0] ? err : "unknown error");
+        toast_bad(b);
+    }
 }
 
 /* Support, beside the version: the website's Support section (the donation addresses are there and in the README,
@@ -2983,24 +3000,46 @@ static void draw_play(void)
     }
     /* A newer release, over the scene on the right, until its notice is closed (then the sidebar's line stays). */
     if (update_notice()) {
-        const float bw = 404, bh = 64, bx = WIN_W - 16 - bw, by = 24;
+        UpdateInstallInfo ui;
+        update_install_status(&ui);
+        const float bw = 404, bh = ui.running ? 76.0f : 64.0f, bx = WIN_W - 16 - bw, by = 24;
         const D2D1_RECT_F p = R(bx, by, bw, bh);
         fill(p, C_BG, 0.85f);
         frame(p, C_GOLD, 1.0f, 2.0f);
         glow_rect(p, C_GOLD, 0.6f, 2.0f);
-        icon(k_ic_up, bx + 16, by + 24, C_GOLD);
+        icon(k_ic_up, bx + 16, by + (ui.running ? 29.0f : 24.0f), C_GOLD);
         text(s_upd.rel.prerelease ? L"NEW PRE-RELEASE" : L"NEW RELEASE", s_tf_cap, R(bx + 44, by + 14, 180, 12), C_CYAN);
-        wchar_t b[80];
-        swprintf(b, 80, TW(L"%ls is out"), W(update_ver()));
-        const wchar_t* go = L"Download";   /* its release's page, where the downloads are */
-        const float gw = snap(text_w(go, s_tf_btn) + 32.0f), gx = bx + bw - 42 - gw;
-        text(b, s_tf_ui_b, R(bx + 44, by + 30, gx - bx - 52, 22), C_TEXT);
-        w_button(go, R(gx, by + 17, gw, 30), H_UPDATE_OPEN, B_GOLD);
-        const D2D1_RECT_F x = R(bx + bw - 34, by + 6, 26, 26);
-        const int hov = hovered(H_UPDATE_CLOSE);
-        if (hov) fill(x, C_CARD_HI);
-        icon(k_ic_cross, x.left + 5, x.top + 5, hov ? C_TEXT : C_MUTED);
-        hit(x, H_UPDATE_CLOSE);
+        wchar_t b[120];
+        if (ui.running) {
+            float frac = -1.0f;
+            if (ui.phase == GP_VERIFY) {
+                swprintf(b, 120, TW(L"Checking %ls\x2026"), W(update_ver()));
+            } else if (ui.phase == GP_UNPACK) {
+                swprintf(b, 120, TW(L"Unpacking %ls\x2026"), W(update_ver()));
+            } else if (ui.total > 0) {
+                frac = (float)ui.done / (float)ui.total;
+                swprintf(b, 120, TW(L"Downloading %ls: %lld%%"), W(update_ver()), ui.done * 100 / ui.total);
+            } else {
+                swprintf(b, 120, TW(L"Downloading %ls\x2026"), W(update_ver()));
+            }
+            const wchar_t* stop = L"Stop";
+            const float sw = snap(text_w(stop, s_tf_btn) + 28.0f), sx = bx + bw - 42 - sw;
+            text(b, s_tf_ui_b, R(bx + 44, by + 30, sx - bx - 52, 22), C_TEXT);
+            draw_progress(bx + 44, by + 56, sx - bx - 52, frac, 0, 8.0f);
+            w_button(stop, R(sx, by + 23, sw, 30), H_UPDATE_STOP, B_PLAIN);
+        } else {
+            swprintf(b, 120, TW(L"%ls is out"), W(update_ver()));
+            const int direct = update_has_asset(&s_upd.rel);
+            const wchar_t* go = direct ? L"Update" : L"Download";
+            const float gw = snap(text_w(go, s_tf_btn) + 32.0f), gx = bx + bw - 42 - gw;
+            text(b, s_tf_ui_b, R(bx + 44, by + 30, gx - bx - 52, 22), C_TEXT);
+            w_button(go, R(gx, by + 17, gw, 30), direct ? H_UPDATE_APPLY : H_UPDATE_OPEN, B_GOLD);
+            const D2D1_RECT_F x = R(bx + bw - 34, by + 6, 26, 26);
+            const int hov = hovered(H_UPDATE_CLOSE);
+            if (hov) fill(x, C_CARD_HI);
+            icon(k_ic_cross, x.left + 5, x.top + 5, hov ? C_TEXT : C_MUTED);
+            hit(x, H_UPDATE_CLOSE);
+        }
     }
 
     /* Ready check */
@@ -5164,6 +5203,71 @@ static void dlss_offer(int which)
     if (pressed == 100) dlss_dl_start(which);
 }
 
+static void update_apply_offer(void)
+{
+    UpdateInstallInfo ui;
+    update_install_status(&ui);
+    if (ui.running) return;
+    if (!update_has_asset(&s_upd.rel)) {
+        update_open();
+        return;
+    }
+#ifdef PORT_GAME_MODULE
+    if (s_kit.running) { toast("Wait for the game's code build to finish first"); return; }
+#endif
+    if (s_prep.thread) { toast("Wait for the game setup to finish first"); return; }
+    if (s_anr_dl.running || s_dlss_dl.running) { toast("Wait for the current download to finish first"); return; }
+    const unsigned long long mb = (s_upd.rel.asset_size + (1ull << 19)) >> 20;
+    wchar_t title[120], what[720];
+    swprintf(title, 120, TW(L"Update to %ls?"), W(update_ver()));
+    if (mb > 0)
+        swprintf(what, 720,
+                 TW(L"Ascension-R will download version %ls (%llu MB) from GitHub, check its SHA-256 against the "
+                    L"release, and restart to install it.\n\nYour settings, saves, and mods are kept."),
+                 W(update_ver()), mb);
+    else
+        swprintf(what, 720,
+                 TW(L"Ascension-R will download version %ls from GitHub, check its SHA-256 against the release, and "
+                    L"restart to install it.\n\nYour settings, saves, and mods are kept."),
+                 W(update_ver()));
+    int pressed = 0;
+    const task_dialog_fn td = task_dialog();
+    if (td) {
+        TASKDIALOG_BUTTON b[3] = {
+            { 100, TW(L"Update now") },
+            { 101, TW(L"Open release page") },
+            { 102, TW(L"Not now") },
+        };
+        TASKDIALOGCONFIG c = {};
+        c.cbSize = sizeof c;
+        c.hwndParent = s_main;
+        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW;
+        c.pszWindowTitle = TW(L"Ascension-R");
+        c.pszMainIcon = TD_INFORMATION_ICON;
+        c.pszMainInstruction = title;
+        c.pszContent = what;
+        c.cButtons = 3;
+        c.pButtons = b;
+        c.nDefaultButton = 100;
+        if (FAILED(td(&c, &pressed, NULL, NULL))) return;
+    } else {
+        pressed = MessageBoxW(s_main, what, title, MB_YESNO | MB_ICONQUESTION) == IDYES ? 100 : 102;
+    }
+    if (pressed == 101) {
+        update_open();
+        return;
+    }
+    if (pressed != 100) return;
+    char err[256] = "";
+    if (!update_install_begin(s_main, WM_UPDATE_DL, &s_upd.rel, err, sizeof err)) {
+        toast_bad(err[0] ? err : "Could not start the update");
+        return;
+    }
+    char msg[160];
+    snprintf(msg, sizeof msg, T("Downloading update %s"), update_ver());
+    toast(msg);
+}
+
 /* What follows a choice: ANR FG or NVIDIA DLSS chosen without its files asks whether to fetch them. */
 static void opt_changed(const Opt& o)
 {
@@ -5198,7 +5302,11 @@ static void act(int id)
     }
     if (id >= H_PLAY) {
         switch (id) {
-        case H_PLAY:
+        case H_PLAY: {
+            UpdateInstallInfo ui;
+            update_install_status(&ui);
+            if (ui.running) { toast("Wait for the update to finish, or stop it first"); break; }
+        }
             if (!s_rc.elf_ok) {
                 s_tab = T_SYSTEM;
                 toast_bad(game_needed_toast());
@@ -5254,6 +5362,8 @@ static void act(int id)
             break;
         case H_SAVES: open_saves(); break;
         case H_UPDATE_OPEN: update_open(); break;
+        case H_UPDATE_APPLY: update_apply_offer(); break;
+        case H_UPDATE_STOP: update_install_stop(); break;
         case H_SUPPORT: ShellExecuteW(s_main, L"open", SUPPORT_PAGE, NULL, NULL, SW_SHOWNORMAL); break;
         case H_UPDATE_CLOSE: update_check_dismiss(&s_upd); break;
         case H_REPORT: report_make(NULL); break;
@@ -5552,6 +5662,10 @@ static LRESULT CALLBACK main_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         update_check_done(&s_upd, (unsigned long long)w);
         redraw();
         return 0;
+    case WM_UPDATE_DL:
+        update_apply_done((unsigned long long)w);
+        redraw();
+        return 0;
 #ifdef PORT_GAME_MODULE
     case WM_KIT_BUILD:
         if (w == 1) kit_end();   /* it exited */
@@ -5580,6 +5694,7 @@ static LRESULT CALLBACK main_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         if (s_toast[0] && GetTickCount64() >= s_toast_until) { s_toast[0] = 0; redraw(); }   /* the toast goes */
         if (mp_refresh()) redraw();   /* the node's players, as it knows them now */
         if (s_find.thread) redraw();   /* the folder it is in */
+        { UpdateInstallInfo ui; update_install_status(&ui); if (ui.running) redraw(); }
 #ifdef PORT_GAME_MODULE
         if (s_kit.running) redraw();    /* the time it has taken */
 #endif
@@ -5924,6 +6039,7 @@ extern "C" int gowa_launcher(void)
     s_find.stop = 1;
     find_end();
     update_check_end();
+    update_install_end(s_apply_update);
     pb_stop();
     if (s_anr_dl.thread) {   /* a download of ANR FG stops before the game could load a half-made folder */
         game_progress_stop(&s_anr_dl.p);
@@ -5940,6 +6056,15 @@ extern "C" int gowa_launcher(void)
     while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageA(&msg); }
     ui_release();
     if (SUCCEEDED(com)) CoUninitialize();
+    if (s_apply_update) {
+        char err[256] = "";
+        if (!update_install_launch(err, sizeof err)) {
+            wchar_t wm[360];
+            swprintf(wm, 360, TW(L"Could not start the updater: %ls"), W(err[0] ? err : "unknown error"));
+            MessageBoxW(NULL, wm, L"Ascension-R", MB_OK | MB_ICONERROR);
+        }
+        return 0;
+    }
     return s_done == 1;
 }
 #else

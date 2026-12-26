@@ -1528,6 +1528,8 @@ extern "C" int  gowa_anr_get(char* why, size_t n);                      /* --anr
 extern "C" int  gowa_dlss_get(char* why, size_t n);                     /* --dlss-get: 0 = set up */
 extern "C" int  gowa_prepare_cli(const char* game, const char* rpcs3, const char* rap, const char* settings);   /* game_prepare.cpp */
 extern "C" int  gowa_find_game_cli(const char* under);   /* game_find.cpp */
+int update_apply_cli(void);                              /* update_check.cpp */
+void update_clean_cli(void);                             /* update_check.cpp */
 /* patches.cpp: the title patches switched on in [patches], applied once the
  * ELF is in guest memory and before the title runs. */
 extern "C" void gowa_title_patches_apply(void);
@@ -1964,6 +1966,8 @@ int main(int argc, char** argv)
      * --end-process <pid> <code>: end that process and quit (end_by_another_process). */
 #ifdef _WIN32
     if (argc == 4 && !strcmp(argv[1], "--end-process")) return end_process_cli(argv[2], argv[3]);
+    if (argc >= 2 && !strcmp(argv[1], "--apply-update")) return update_apply_cli();
+    if (argc >= 2 && !strcmp(argv[1], "--clean-update")) update_clean_cli();
     if (argc == 3 && !strcmp(argv[1], "--loading-preview")) return gowa_loading_preview(argv[2]);
     if ((argc == 3 || argc == 4) && !strcmp(argv[1], "--music-preview"))
         return gowa_music_preview(argv[2], argc == 4 ? atof(argv[3]) : 100.0);
@@ -1995,6 +1999,7 @@ int main(int argc, char** argv)
         else if (!strcmp(argv[i], "--report"))                         report = 1;
         else if (!strcmp(argv[i], "--with-saves"))                     report_saves = 1;
         else if (!strcmp(argv[i], "--anr-zip") && i + 1 < argc)        anr_zip = argv[++i];
+        else if (!strcmp(argv[i], "--clean-update") && i + 1 < argc)   i++;
         else if (!strcmp(argv[i], "--anr-get"))                        anr_get = 1;
         else if (!strcmp(argv[i], "--dlss-get"))                       dlss_get = 1;
         else if (!strcmp(argv[i], "--prepare-game") && i + 1 < argc)   prepare = argv[++i];
