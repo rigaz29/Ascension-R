@@ -6,7 +6,8 @@
   "requires": ["start", "exit_codes", "settings.ini", "settings.args", "settings.choices", "settings.groups"],
   "start": {
     "program": ["Ascension-R.exe"],
-    "args": ["--set", "launcher.show=off"]
+    "args": ["--set", "launcher.show=off"],
+    "opens": "game"
   },
   "config": [
     {
@@ -507,5 +508,13 @@
   "actions": [
     { "id": "saves", "label": "Saves", "help": "Your saves. The copies kept before a save is written over are next to them, in savedata_backup.", "open": "saves" },
     { "id": "logs", "label": "Logs", "help": "The last five sessions' logs.", "open": "logs" }
-  ]
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d12": "12" } },
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "cpu": "A CPU with AVX2 and FMA. CPUs with AVX alone (Intel's 2nd and 3rd generation Core, AMD FX) are experimental",
+      "gpu": "A GPU with Direct3D 12"
+    }
+  }
 }
