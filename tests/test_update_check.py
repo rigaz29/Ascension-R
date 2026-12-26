@@ -55,20 +55,40 @@ int main(int argc, char** argv)
         else printf(st == 0 ? "none\n" : "error\n");
         return 0;
     }
+    if (argc == 4 && !strcmp(argv[1], "asset")) {
+        FILE* f = fopen(argv[2], "rb");
+        if (!f) return 2;
+        std::string s;
+        char buf[4096];
+        size_t got;
+        while ((got = fread(buf, 1, sizeof buf, f)) > 0) s.append(buf, got);
+        fclose(f);
+        UpdateRelease r = {};
+        const int st = update_pick(s.data(), s.size(), argv[3], &r);
+        if (st > 0 && update_has_asset(&r))
+            printf("asset %s %llu %s %s\n", r.asset_name, r.asset_size, r.asset_sha256, r.asset_url);
+        else if (st > 0) printf("noasset\n");
+        else printf(st == 0 ? "none\n" : "error\n");
+        return 0;
+    }
     return 2;
 }
 '''
 
 PAGE = "https://github.com/rigaz29/Ascension-R/releases/tag/"
+DL = "https://github.com/rigaz29/Ascension-R/releases/download/"
+SHA = "d05d4afddce65c697f12e71c0a2f24b2bc72033b7b27e270e8a10fe5b64d613a"
 
 
-def release(tag, pre=True, draft=False, url=None, body="Notes."):
+def release(tag, pre=True, draft=False, url=None, body="Notes.", assets=None):
     """A release as GitHub's list has it: the author and an asset, each with an html_url, before the release's own."""
+    if assets is None:
+        assets = [{"name": "Ascension-R-kit.zip", "browser_download_url": "https://github.com/x/y.zip",
+                   "uploader": {"html_url": "https://github.com/someone"}}]
     return {
         "url": "https://api.github.com/repos/rigaz29/Ascension-R/releases/1",
         "author": {"login": "someone", "html_url": "https://github.com/someone", "type": "User"},
-        "assets": [{"name": "Ascension-R-kit.zip", "browser_download_url": "https://github.com/x/y.zip",
-                    "uploader": {"html_url": "https://github.com/someone"}}],
+        "assets": assets,
         "html_url": url if url is not None else PAGE + tag,
         "id": 1,
         "tag_name": tag,
@@ -179,6 +199,41 @@ class UpdateFeed(unittest.TestCase):
         cut = json.dumps([release("v0.1.0-alpha.8"), release("v0.1.0-alpha.9")])
         self.assertEqual(self.pick(cut[:len(cut) // 2]), "error")
         self.assertEqual(self.pick(json.dumps([release("v0.1.0-alpha.8")]), current="dev"), "error")
+
+    def asset(self, text, current="0.6.1"):
+        path = os.path.join(self.tmp, "asset.json")
+        Path(path).write_text(text, encoding="utf-8")
+        return self.run_t("asset", path, current)
+
+    def test_kit_zip_asset_parsed(self):
+        name = "Ascension-R-0.6.2-kit-win64.zip"
+        url = DL + "v0.6.2/" + name
+        assets = [
+            {"name": "audit.txt", "size": 1998, "digest": "sha256:" + "a" * 64,
+             "browser_download_url": DL + "v0.6.2/audit.txt"},
+            {"name": name, "size": 157363846, "digest": "sha256:" + SHA.upper(),
+             "uploader": {"login": "rigaz29", "name": "wrong", "browser_download_url": "https://evil.example/x.zip"},
+             "browser_download_url": url},
+            {"name": "ffmpeg-8.1.3.tar.xz", "size": 11732036, "digest": "sha256:" + "b" * 64,
+             "browser_download_url": DL + "v0.6.2/ffmpeg-8.1.3.tar.xz"},
+        ]
+        self.assertEqual(self.asset(json.dumps([release("v0.6.2", pre=False, assets=assets)])),
+                         "asset %s 157363846 %s %s" % (name, SHA, url))
+
+    def test_asset_rejected_without_valid_digest_or_prefix(self):
+        name = "Ascension-R-0.6.2-kit-win64.zip"
+        good_url = DL + "v0.6.2/" + name
+        self.assertEqual(self.asset(json.dumps([release("v0.6.2", pre=False, assets=[
+            {"name": name, "size": 100, "digest": None, "browser_download_url": good_url},
+        ])])), "noasset")
+        self.assertEqual(self.asset(json.dumps([release("v0.6.2", pre=False, assets=[
+            {"name": name, "size": 100, "digest": "sha256:short", "browser_download_url": good_url},
+        ])])), "noasset")
+        self.assertEqual(self.asset(json.dumps([release("v0.6.2", pre=False, assets=[
+            {"name": name, "size": 100, "digest": "sha256:" + SHA,
+             "browser_download_url": "https://github.com/other/Ascension-R/releases/download/v0.6.2/" + name},
+        ])])), "noasset")
+        self.assertEqual(self.asset(json.dumps([release("v0.6.2", pre=False, assets=[])])), "noasset")
 
 
 if __name__ == "__main__":
