@@ -3,7 +3,6 @@
   "format": 1,
   "name": "Ascension-R",
   "repo": "rigaz29/Ascension-R",
-  "requires": ["start", "exit_codes", "settings.ini", "settings.args", "settings.choices", "settings.groups"],
   "start": {
     "program": ["Ascension-R.exe"],
     "args": ["--set", "launcher.show=off"],

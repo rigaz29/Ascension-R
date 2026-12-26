@@ -20,7 +20,7 @@ your paths and account name. The README says what goes in it.
 ## Where a change goes
 
 - **This repository**: the launcher, the patches and cheats, the hand-written routines in `native/` and the pipeline in
-  `scripts/`. Open pull requests against `edge`.
+  `scripts/`. Open pull requests against `main`.
 - **`ps3recomp/`** is a submodule. The runtime and the lifters live in
   [rigaz29/ps3recomp](https://github.com/rigaz29/ps3recomp), branch `gowa`; send changes to them there. A fix that is not
   specific to this game is welcome upstream too, at [sp00nznet/ps3recomp](https://github.com/sp00nznet/ps3recomp).
