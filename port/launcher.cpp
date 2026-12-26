@@ -3212,7 +3212,9 @@ static void draw_play(void)
     if (const Opt* m = opt_find("online", "mode")) {   /* Multiplayer: what it is on; on Auto, who is online */
         wchar_t b[120];
         if (ps3_settings_ieq(m->cur, "auto"))
-            swprintf(b, 120, s_mp_status == 1 ? TW(L"Auto \x00B7 %d online") : s_mp_status == 2 ? TW(L"Auto \x00B7 starting") :
+            swprintf(b, 120, s_mp_status == 1 && !s_mp_total && (!s_mp_nat[0] || s_mp_nat[0] == '?')
+                         ? TW(L"Auto \x00B7 looking for players") :   /* its first look on the DHT, about 25 s */
+                     s_mp_status == 1 ? TW(L"Auto \x00B7 %d online") : s_mp_status == 2 ? TW(L"Auto \x00B7 starting") :
                      s_mp_status < 0 ? TW(L"Auto \x00B7 did not start") : TW(L"Auto"), s_mp_total);
         else
             swprintf(b, 120, L"%ls", W(opt_short(m)));

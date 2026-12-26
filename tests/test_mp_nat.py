@@ -131,6 +131,25 @@ def search(account, name):
                                  entries=[sam_t.entry(account, name)], conn=Conn())
 
 
+class Dht:
+    """A made-up DHT: the outside address of every node that has looked, as a cone router shows it."""
+    announced = []
+    symmetric, public = False, None
+
+    def __init__(self, node):
+        self.node = node
+
+    async def lookup(self, key, **announce):
+        self.public = (await self.node.t.port(None)).t.get_extra_info("sockname")[:2]
+        found = list(self.announced)
+        if self.public not in self.announced:
+            self.announced.append(self.public)
+        return found
+
+    def save_cache(self):
+        pass
+
+
 class Routers(unittest.TestCase):
     async def three(self, symmetric, forwarded=None):
         self.lines = []
@@ -174,6 +193,46 @@ class Routers(unittest.TestCase):
                 self.assertNotEqual(a.peers[b.id].addr, ("127.0.0.1", b.port))   # B's router's port, not B's own
             finally:
                 self.close(r, a, b)
+        asyncio.run(run())
+
+    def test_two_alone_behind_cone_routers_meet_without_a_search(self):
+        """#80: nobody else is on, neither game searches, and B comes on after A has looked the players up. B's hello
+        does not get in at A's router until A has said hello to B's."""
+        async def run():
+            Dht.announced = []
+            self.lines, self.real, nodes = [], [], []
+            every, mp_p2p.DHT_SEARCHING_EVERY = mp_p2p.DHT_SEARCHING_EVERY, 1.0
+            poke, mp_p2p.POKE_EVERY = mp_p2p.POKE_EVERY, 0.3
+            try:
+                for name in ("PlayerA", "PlayerB"):
+                    n = mp_p2p.Node(name, lambda t, name=name: self.lines.append("%s %s" % (name, t)), node_port=0,
+                                    lan=False, dht=False)
+                    await n.start(sam_port=0, geo_port=0, sig_port=0)
+                    self.real.append(n.t)
+                    n.t = Nat(n, False)
+                    n.dht = Dht(n)
+                    n.tasks.append(asyncio.ensure_future(n.dht_loop()))
+                    nodes.append(n)
+                    await asyncio.sleep(0.5)
+                a, b = nodes
+                met = await self.until(lambda: b.id in a.peers and a.id in b.peers, 10)
+                self.assertTrue(met, "\n".join(self.lines))
+            finally:
+                mp_p2p.DHT_SEARCHING_EVERY, mp_p2p.POKE_EVERY = every, poke
+                self.close(*nodes)
+        asyncio.run(run())
+
+    def test_a_node_started_again_is_one_player(self):
+        """Its player's node ended without a goodbye and another one answers at the same address."""
+        async def run():
+            n = mp_p2p.Node("R", node_port=0, lan=False, dht=False)
+            await n.start(sam_port=0, geo_port=0, sig_port=0)
+            try:
+                for nid in ("a" * 16, "b" * 16):
+                    n.hello_in({"id": nid, "v": mp_p2p.PROTOCOL, "name": "PlayerA", "re": 1}, ("127.0.0.1", 9))
+                self.assertEqual(list(n.peers), ["b" * 16])
+            finally:
+                n.close()
         asyncio.run(run())
 
     def test_symmetric_routers_go_through_the_third_node(self):

@@ -70,7 +70,7 @@ PING_EVERY, PEER_TIMEOUT = 15.0, 60.0
 SEARCH_EVERY, SEARCH_TIMEOUT = 2.0, 7.0
 PROPOSE_TIMEOUT, LOCK_TIMEOUT, BUSY = 2.5, 4.0, 5.0
 LAN_EVERY, CONTACT_AGAIN = 5.0, 30.0
-DHT_EVERY, DHT_SEARCHING_EVERY, POKE_EVERY = 300.0, 30.0, 5.0
+DHT_EVERY, DHT_SEARCHING_EVERY, POKE_EVERY = 120.0, 30.0, 5.0   # searching, or knowing no other node (#80)
 GOSSIP_EVERY, GOSSIP_MAX = 20.0, 32
 PUNCH_FOR, PUNCH_EVERY, INTRO_AGAIN = 4.0, 0.25, 60.0
 INTRO_AGAIN_CARRIED = 600.0   # a node reached through another: a direct path tried again this seldom
@@ -577,7 +577,14 @@ class Node:
         p = self.peers.get(nid)
         new = p is None
         if new:
+            old = self.peer_at(addr) if via is None else None
             p = self.peers[nid] = Peer(nid, addr if via is None else None)
+            if old is not None:                     # its player's node started again and never said goodbye
+                self.log("node %s (%s) started again as node %s" % (old.id[:8], old.name, nid[:8]))
+                del self.peers[old.id]
+                for q in self.peers.values():
+                    if q.via is old:
+                        q.via = p
         if via is None:
             if p.via is not None:
                 self.log("node %s (%s) reached at %s:%d itself" % ((nid[:8], p.name) + addr))
@@ -792,8 +799,10 @@ class Node:
                               (LAN_GROUP, LAN_PORT))
             except OSError:
                 pass
-        if self.search and self.dht_found and now - self.poked > POKE_EVERY:
-            self.poked = now                        # two routers that map by source let crossed hellos through
+        # Two routers that map by source let crossed hellos through: both sides have to be at it at once, so a node that
+        # knows no other says hello too, not only one whose game searches. Once was not enough: it showed 0 online.
+        if (self.search or not self.peers) and self.dht_found and now - self.poked > POKE_EVERY:
+            self.poked = now
             for a in self.dht_found[:20]:
                 if self.peer_at(a) is None:
                     self.send_json(a, **self.hello(0))
@@ -897,7 +906,7 @@ class Node:
             started = time.monotonic()
             while time.monotonic() - started < DHT_EVERY:
                 await asyncio.sleep(1.0)
-                if self.search and time.monotonic() - started >= DHT_SEARCHING_EVERY:
+                if (self.search or not self.peers) and time.monotonic() - started >= DHT_SEARCHING_EVERY:
                     break
 
     async def upnp_loop(self):
