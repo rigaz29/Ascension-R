@@ -1235,12 +1235,23 @@ static DWORD WINAPI thread_table(LPVOID arg)
 /* ---------------------------------------------------------------------------
  * Settings and the title's environment
  * -----------------------------------------------------------------------*/
-/* ascension-r.ini beside the executable for a build (a settings file is already there) or a copy
+/* Started by RecompLauncher (RECOMPLAUNCHER_DATA, recomplauncher.json): in the folder it names, before anything else.
+ * Otherwise ascension-r.ini beside the executable for a build (a settings file is already there) or a copy
  * the player marked with portable.txt, else in %LOCALAPPDATA%\Ascension-R. The logs, the saves and
  * the caches go where it is. */
 static void default_settings_path(char* out, size_t n, const char* argv0)
 {
 #ifdef _WIN32
+    const char* data = getenv("RECOMPLAUNCHER_DATA");
+    if (data && *data) {
+        char dir[1100];
+        snprintf(dir, sizeof dir, "%s", data);
+        size_t len = strlen(dir);
+        while (len > 3 && (dir[len - 1] == '\\' || dir[len - 1] == '/')) dir[--len] = 0;
+        CreateDirectoryA(dir, NULL);
+        snprintf(out, n, "%s\\ascension-r.ini", dir);
+        return;
+    }
     char exe[1024];
     DWORD len = GetModuleFileNameA(NULL, exe, sizeof exe);
     if (!len || len >= sizeof exe) snprintf(exe, sizeof exe, "%s", argv0);
@@ -1275,6 +1286,38 @@ static void default_settings_path(char* out, size_t n, const char* argv0)
 
 #ifdef _WIN32
 #include <io.h>
+/* The settings' folder moved, as RecompLauncher moves a game to another library: the launcher writes [paths] whole, and
+ * they still name the old place. One that is not there any more, and is what the launcher makes beside the settings
+ * (GOWA.elf, vfs, gamedata\dev_hdd0), is taken from beside them when it is there: else the saves went on in the old
+ * place. A path of the player's own is left alone. */
+static void moved_paths(const char* settings_path)
+{
+    static const struct { const char* key; const char* tail; } made[] = {
+        { "elf", "\\GOWA.elf" }, { "vfs", "\\vfs" }, { "hdd0", "\\gamedata\\dev_hdd0" } };
+    char dir[1100];
+    snprintf(dir, sizeof dir, "%s", settings_path);
+    for (char* c = dir; *c; c++) if (*c == '/') *c = '\\';
+    char* sl = strrchr(dir, '\\');
+    if (!sl) return;
+    *sl = 0;
+    int changed = 0;
+    for (const auto& m : made) {
+        const char* v = ps3_settings_str("paths", m.key, NULL, NULL);
+        if (!v || !*v || GetFileAttributesA(v) != INVALID_FILE_ATTRIBUTES) continue;
+        char was[1100], now[1200];
+        snprintf(was, sizeof was, "%s", v);
+        for (char* c = was; *c; c++) if (*c == '/') *c = '\\';
+        const size_t n = strlen(was), t = strlen(m.tail);
+        if (n < t || _stricmp(was + n - t, m.tail)) continue;
+        snprintf(now, sizeof now, "%s%s", dir, m.tail);
+        if (GetFileAttributesA(now) == INVALID_FILE_ATTRIBUTES) continue;
+        ps3_settings_set("paths", m.key, now);
+        changed = 1;
+        printf("[settings] paths.%s: its folder moved, now %s\n", m.key, now);
+    }
+    if (changed) ps3_settings_save(NULL);
+}
+
 /* ---------------------------------------------------------------------------
  * The session's log
  *
@@ -1292,6 +1335,10 @@ static void default_settings_path(char* out, size_t n, const char* argv0)
  * Beside it, session-<date>-<time>.pad records what the game read from the
  * pad (cellPad_record_to in cellPad.c), so a scene reached in play can be
  * reached again by PAD_REPLAY.
+ *
+ * RecompLauncher takes the output into a file of its own, one a game: the
+ * session's log is kept all the same, for Report a problem, and its crash
+ * screen shows the newest log of the logs folder.
  *
  * logs/missed_code.txt keeps, over the sessions, the code that ran without a
  * lift of it (ps3_missed_code_to in runtime/diag/missed_code.c); `gowa.py
@@ -1368,10 +1415,10 @@ static void session_prune(const char* dir)
     FindClose(h);
 }
 
-static void session_log(const char* settings_path)
+static void session_log(const char* settings_path, int by_launcher)
 {
     const DWORD ft = GetFileType(GetStdHandle(STD_OUTPUT_HANDLE));
-    if (ft == FILE_TYPE_DISK || ft == FILE_TYPE_PIPE) return;
+    if (!by_launcher && (ft == FILE_TYPE_DISK || ft == FILE_TYPE_PIPE)) return;
     char dir[1100];
     snprintf(dir, sizeof dir, "%s", settings_path);
     char* sl = strrchr(dir, '\\');
@@ -1860,8 +1907,9 @@ static void game_open_failed(const char* gpath, const char* hpath)
         MessageBoxW(NULL, m, L"Ascension-R", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
     }
     /* Ended as when the window closes, by another process: guest threads are still running and may hold locks an exit
-     * needs, and with frame generation on its swap chain may be up already. */
-    end_by_another_process(3);
+     * needs, and with frame generation on its swap chain may be up already. 20 is this port's own code for it
+     * (recomplauncher.json says it to the player): 3 is also what abort() ends with. */
+    end_by_another_process(20);
 }
 #endif
 
@@ -1937,7 +1985,8 @@ int main(int argc, char** argv)
     if (settings == settings_buf && !no_launcher && !precompile && !report && !anr_zip && !anr_get && !dlss_get)
         portable_offer(settings, portable_note, sizeof portable_note);
     if (!precompile && !report && !anr_zip && !anr_get && !dlss_get) {
-        session_log(settings);
+        const char* rl = getenv("RECOMPLAUNCHER");
+        session_log(settings, rl && *rl && !no_launcher && settings == settings_buf);
         s_prev_crash = SetUnhandledExceptionFilter(crash_report);
     }
 #endif
@@ -2012,6 +2061,7 @@ int main(int argc, char** argv)
      * turned it off and is not holding Shift. */
     int launcher = !no_launcher && ps3_settings_bool("launcher", "show", NULL, 1);
 #ifdef _WIN32
+    if (!no_launcher && !elf) moved_paths(settings);
     if (!no_launcher && (GetAsyncKeyState(VK_SHIFT) & 0x8000)) launcher = 1;
     /* No game where the settings say: the launcher looks for it, whatever the setting. */
     if (!no_launcher && !elf) {

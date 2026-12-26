@@ -54,6 +54,9 @@ Settings, saves, shaders and logs are in %LOCALAPPDATA%\Ascension-R. To keep the
 file named portable.txt beside Ascension-R.exe. On that folder's first start the program offers to copy your files
 from %LOCALAPPDATA%\Ascension-R into it, so the game is not decrypted and built again and your saves come along.
 
+Started from RecompLauncher, the program keeps them all in the recompdata folder beside Ascension-R.exe, portable.txt
+or not. Start it from there each time: on its own it uses the folders above.
+
 
 TO UPDATE
 

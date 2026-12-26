@@ -70,14 +70,18 @@ class ModError(Exception):
 # ---------------------------------------------------------------------------
 
 def settings_file(root=None, local=None):
-    """The settings file Ascension-R.exe reads (port/main.cpp, default_settings_path): beside the program when one is
-    there, or the folder is a portable copy (portable.txt), else %LOCALAPPDATA%\\Ascension-R's. The program is beside
-    the kit folder in a release, in build\\ in a tree. None when there is none."""
+    """The settings file Ascension-R.exe reads (port/main.cpp, default_settings_path): in recompdata beside the program
+    when RecompLauncher installed it (its RECOMPLAUNCHER_DATA, which only the programs it starts get), beside the
+    program when one is there, or the folder is a portable copy (portable.txt), else %LOCALAPPDATA%\\Ascension-R's. The
+    program is beside the kit folder in a release, in build\\ in a tree. None when there is none."""
     root = root or gt.ROOT
     local = os.environ.get("LOCALAPPDATA", "") if local is None else local
     for d in (os.path.dirname(root), os.path.join(root, "build")):
         if not os.path.isfile(os.path.join(d, "Ascension-R.exe")):
             continue
+        ini = os.path.join(d, "recompdata", "ascension-r.ini")
+        if os.path.isfile(ini):
+            return ini
         if any(os.path.isfile(os.path.join(d, f)) for f in ("ascension-r.ini", "gowa.ini", "portable.txt")):
             return next((p for p in (os.path.join(d, f) for f in ("ascension-r.ini", "gowa.ini"))
                          if os.path.isfile(p)), None)

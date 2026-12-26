@@ -6,7 +6,8 @@ mod runs as a program.
 
 ## Where mods go
 
-- `mods\` beside the settings: `%LOCALAPPDATA%\Ascension-R\mods`, beside `Ascension-R.exe` in a portable copy, or
+- `mods\` beside the settings: `%LOCALAPPDATA%\Ascension-R\mods`, beside `Ascension-R.exe` in a portable copy,
+  `recompdata\mods` in the game's folder with RecompLauncher (its **Open Mods Folder**), or
   `build\mods\` in a build from source. `[mods] folder` in the settings names another one. The Mods tab's **Open
   folder** makes the folder if it is not there yet.
 - One folder or one `.zip` for each mod. A new one shows on the Mods tab, switched on, at the end of the list.

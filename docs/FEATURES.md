@@ -2,7 +2,8 @@
 
 Settings live in `ascension-r.ini`, and the launcher edits them. Its folder, which also takes the logs, the saves and the shader
 caches, is `%LOCALAPPDATA%\Ascension-R`. A copy with a file called `portable.txt` beside the exe keeps them all there instead, as a
-build from source does.
+build from source does. Started by RecompLauncher, it is the folder that one names (`RECOMPLAUNCHER_DATA`: `recompdata` in the
+game's folder there), before either, with the shader caches in its `cache`.
 
 ## Game folder, shaders, logs and recordings
 
@@ -27,7 +28,7 @@ At most every six hours the launcher asks GitHub for the repository's releases (
 Play tab whose Download opens the release's page, and the number in gold under its own in the sidebar, which opens it
 too. Closing the notice hides it for that release; the sidebar's line stays until the update. What the last answer said
 is kept in `update_check.txt` beside the settings file, so the notice shows at once at the next start and the settings
-file is not written. Check for updates, in the System tab (`launcher.update_check`), turns it off; a PC with no network
+file is not written. Started by RecompLauncher, which installs each release itself, it asks nothing. Check for updates, in the System tab (`launcher.update_check`), turns it off; a PC with no network
 sees nothing. `GOWA_UPDATE_FEED=<file>` reads the list from a file instead, to try it
 ([note](notes/2026-11-13-update-check.md)).
 

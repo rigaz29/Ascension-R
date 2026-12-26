@@ -1,5 +1,7 @@
 # RecompLauncher support (2026-11-15)
 
+Where the files go, the exit code and the settings have changed since: [2026-12-26](2026-12-26-recomplauncher-data-folder.md).
+
 [RecompLauncher](https://recomplauncher.com) installs recomps from their GitHub releases and keeps them up to date;
 Ascension-R was already in its catalog (`ascension-r`, from `rigaz29/Ascension-R`, the Kit zip taken as the Windows
 build). `recomplauncher.json`, beside `Ascension-R.exe` in every release (`gowa.py package`) and in `build\` (`gowa.py

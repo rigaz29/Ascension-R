@@ -177,6 +177,17 @@ class TheGamePlayed(unittest.TestCase):
             mk("local", "Ascension-R", "ascension-r.ini", file="[paths]\nvfs = C:\\nowhere\n")
             self.assertEqual(mt.game_paths(kit, os.path.join(d, "local")), (game, upd))
 
+    def test_a_copy_recomplauncher_installed_reads_its_recompdata(self):
+        with tempfile.TemporaryDirectory() as d:
+            mk = self.tree(d)
+            kit = mk("rel", "kit")
+            mk("rel", "Ascension-R.exe", file="")
+            mk("rel", "portable.txt", file="")
+            mk("rel", "recompdata", "ascension-r.ini", file="[display]\nmode = windowed\n")
+            game = mk("rel", "recompdata", "vfs", "PS3_GAME")
+            mk("rel", "recompdata", "vfs", "PS3_GAME", "USRDIR")
+            self.assertEqual(mt.game_paths(kit, os.path.join(d, "local")), (game, None))
+
     def test_none_set_up_the_trees_own(self):
         with tempfile.TemporaryDirectory() as d:
             mk = self.tree(d)

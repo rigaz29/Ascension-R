@@ -572,6 +572,15 @@ extern "C" void gowa_port_defaults(void)
     if (!slash) slash = strrchr(dir, '/');
     if (slash) {
         slash[1] = 0;
+        /* In RecompLauncher's data folder under cache, which its save backups leave out. */
+        const char* data = getenv("RECOMPLAUNCHER_DATA");
+        if (data && *data) {
+            strncat(dir, "cache", sizeof dir - strlen(dir) - 1);
+#ifdef _WIN32
+            CreateDirectoryA(dir, NULL);
+#endif
+            strncat(dir, "\\", sizeof dir - strlen(dir) - 1);
+        }
         snprintf(file, sizeof file, "%sd3d12_shader_cache.bin", dir);
         ps3_settings_default("graphics", "shader_cache", file);
     }
@@ -1287,6 +1296,13 @@ static std::wstring fmt_w(const wchar_t* f, ...)
     return b;
 }
 
+/* RecompLauncher installs each release itself: no question to GitHub and no notice under it. */
+static int updates_elsewhere(void)
+{
+    const char* rl = getenv("RECOMPLAUNCHER");
+    return rl && *rl;
+}
+
 static void gpu_detect(void)
 {
     s_gpus.n = 0;
@@ -1313,6 +1329,7 @@ static void gpu_detect(void)
     if (!s_gpus.nvidia) opt_find("graphics", "reflex")->tab = -1;
     /* AMD Anti-Lag 2: only a Radeon has it (the same). */
     if (!s_gpus.amd) opt_find("graphics", "anti_lag")->tab = -1;
+    if (updates_elsewhere()) opt_find("launcher", "update_check")->tab = -1;
     Opt* o = opt_find("graphics", "gpu");
     if (s_gpus.n == 2) gpu_desc();
     else o->tab = -1;
@@ -2763,6 +2780,7 @@ enum { WM_UPDATE = WM_APP + 30 };
 
 static int update_shown(void)
 {
+    if (updates_elsewhere()) return 0;
     const Opt* o = opt_find("launcher", "update_check");
     return s_upd.known && (!o || opt_on(*o));
 }
@@ -5876,7 +5894,7 @@ extern "C" int gowa_launcher(void)
     anim(1);
     if (!s_rc.elf_ok) find_start(NULL);   /* no game yet: look for it */
     if (const Opt* u = opt_find("launcher", "update_check"))
-        if (opt_on(*u)) update_check_begin(s_main, WM_UPDATE, &s_upd);   /* a newer release on GitHub */
+        if (opt_on(*u) && !updates_elsewhere()) update_check_begin(s_main, WM_UPDATE, &s_upd);   /* a newer release on GitHub */
     report_offer();
     online_sync();   /* on Auto, the node from now on: players found before Play */
     redraw();   /* what the offer's answer did (a toast) */

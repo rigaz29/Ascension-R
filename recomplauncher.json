@@ -12,31 +12,20 @@
     {
       "id": "main",
       "format": "ini",
-      "file": [
-        { "path": "{install}/ascension-r.ini", "if": "{install}/ascension-r.ini" },
-        { "path": "{install}/ascension-r.ini", "if": "{install}/portable.txt" },
-        { "path": "{local}/Ascension-R/ascension-r.ini" }
-      ]
+      "file": [{ "path": "{data}/ascension-r.ini" }]
     }
   ],
   "saves": [
-    "{install}/gamedata/dev_hdd0/home/00000001/savedata",
-    "{local}/Ascension-R/gamedata/dev_hdd0/home/00000001/savedata"
+    "{data}/savedata-portable",
+    "{data}/gamedata/dev_hdd0/home/00000001/savedata"
   ],
   "folders": {
-    "saves": [
-      { "path": "{install}/gamedata/dev_hdd0/home/00000001/savedata", "if": "{install}/ascension-r.ini" },
-      { "path": "{install}/gamedata/dev_hdd0/home/00000001/savedata", "if": "{install}/portable.txt" },
-      { "path": "{local}/Ascension-R/gamedata/dev_hdd0/home/00000001/savedata" }
-    ],
-    "logs": [
-      { "path": "{install}/logs", "if": "{install}/ascension-r.ini" },
-      { "path": "{install}/logs", "if": "{install}/portable.txt" },
-      { "path": "{local}/Ascension-R/logs" }
-    ]
+    "saves": [{ "path": "{data}/gamedata/dev_hdd0/home/00000001/savedata" }],
+    "logs": [{ "path": "{data}/logs" }],
+    "mods": [{ "path": "{data}/mods" }]
   },
   "exit_codes": {
-    "3": "Your copy of the game is missing a file it needs. Install the game's updates 1.04 to 1.12 in RPCS3, in that order, then hold Shift while Ascension-R starts and pick the game's folder in its System tab."
+    "20": "Your copy of the game is missing a file it needs. Install the game's updates 1.04 to 1.12 in RPCS3, in that order, then hold Shift while Ascension-R starts and pick the game's folder in its System tab."
   },
   "groups": [
     { "id": "Display" },
@@ -44,6 +33,7 @@
     { "id": "Game patches" },
     { "id": "Controls" },
     { "id": "Cheats" },
+    { "id": "Multiplayer" },
     { "id": "System" }
   ],
   "settings": [
@@ -84,11 +74,14 @@
     },
     {
       "id": "frame_cap", "label": "Frame rate cap", "group": "Display",
-      "help": "An even pace instead of the highest rate the PC reaches. With frame generation, off follows the monitor.",
+      "help": "Off is the game's own 60. 20 and 30 are an even pace. 120, 144 and Unlocked run the game past 60 at its own speed, without frame generation, and go back to 60 in multiplayer. With frame generation, off follows the monitor.",
       "choices": [
         { "label": "Off", "set": { "display/frame_cap": "off" } },
         { "label": "20 fps", "set": { "display/frame_cap": "20" } },
-        { "label": "30 fps", "set": { "display/frame_cap": "30" } }
+        { "label": "30 fps", "set": { "display/frame_cap": "30" } },
+        { "label": "120 fps (experimental)", "set": { "display/frame_cap": "120" } },
+        { "label": "144 fps (experimental)", "set": { "display/frame_cap": "144" } },
+        { "label": "Unlocked (experimental)", "set": { "display/frame_cap": "unlocked" } }
       ],
       "defaults": { "display/frame_cap": "off" }
     },
@@ -119,6 +112,44 @@
         { "label": "On", "set": { "display/hdr": "on" } }
       ],
       "defaults": { "display/hdr": "off" }
+    },
+    {
+      "id": "hdr_peak", "label": "HDR peak brightness", "group": "Display", "advanced": true,
+      "help": "How bright the brightest highlights get. Auto takes what the display reports.",
+      "choices": [
+        { "label": "Auto", "set": { "display/hdr_peak": "auto" } },
+        { "label": "400 nits", "set": { "display/hdr_peak": "400" } },
+        { "label": "600 nits", "set": { "display/hdr_peak": "600" } },
+        { "label": "800 nits", "set": { "display/hdr_peak": "800" } },
+        { "label": "1000 nits", "set": { "display/hdr_peak": "1000" } },
+        { "label": "1500 nits", "set": { "display/hdr_peak": "1500" } },
+        { "label": "2000 nits", "set": { "display/hdr_peak": "2000" } }
+      ],
+      "defaults": { "display/hdr_peak": "auto", "display/hdr": "off" },
+      "when": { "display/hdr": "on" }
+    },
+    {
+      "id": "hdr_paper_white", "label": "HDR paper white", "group": "Display", "advanced": true,
+      "help": "How bright white is in the rest of the picture and the HUD. Auto takes Windows' SDR content brightness.",
+      "choices": [
+        { "label": "Auto", "set": { "display/hdr_paper_white": "auto" } },
+        { "label": "100 nits", "set": { "display/hdr_paper_white": "100" } },
+        { "label": "150 nits", "set": { "display/hdr_paper_white": "150" } },
+        { "label": "200 nits", "set": { "display/hdr_paper_white": "200" } },
+        { "label": "250 nits", "set": { "display/hdr_paper_white": "250" } },
+        { "label": "300 nits", "set": { "display/hdr_paper_white": "300" } }
+      ],
+      "defaults": { "display/hdr_paper_white": "auto", "display/hdr": "off" },
+      "when": { "display/hdr": "on" }
+    },
+    {
+      "id": "shader_hint", "label": "Shader build indicator", "group": "Display", "advanced": true,
+      "help": "A spinner in the bottom left corner while new shaders are built.",
+      "choices": [
+        { "label": "On", "set": { "display/shader_hint": "on" } },
+        { "label": "Off", "set": { "display/shader_hint": "off" } }
+      ],
+      "defaults": { "display/shader_hint": "on" }
     },
     {
       "id": "render_scale", "label": "Internal resolution", "group": "Picture",
@@ -177,12 +208,13 @@
     },
     {
       "id": "scaling", "label": "Scaling", "group": "Picture",
-      "help": "How the picture is fitted to the window. AMD FSR builds detail from past frames and needs MLAA off.",
+      "help": "How the picture is fitted to the window. AMD FSR and NVIDIA DLSS build detail from past frames and need MLAA off. DLSS needs an RTX card and NVIDIA's file: pick it once in Ascension-R's own launcher, which offers to download it from NVIDIA's GitHub.",
       "choices": [
         { "label": "Bilinear", "set": { "graphics/scaling": "bilinear" } },
         { "label": "Sharp bilinear", "set": { "graphics/scaling": "sharp" } },
         { "label": "FSR 1", "set": { "graphics/scaling": "fsr1" } },
-        { "label": "AMD FSR", "set": { "graphics/scaling": "fsr3" } }
+        { "label": "AMD FSR", "set": { "graphics/scaling": "fsr3" } },
+        { "label": "NVIDIA DLSS (beta)", "set": { "graphics/scaling": "dlss" } }
       ],
       "defaults": { "graphics/scaling": "fsr1" }
     },
@@ -195,6 +227,19 @@
       ],
       "defaults": { "graphics/fsr_version": "auto" },
       "when": { "graphics/scaling": "fsr3" }
+    },
+    {
+      "id": "dlss_preset", "label": "DLSS preset", "group": "Picture", "advanced": true,
+      "help": "Auto lets the DLL choose for each mode. L and M are sharper with less ghosting but cost more, best on RTX 40 and newer.",
+      "choices": [
+        { "label": "Auto", "set": { "graphics/dlss_preset": "auto" } },
+        { "label": "K", "set": { "graphics/dlss_preset": "k" } },
+        { "label": "L", "set": { "graphics/dlss_preset": "l" } },
+        { "label": "M", "set": { "graphics/dlss_preset": "m" } },
+        { "label": "J", "set": { "graphics/dlss_preset": "j" } }
+      ],
+      "defaults": { "graphics/dlss_preset": "auto", "graphics/scaling": "fsr1" },
+      "when": { "graphics/scaling": "dlss" }
     },
     {
       "id": "sharpening", "label": "FSR sharpening", "group": "Picture",
@@ -230,6 +275,30 @@
       "defaults": { "graphics/deband": "off" }
     },
     {
+      "id": "vibrance", "label": "Colour vibrance", "group": "Picture",
+      "help": "Livelier colours: the dull ones raised the most. On the whole picture, the HUD and menus too.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/vibrance": "off" } },
+        { "label": "Low", "set": { "graphics/vibrance": "low" } },
+        { "label": "Medium", "set": { "graphics/vibrance": "medium" } },
+        { "label": "High", "set": { "graphics/vibrance": "high" } },
+        { "label": "Max", "set": { "graphics/vibrance": "max" } }
+      ],
+      "defaults": { "graphics/vibrance": "off" }
+    },
+    {
+      "id": "contrast", "label": "Contrast", "group": "Picture",
+      "help": "Lit surfaces and highlights stand out more; deep shadows keep their detail.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/contrast": "off" } },
+        { "label": "Low", "set": { "graphics/contrast": "low" } },
+        { "label": "Medium", "set": { "graphics/contrast": "medium" } },
+        { "label": "High", "set": { "graphics/contrast": "high" } },
+        { "label": "Max", "set": { "graphics/contrast": "max" } }
+      ],
+      "defaults": { "graphics/contrast": "off" }
+    },
+    {
       "id": "frame_generation", "label": "Frame generation", "group": "Picture",
       "help": "Twice the frames on screen, with VSync on. The game runs at half the monitor's refresh, and it adds about a frame of delay. AMD FSR makes them, or ANR FG (beta), Apex Neural Rendering's, which Ascension-R's own launcher offers to download from Apex Compute's releases.",
       "choices": [
@@ -262,6 +331,34 @@
       "defaults": { "graphics/anisotropy": "16" }
     },
     {
+      "id": "reflex", "label": "NVIDIA Reflex", "group": "Picture",
+      "help": "Less input lag on NVIDIA GeForce GTX 900 and newer (beta). Boost keeps the GPU's clocks up too. Not with frame generation.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/reflex": "off" } },
+        { "label": "On", "set": { "graphics/reflex": "on" } },
+        { "label": "On + Boost", "set": { "graphics/reflex": "boost" } }
+      ],
+      "defaults": { "graphics/reflex": "off" }
+    },
+    {
+      "id": "anti_lag", "label": "AMD Anti-Lag 2", "group": "Picture",
+      "help": "Less input lag on AMD Radeon RX 5000 and newer. Works with AMD FSR frame generation.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/anti_lag": "off" } },
+        { "label": "On", "set": { "graphics/anti_lag": "on" } }
+      ],
+      "defaults": { "graphics/anti_lag": "off" }
+    },
+    {
+      "id": "photo_camera", "label": "Photo camera", "group": "Picture",
+      "help": "Experimental. In play, F8 or R3 held stops the world and flies the camera; Circle goes back and F12 takes the picture.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/photo_camera": "off" } },
+        { "label": "On", "set": { "graphics/photo_camera": "on" } }
+      ],
+      "defaults": { "graphics/photo_camera": "off" }
+    },
+    {
       "id": "gpu", "label": "Graphics card", "group": "Picture", "advanced": true,
       "help": "On a laptop with two, which one draws the game.",
       "choices": [
@@ -279,6 +376,43 @@
         { "label": "Full", "set": { "graphics/shader_wait": "full" } }
       ],
       "defaults": { "graphics/shader_wait": "off" }
+    },
+    {
+      "id": "gpu_overlap", "label": "Next frame beside the GPU", "group": "Picture", "advanced": true,
+      "help": "Prepares the next frame while the GPU still draws the last one: 19% more frames in a fight held back by both. Costs more video memory and maybe a little input lag. Not with frame generation. New: if the picture breaks, turn it off.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/gpu_overlap": "off" } },
+        { "label": "On", "set": { "graphics/gpu_overlap": "on" } }
+      ],
+      "defaults": { "graphics/gpu_overlap": "off" }
+    },
+    {
+      "id": "skip_hidden", "label": "Leave out hidden objects", "group": "Picture", "advanced": true,
+      "help": "Objects behind others are not drawn: a few more frames in caves, little elsewhere. A piece of the level can be missing for a frame now and then.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/skip_hidden": "off" } },
+        { "label": "On", "set": { "graphics/skip_hidden": "on" } }
+      ],
+      "defaults": { "graphics/skip_hidden": "off" }
+    },
+    {
+      "id": "shader_prebuild", "label": "Pixel shaders built ahead", "group": "Picture", "advanced": true,
+      "help": "Builds the pixel shaders of the game's files before play: some minutes, once. Places you reach later wait for fewer of them.",
+      "choices": [
+        { "label": "On", "set": { "graphics/shader_prebuild": "on" } },
+        { "label": "Off", "set": { "graphics/shader_prebuild": "off" } }
+      ],
+      "defaults": { "graphics/shader_prebuild": "on" }
+    },
+    {
+      "id": "driver_warm", "label": "Prepare the graphics driver", "group": "Picture", "advanced": true,
+      "help": "Has the GPU's driver compile the shaders before play, at the first start and after each driver update. Vertex takes under a minute and 300 MB, All some 3 minutes and 1 GB.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/driver_warm": "off" } },
+        { "label": "Vertex shaders", "set": { "graphics/driver_warm": "vertex" } },
+        { "label": "All shaders", "set": { "graphics/driver_warm": "all" } }
+      ],
+      "defaults": { "graphics/driver_warm": "vertex" }
     },
     {
       "id": "preset", "label": "Preset", "group": "Game patches",
@@ -355,6 +489,18 @@
       "defaults": { "input/enter_button": "cross" }
     },
     {
+      "id": "button_icons", "label": "Button icons", "group": "Controls",
+      "help": "The buttons the game shows. Auto follows the controller or keyboard you last used. For a PlayStation controller through DS4Windows or Steam, choose PlayStation.",
+      "choices": [
+        { "label": "Auto", "set": { "input/button_icons": "auto" } },
+        { "label": "PlayStation", "set": { "input/button_icons": "playstation" } },
+        { "label": "Xbox", "set": { "input/button_icons": "xbox" } },
+        { "label": "Nintendo", "set": { "input/button_icons": "nintendo" } },
+        { "label": "Keyboard", "set": { "input/button_icons": "keyboard" } }
+      ],
+      "defaults": { "input/button_icons": "auto" }
+    },
+    {
       "id": "vibration", "label": "Vibration", "group": "Controls",
       "help": "Controller rumble.",
       "choices": [
@@ -419,6 +565,18 @@
       "defaults": { "cheats/max_orbs": "off" }
     },
     {
+      "id": "orbs_gain", "label": "Red orbs picked up", "group": "Cheats",
+      "help": "Each red orb Kratos picks up counts this many times.",
+      "choices": [
+        { "label": "Normal", "set": { "cheats/orbs_gain": "1" } },
+        { "label": "2x", "set": { "cheats/orbs_gain": "2" } },
+        { "label": "3x", "set": { "cheats/orbs_gain": "3" } },
+        { "label": "5x", "set": { "cheats/orbs_gain": "5" } },
+        { "label": "10x", "set": { "cheats/orbs_gain": "10" } }
+      ],
+      "defaults": { "cheats/orbs_gain": "1" }
+    },
+    {
       "id": "infinite_magic", "label": "Infinite magic and items", "group": "Cheats",
       "help": "The magic and item meters stay full.",
       "choices": [
@@ -444,6 +602,44 @@
         { "label": "On", "set": { "cheats/infinite_jumps": "on" } }
       ],
       "defaults": { "cheats/infinite_jumps": "off" }
+    },
+    {
+      "id": "auto_qte", "label": "Automatic QTEs", "group": "Cheats",
+      "help": "Button prompts are won by themselves.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/auto_qte": "off" } },
+        { "label": "On", "set": { "cheats/auto_qte": "on" } }
+      ],
+      "defaults": { "cheats/auto_qte": "off" }
+    },
+    {
+      "id": "unlock_all", "label": "Unlock all", "group": "Cheats",
+      "help": "Opens what beating the game opens, in single player: New Game+, Titan difficulty, the costumes and the artefacts. Turned off, they lock again. New Game+ gives no trophies and writes over the profile you start it in.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/unlock_all": "off" } },
+        { "label": "On", "set": { "cheats/unlock_all": "on" } }
+      ],
+      "defaults": { "cheats/unlock_all": "off" }
+    },
+    {
+      "id": "multiplayer", "label": "Multiplayer", "group": "Multiplayer",
+      "help": "Auto finds other players by itself. Host runs the matchmaking on this PC, Join plays through a host's. Set your online ID, and the host's address to join, once in Ascension-R's own launcher, in its Multiplayer tab.",
+      "choices": [
+        { "label": "Off", "set": { "online/mode": "off" } },
+        { "label": "Auto: find players", "set": { "online/mode": "auto" } },
+        { "label": "Host: this PC", "set": { "online/mode": "host" } },
+        { "label": "Join a host", "set": { "online/mode": "join" } }
+      ],
+      "defaults": { "online/mode": "off" }
+    },
+    {
+      "id": "skip_tutorial", "label": "Skip the multiplayer tutorial", "group": "Multiplayer",
+      "help": "A new player goes straight to the multiplayer menu. The game then keeps the tutorial as done.",
+      "choices": [
+        { "label": "Off", "set": { "online/skip_tutorial": "off" } },
+        { "label": "On", "set": { "online/skip_tutorial": "on" } }
+      ],
+      "defaults": { "online/skip_tutorial": "off" }
     },
     {
       "id": "language", "label": "Language", "group": "System",
@@ -485,6 +681,24 @@
       "defaults": { "system/speakers": "auto" }
     },
     {
+      "id": "mute_background", "label": "Mute in the background", "group": "System",
+      "help": "No sound while another program's window is in front. The game runs on.",
+      "choices": [
+        { "label": "Off", "set": { "system/mute_background": "off" } },
+        { "label": "On", "set": { "system/mute_background": "on" } }
+      ],
+      "defaults": { "system/mute_background": "off" }
+    },
+    {
+      "id": "steady_audio", "label": "Steady audio", "group": "System", "advanced": true,
+      "help": "Runs the game's sound on a thread of its own, so heavy fights do not break it up.",
+      "choices": [
+        { "label": "On", "set": { "system/steady_audio": "on" } },
+        { "label": "Off", "set": { "system/steady_audio": "off" } }
+      ],
+      "defaults": { "system/steady_audio": "on" }
+    },
+    {
       "id": "save_backups", "label": "Save backups", "group": "System",
       "help": "Copies kept of a save before the game writes over it.",
       "choices": [
@@ -494,6 +708,51 @@
         { "label": "10", "set": { "system/save_backups": "10" } }
       ],
       "defaults": { "system/save_backups": "5" }
+    },
+    {
+      "id": "mods", "label": "Use mods", "group": "System",
+      "help": "Off plays the game as it is, every mod left out. Ascension-R's own launcher switches each one on its own, in its Mods tab.",
+      "choices": [
+        { "label": "On", "set": { "mods/use": "on" } },
+        { "label": "Off", "set": { "mods/use": "off" } }
+      ],
+      "defaults": { "mods/use": "on" }
+    },
+    {
+      "id": "trophy_notices", "label": "Trophy notices", "group": "System",
+      "help": "A notice over the game as a trophy is won. Off, trophies are still won and kept.",
+      "choices": [
+        { "label": "On", "set": { "trophies/notices": "on" } },
+        { "label": "Off", "set": { "trophies/notices": "off" } }
+      ],
+      "defaults": { "trophies/notices": "on" }
+    },
+    {
+      "id": "game_menu", "label": "Menu over the game", "group": "System",
+      "help": "F1, or L3 held for half a second, opens the settings that can change while you play.",
+      "choices": [
+        { "label": "On", "set": { "system/game_menu": "on" } },
+        { "label": "Off", "set": { "system/game_menu": "off" } }
+      ],
+      "defaults": { "system/game_menu": "on" }
+    },
+    {
+      "id": "pad_quit", "label": "Select + Start closes the game", "group": "System",
+      "help": "Held together for a second, they ask whether to close the game.",
+      "choices": [
+        { "label": "On", "set": { "system/pad_quit": "on" } },
+        { "label": "Off", "set": { "system/pad_quit": "off" } }
+      ],
+      "defaults": { "system/pad_quit": "on" }
+    },
+    {
+      "id": "esc_quits", "label": "Esc closes the game", "group": "System", "advanced": true,
+      "help": "Esc is not a PS3 button; off leaves it free.",
+      "choices": [
+        { "label": "Off", "set": { "system/esc_quits": "off" } },
+        { "label": "On", "set": { "system/esc_quits": "on" } }
+      ],
+      "defaults": { "system/esc_quits": "off" }
     },
     {
       "id": "own_launcher", "label": "Ascension-R's launcher", "group": "System", "in": "args",
@@ -506,7 +765,8 @@
   ],
   "actions": [
     { "id": "saves", "label": "Saves", "help": "Your saves. The copies kept before a save is written over are next to them, in savedata_backup.", "open": "saves" },
-    { "id": "logs", "label": "Logs", "help": "The last five sessions' logs.", "open": "logs" }
+    { "id": "logs", "label": "Logs", "help": "The last five sessions' logs.", "open": "logs" },
+    { "id": "mods", "label": "Open Mods Folder", "help": "One folder or .zip for each mod.", "open": "mods" }
   ],
   "system": {
     "windows": { "version": "10", "graphics": { "d3d12": "12" } },
