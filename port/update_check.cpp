@@ -584,6 +584,33 @@ static bool copy_file_retry(const std::wstring& src, const std::wstring& dst, DW
     return false;
 }
 
+/* User-owned files and folders that may live beside Ascension-R.exe (portable mode or older layouts). */
+static bool is_protected_user_entry(const wchar_t* name)
+{
+    static const wchar_t* const k_keep[] = {
+        L"portable.txt",
+        L"ascension-r.ini",
+        L"gowa.ini",
+        L"update_check.txt",
+        L"gamedata",
+        L"savedata",
+        L"savedata_backup",
+        L"save-backups",
+        L"trophies",
+        L"mods",
+        L"logs",
+        L"shaders",
+        L"dlss",
+        L"anr",
+        L"online",
+        L"vfs",
+        L"GOWA.elf",
+    };
+    for (size_t i = 0; i < sizeof k_keep / sizeof k_keep[0]; i++)
+        if (!_wcsicmp(name, k_keep[i])) return true;
+    return false;
+}
+
 static bool copy_tree_update(const std::wstring& src, const std::wstring& dst, int root, std::wstring* err_file,
                              DWORD* last_err)
 {
@@ -603,13 +630,13 @@ static bool copy_tree_update(const std::wstring& src, const std::wstring& dst, i
     bool ok = true;
     do {
         if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        if (root && is_protected_user_entry(fd.cFileName)) continue;
         const std::wstring sp = src + L"\\" + fd.cFileName;
         const std::wstring dp = dst + L"\\" + fd.cFileName;
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
             if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;
             if (!copy_tree_update(sp, dp, 0, err_file, last_err)) { ok = false; break; }
         } else {
-            if (root && !_wcsicmp(fd.cFileName, L"portable.txt")) continue;
             if (root && !_wcsicmp(fd.cFileName, L"Ascension-R.exe")) { defer_exe = true; continue; }
             if (!copy_file_retry(sp, dp, last_err)) {
                 if (err_file) *err_file = dp;

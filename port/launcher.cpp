@@ -2802,7 +2802,6 @@ static void update_apply_done(unsigned long long wparam)
     char err[480] = "";
     const int rc = update_install_done(wparam, err, sizeof err);
     if (rc == 1) {
-        save_all();
         s_apply_update = 1;
         s_done = 2;
     } else if (rc < 0) {
