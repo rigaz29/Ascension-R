@@ -1286,6 +1286,7 @@ static void default_settings_path(char* out, size_t n, const char* argv0)
 
 #ifdef _WIN32
 #include <io.h>
+#include <intrin.h>
 /* The settings' folder moved, as RecompLauncher moves a game to another library: the launcher writes [paths] whole, and
  * they still name the old place. One that is not there any more, and is what the launcher makes beside the settings
  * (GOWA.elf, vfs, gamedata\dev_hdd0), is taken from beside them when it is there: else the saves went on in the old
@@ -1458,7 +1459,36 @@ static void session_log(const char* settings_path, int by_launcher)
     }
 }
 
-/* An exception nothing handled: its code, address and stack into the log,
+/* The crash's registers, its thread's stack and the CPU. An address the instruction could not have made from them is
+ * the machine's fault, not the code's (docs/notes/2026-12-26-crash-registers.md). */
+static void crash_machine(const CONTEXT* c)
+{
+    const struct { const char* n; DWORD64 v; } r[] = {
+        { "rax", c->Rax }, { "rbx", c->Rbx }, { "rcx", c->Rcx }, { "rdx", c->Rdx }, { "rsi", c->Rsi }, { "rdi", c->Rdi },
+        { "rbp", c->Rbp }, { "rsp", c->Rsp }, { "r8", c->R8 },   { "r9", c->R9 },   { "r10", c->R10 }, { "r11", c->R11 },
+        { "r12", c->R12 }, { "r13", c->R13 }, { "r14", c->R14 }, { "r15", c->R15 } };
+    for (int i = 0; i < 16; i += 4)
+        fprintf(stderr, "[crash]   %s 0x%llX, %s 0x%llX, %s 0x%llX, %s 0x%llX\n", r[i].n, r[i].v, r[i + 1].n, r[i + 1].v,
+                r[i + 2].n, r[i + 2].v, r[i + 3].n, r[i + 3].v);
+    ULONG_PTR lo = 0, hi = 0;
+    GetCurrentThreadStackLimits(&lo, &hi);
+    fprintf(stderr, "[crash]   the thread's stack 0x%llX to 0x%llX\n", (unsigned long long)lo, (unsigned long long)hi);
+    int id[4];
+    char brand[49] = { 0 };
+    __cpuid(id, (int)0x80000000);
+    if ((unsigned)id[0] >= 0x80000004u)
+        for (int i = 0; i < 3; i++) { __cpuid(id, (int)(0x80000002u + i)); memcpy(brand + 16 * i, id, 16); }
+    for (int i = 47; i >= 0 && (brand[i] == ' ' || !brand[i]); i--) brand[i] = 0;
+    __cpuid(id, 1);
+    /* The microcode it runs with: four bytes there, or the high half of eight. */
+    DWORD rev[2] = { 0, 0 }, n = sizeof rev;
+    if (RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "Update Revision",
+                     RRF_RT_REG_BINARY, NULL, rev, &n) != ERROR_SUCCESS) rev[0] = rev[1] = 0;
+    fprintf(stderr, "[crash]   CPU %s, signature 0x%X, microcode 0x%lX\n", brand[0] ? brand : "unknown", (unsigned)id[0],
+            rev[1] ? rev[1] : rev[0]);
+}
+
+/* An exception nothing handled: its code, address, stack and registers into the log,
  * then on as before (the runtime's filter flushes the log, Windows reports). */
 static LPTOP_LEVEL_EXCEPTION_FILTER s_prev_crash;
 static LONG WINAPI crash_report(EXCEPTION_POINTERS* ep)
@@ -1484,6 +1514,7 @@ static LONG WINAPI crash_report(EXCEPTION_POINTERS* ep)
         DWORD64 est = 0;
         RtlVirtualUnwind(UNW_FLAG_NHANDLER, img, c.Rip, fe, &c, &hd, &est, NULL);
     }
+    crash_machine(ep->ContextRecord);
     fflush(stderr);
     return s_prev_crash ? s_prev_crash(ep) : EXCEPTION_CONTINUE_SEARCH;
 }

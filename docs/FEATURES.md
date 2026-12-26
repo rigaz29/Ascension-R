@@ -86,7 +86,7 @@ Clear shaders, in the launcher's sidebar, moves both to the Recycle Bin.
 Each session started from the launcher (not from a script) writes its output to `logs\session-<date>-<time>.log` beside
 the settings file; the five newest are kept, and the console window gives the path. How the session ended is at its
 end: `[rsx] window closed`, `sys_process_exit` from the game, or `[crash]` with the exception, its address and the
-crashed thread's stack (offsets in `Ascension-R.exe` read against `Ascension-R.map`).
+crashed thread's stack (offsets in `Ascension-R.exe` read against `Ascension-R.map`), its registers and the CPU.
 
 Beside each log, `session-<date>-<time>.pad` records what the game read from the pad, with the files it opened and the
 threads it started. `gowa.py bench --replay <file>` plays one back, on a copy of the saves it started from
