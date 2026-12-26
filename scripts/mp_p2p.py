@@ -216,6 +216,8 @@ class Matchmaker(mp_sam.Matchmaker):
 
     def session_closed(self, conn, service):
         if service == mp_sam.GAME_TRACKER:
+            self.node.say_world()
+            self.node.world = None
             self.node.set_playing(False)
 
     def deliver(self, q, wid, blob):
@@ -781,7 +783,7 @@ class Node:
             self.stopped = True
             return
         now = time.monotonic()
-        playing = set(x["id"] for x in self.world["players"]) if self.world else set()
+        playing = set(x["id"] for x in self.world["players"]) if self.playing and self.world else set()
         for p in list(self.peers.values()):
             if now - p.last > PEER_TIMEOUT and p.id not in playing:
                 self.drop(p, "gone quiet")

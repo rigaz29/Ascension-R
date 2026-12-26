@@ -319,6 +319,28 @@ class P2P(unittest.TestCase):
         self.assertTrue(self.until(how, 15), (self.status(a), self.lines[-20:]))
         self.assertNotIn("community", self.status(a)[1])            # a community node is no player
 
+    def test_quiet_peer_dropped_after_match_ends(self):
+        # A peer from a previous match that went silent without sending bye must be dropped once playing ends,
+        # while remaining protected during an active match.
+        a, b, _, _ = self.two_in_a_world()
+
+        def make_quiet_during_match():
+            pa = a.node.peers[b.node.id]
+            pa.last = time.monotonic() - (mp_p2p.PEER_TIMEOUT + 5)
+            a.node.tick()
+            return b.node.id in a.node.peers
+
+        self.assertTrue(a.call(make_quiet_during_match))
+
+        def end_match_and_tick():
+            a.node.mm.session_closed(None, mp_sam.GAME_TRACKER)
+            a.node.tick()
+            return b.node.id in a.node.peers, a.node.world
+
+        still_present, world = a.call(end_match_and_tick)
+        self.assertFalse(still_present)
+        self.assertIsNone(world)
+
     def test_the_signaling_port_when_udp_cannot_have_it(self):
         # The number the signaling server's TCP got, refused to UDP (Windows keeps ranges of ports by protocol): the
         # node takes another for both, and the game is welcomed there.
