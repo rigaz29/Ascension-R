@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplayer – Ascension-R, the God of War: Ascension PC port</title>
+<meta name="description" content="How to play God of War: Ascension's multiplayer on PC with Ascension-R: finding players, the hours most are online, Host and Join, and what to do when players do not meet.">
+<link rel="canonical" href="https://rigaz29.github.io/Ascension-R/multiplayer.html">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#120d1a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ascension-R">
+<meta property="og:title" content="Multiplayer – Ascension-R">
+<meta property="og:description" content="God of War: Ascension's multiplayer on PC: finding players, the hours most are online, and what to do when players do not meet.">
+<meta property="og:url" content="https://rigaz29.github.io/Ascension-R/multiplayer.html">
+<meta property="og:image" content="https://rigaz29.github.io/Ascension-R/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav>
+    <a href="./">Ascension-R</a>
+    <a href="multiplayer.html" aria-current="page">Multiplayer</a>
+    <a href="https://github.com/rigaz29/Ascension-R/discussions">Discussions</a>
+    <a href="https://github.com/rigaz29/Ascension-R">GitHub</a>
+  </nav>
+  <h1>Multiplayer</h1>
+  <p class="lead">God of War: Ascension's online modes on PC, with no PSN account and no server: the players' PCs find each
+  other. It is a beta, and only a handful of players are on at a time, so it pays to agree on an hour.</p>
+  <p class="online" id="online-now">Reading the last count.</p>
+  <div class="actions">
+    <a class="button primary" href="https://github.com/rigaz29/Ascension-R/discussions">Find players</a>
+    <a class="button secondary" href="https://github.com/rigaz29/Ascension-R/releases">Download the Kit</a>
+  </div>
+
+  <h2 id="when">When to play</h2>
+  <p id="hours-best">The launcher's Multiplayer tab lists who is on right now and what each player is doing.</p>
+  <div class="hours" id="hours" hidden>
+    <h3>The busiest hours</h3>
+    <p id="hours-sub"></p>
+    <div class="plot" id="hours-plot"></div>
+    <div class="names" id="hours-names" aria-hidden="true"></div>
+    <p id="hours-note" style="margin-top: 10px"></p>
+    <details>
+      <summary>As a table</summary>
+      <div class="table"><table>
+        <thead><tr><th>Your time</th><th class="n">Average</th><th class="n">Most</th><th class="n">Counts</th></tr></thead>
+        <tbody id="hours-rows"></tbody>
+      </table></div>
+    </details>
+  </div>
+  <p>To agree on a time, write in the <a href="https://github.com/rigaz29/Ascension-R/discussions">discussions on
+  GitHub</a>: the day, the hour with its time zone, the mode you want and your online ID. Please do not post your internet
+  address there.</p>
+  <p class="muted">The count is a rough one, taken from the BitTorrent DHT: a player behind a strict router is not in it, one
+  who has just left can be for half an hour, and Host and Join games never are. Only the number and its time are kept.</p>
+
+  <h2 id="start">How to start</h2>
+  <ol>
+    <li>Install Ascension-R and build the game's code, as on the <a href="./">main page</a>. Everyone should have the
+    <a href="https://github.com/rigaz29/Ascension-R/releases">latest release</a>.</li>
+    <li>In the launcher's <strong>Multiplayer</strong> tab set your <strong>Online ID</strong>: 3 to 16 letters, digits,
+    <code>-</code> and <code>_</code>, starting with a letter. Every player needs their own.</li>
+    <li>Choose <strong>Auto</strong>. If Windows asks to let Python through its firewall, allow it, or other players cannot
+    reach you.</li>
+    <li>Wait about half a minute: the first look for players takes that long, and the launcher may say 0 online until it is
+    done.</li>
+    <li>Press <strong>Play</strong>, then <strong>Multi-Player</strong> on the title screen, then <strong>Quick
+    Play</strong>.</li>
+  </ol>
+  <p>A new player starts in the game's multiplayer tutorial. <strong>Skip the multiplayer tutorial</strong>, in the same tab,
+  goes straight to the menu.</p>
+
+  <h2 id="players">How many players</h2>
+  <ul>
+    <li>Two can play the two-player modes.</li>
+    <li>A four-player free-for-all starts with three, once it has waited 20 seconds for a fourth.</li>
+    <li>The eight-player modes start with six or more.</li>
+  </ul>
+  <p>Players on different networks report matches of two and three; four have been less reliable. Nobody can join a match that
+  has been made, so search at the same time.</p>
+
+  <h2 id="friends">Playing with friends: Host and Join</h2>
+  <p>One PC picks <strong>Host</strong>, the others pick <strong>Join</strong> and enter its address as <strong>Host's
+  address</strong>.</p>
+  <ul>
+    <li><strong>On one network:</strong> the host's Multiplayer tab shows the address to give.</li>
+    <li><strong>On a virtual network</strong> (Tailscale, ZeroTier, Radmin VPN): everyone joins it, and the host gives its
+    address there. The router needs no change.</li>
+    <li><strong>Over the internet:</strong> the host forwards TCP 10070 and 10012, and TCP and UDP 36101, on its router and
+    gives the others its internet address.</li>
+  </ul>
+
+  <h2 id="trouble">When it does not work</h2>
+  <h3>Nobody is online, or we do not see each other</h3>
+  <p>The Multiplayer tab says how others reach your PC. Two players whose routers let nobody in meet only through a third PC
+  that can be reached. What helps, the easiest first:</p>
+  <ol>
+    <li>Allow Python in the Windows firewall, and keep one Ascension-R window open on each PC.</li>
+    <li>On one PC, turn on UPnP on the router with <strong>Open the port on the router</strong> on in the launcher, or forward
+    UDP 36102 to that PC by hand. The tab then says <em>other players can reach it</em>, and the rest meet through it. Leave
+    <strong>Help others connect</strong> on there.</li>
+    <li>Use Host and Join on a virtual network.</li>
+    <li>Run a <a href="#node">community node</a>.</li>
+  </ol>
+  <h3>The lobby closes before the match starts</h3>
+  <p>Check that every player has the latest release: several causes of this are fixed. If all but one have left, that player
+  has to leave the lobby and search again too.</p>
+  <h3>We find each other, but the match does not run</h3>
+  <p>Turn on <strong>Always relayed</strong>: the game's traffic then goes through the host's PC or the players' own nodes
+  instead of straight to the other players.</p>
+  <h3>The stats were not saved</h3>
+  <p>That is a known limit of the beta: what a match earns may not be kept yet.</p>
+  <h3>My cheats are off</h3>
+  <p>The launcher's cheats go off once the game goes online, until it is started again.</p>
+  <h3>Something else</h3>
+  <p>Press <strong>Report a problem</strong> in the launcher right after it happens and attach the zip to an
+  <a href="https://github.com/rigaz29/Ascension-R/issues">issue on GitHub</a>. Reports from two players of the same match help
+  most. They hide every address.</p>
+
+  <h2 id="node">Community nodes</h2>
+  <p>A community node is a small program with no game: it introduces players to each other and carries the traffic of those
+  who cannot connect directly. Anyone with a PC or a server that can be reached at UDP 36102 can run one, from the download's
+  folder:</p>
+  <p><code>kit\python\python.exe kit\scripts\mp_p2p.py community</code></p>
+  <p>Players on Auto find it by themselves. It can also be named in <strong>Community nodes</strong>, as
+  <code>address:36102</code>.</p>
+
+  <h2 id="privacy">What others can see</h2>
+  <p>The players you play with see your PC's internet address. On Auto, anyone who looks for Ascension-R players on the DHT can
+  see it too, while the launcher or the game is open. Nothing goes to Sony's servers.</p>
+
+  <footer>
+    <p>Ascension-R is an unofficial fan project. God of War is a trademark of Sony Interactive Entertainment, which is not
+    affiliated with it and does not endorse it. No game files are hosted here.</p>
+  </footer>
+</main>
+<script src="online.js"></script>
+</body>
+</html>

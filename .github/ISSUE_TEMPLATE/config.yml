@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Find players for the multiplayer
+    url: https://github.com/rigaz29/Ascension-R/discussions
+    about: Agree on an hour and a mode with other players.
+  - name: Multiplayer help
+    url: https://rigaz29.github.io/Ascension-R/multiplayer.html
+    about: How to start, and what to do when players do not meet.

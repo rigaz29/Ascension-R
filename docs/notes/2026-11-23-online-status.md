@@ -19,6 +19,21 @@ taken elsewhere and published where the page can read it, with no server of the 
 - The README has a badge of it: shields.io's dynamic JSON badge reads `players` from the same file
   (`cacheSeconds=600`), as a README cannot run a script.
 
+## The history, and how often it really runs (2026-12-26)
+
+- **The schedule is not kept.** It asks for 72 runs a day; GitHub started 94 in 33 days, one to six a day. So "every 20
+  minutes" was never true, and the page said "no count in the last three hours" most of the time. It now gives the last
+  count with its age, and calls it "now" for three hours. A job that stays up and counts all day would fill the gaps,
+  at the price of a machine of GitHub's kept waiting: not done.
+- **`history.json`,** beside `status.json` on the `status` branch: `{"format", "counts": [[time, players], ...]}`, eight
+  weeks of them, added to by each run (`mp_status.py --history`). The job first fetches the branch and fails when it
+  cannot, as its push replaces the branch. It began with the 92 counts the old runs' logs still held.
+- **The Multiplayer page** (`site/multiplayer.html`, with `site/online.js` and the pages' `site/style.css`) shows them as
+  the average for each three hours of the reader's own time, a column where there are three counts or more. With about
+  12 counts to a column, one or two players' difference means little: the sentence over it names the best column and
+  those beside it within 15% of it, and the page says how many counts there are.
+- To agree on an hour, the page points to the repository's Discussions, turned on the same day.
+
 What the count misses:
 
 - a node behind a router that maps by destination (hard) does not announce itself, so it is not counted;

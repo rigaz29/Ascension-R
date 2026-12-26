@@ -80,72 +80,16 @@
   ]
 }
 </script>
-<style>
-:root {
-  --bg: #120d1a;
-  --panel: #1c1527;
-  --line: #33284a;
-  --text: #ece6f3;
-  --muted: #b3a8c4;
-  --gold: #f2b84b;
-  --gold-dark: #3a2a0c;
-  --teal: #5fd4c8;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-a { color: var(--gold); }
-a:hover { color: #ffd27a; }
-main { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
-.hero { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 10px; border: 1px solid var(--line); }
-h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; margin: 28px 0 12px; letter-spacing: -0.01em; }
-h2 { font-size: 1.45rem; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-h3 { font-size: 1.08rem; margin: 22px 0 6px; color: var(--teal); }
-.lead { font-size: 1.15rem; color: var(--text); margin: 0 0 20px; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
-.button {
-  display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 650; text-decoration: none;
-  border: 2px solid var(--gold);
-}
-.button.primary { background: var(--gold); color: var(--gold-dark); }
-.button.primary:hover { background: #ffd27a; color: var(--gold-dark); }
-.button.secondary { color: var(--gold); }
-.note {
-  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--teal);
-  padding: 12px 16px; border-radius: 6px; color: var(--muted); margin: 18px 0;
-}
-.note strong { color: var(--text); }
-.online { margin: -4px 0 18px; color: var(--muted); font-size: 0.95rem; }
-.online::before {
-  content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--teal);
-  margin-right: 8px; vertical-align: 1px;
-}
-ul, ol { padding-left: 1.3em; }
-li { margin: 4px 0; }
-.muted { color: var(--muted); }
-code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
-.wallet {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 8px 0;
-}
-.wallet .net { min-width: 8.5em; color: var(--teal); font-weight: 650; }
-.wallet code { flex: 1 1 18em; word-break: break-all; background: none; border: 0; padding: 0; }
-.copy {
-  font: inherit; font-size: 0.9rem; font-weight: 650; color: var(--gold); background: none; cursor: pointer;
-  border: 1px solid var(--gold); border-radius: 6px; padding: 4px 12px;
-}
-.copy:hover { background: var(--gold); color: var(--gold-dark); }
-footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px; color: var(--muted); font-size: 0.92rem; }
-@media (max-width: 520px) { body { font-size: 16px; } .button { width: 100%; text-align: center; } }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
+  <nav>
+    <a href="./" aria-current="page">Ascension-R</a>
+    <a href="multiplayer.html">Multiplayer</a>
+    <a href="https://github.com/rigaz29/Ascension-R/discussions">Discussions</a>
+    <a href="https://github.com/rigaz29/Ascension-R">GitHub</a>
+  </nav>
   <img class="hero" src="banner.png" width="1280" height="640" alt="A temple on a cliff and ruins over the sea at sunset, in pixel art">
   <h1>God of War: Ascension PC Port</h1>
   <p class="lead"><strong>Ascension-R</strong> is an unofficial, native Windows port of <strong>God of War: Ascension</strong> (PS3),
@@ -185,7 +129,7 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px;
     <li><strong>Controls:</strong> keyboard and mouse, Xbox and other XInput pads, and through SDL3 the DualShock 4, the DualSense,
     Switch controllers and many others. The button icons in the game are those of what you play with.</li>
     <li><strong>Multiplayer (beta):</strong> the game's online modes with no PSN account. Auto finds other Ascension-R players
-    by itself, as torrent clients find their peers, with no server; Host and Join let one PC host its friends.</li>
+    by itself, as torrent clients find their peers, with no server; Host and Join let one PC host its friends. <a href="multiplayer.html">How to play, and when</a>.</li>
     <li><strong>Saves</strong> with a backup before the game writes over one, and a button that makes a problem report.</li>
   </ul>
 
@@ -197,7 +141,7 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px;
     <li>Windows 10 or 11, 64-bit. On Linux, one player plays it through Proton.</li>
     <li>Multiplayer is a beta: players on different networks report matches of two and three; four have been less
     reliable.</li>
-    <li id="online-now">Online now: counted every 20 minutes from the BitTorrent DHT.</li>
+    <li id="online-now">Online now: counted a few times a day from the BitTorrent DHT.</li>
   </ul>
   <p class="muted">Each release's notes have the full status, the known issues and what changed:
   <a href="https://github.com/rigaz29/Ascension-R/releases">releases</a>.</p>
@@ -294,32 +238,6 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px;
   }
 })();
 </script>
-<script>
-/* Online now: status.json, which .github/workflows/online-status.yml puts on the status branch every 20 minutes
-   (scripts/mp_status.py): counts alone, no address and no name. */
-(function () {
-  var top = document.getElementById("online-top"), el = document.getElementById("online-now");
-  if (!window.fetch) return;
-  function say(text) { if (el) el.textContent = text; }
-  fetch("https://raw.githubusercontent.com/rigaz29/Ascension-R/status/status.json", { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
-    .then(function (s) {
-      var mins = Math.max(0, Math.round((Date.now() - Date.parse(s.checked)) / 60000));
-      if (!s.ok || typeof s.players !== "number" || isNaN(mins) || mins > 180) {
-        say("Online now: no count in the last three hours.");
-        return;
-      }
-      var who = s.players === 1 ? "1 player" : s.players + " players";
-      var when = mins < 1 ? "just now" : mins + (mins === 1 ? " minute" : " minutes") + " ago";
-      say("Online now: about " + who + " on Auto, counted " + when + " from the BitTorrent DHT. Players behind " +
-        "strict routers are not counted.");
-      if (top) {   /* the same count at the top, near the download, only while it is fresh */
-        top.textContent = "About " + who + " online now in multiplayer (Auto), counted " + when + ".";
-        top.hidden = false;
-      }
-    })
-    .catch(function () { say("Online now: the count could not be read."); });
-})();
-</script>
+<script src="online.js"></script>
 </body>
 </html>

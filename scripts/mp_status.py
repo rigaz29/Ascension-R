@@ -10,7 +10,9 @@ node announces itself every 5 minutes and the DHT keeps an announce for up to ab
 gone can still be counted; and Host and Join games never go on the DHT. players counts addresses (two players behind
 one router count once), announced their address and port pairs.
 
-usage: python scripts/mp_status.py [--out status.json] [--time-limit 25]
+--history adds the count to a file of the last weeks' counts, for the website's busiest hours: the times and the numbers.
+
+usage: python scripts/mp_status.py [--out status.json] [--history history.json] [--time-limit 25]
 """
 import argparse
 import asyncio
@@ -29,6 +31,7 @@ FORMAT = 1      # of the JSON this writes
 # DHT nodes that must answer for a count: a lookup ends on the K closest to the key, which hold the announces. Fewer
 # answers (the first run on GitHub's machines had 2) never got near the key: its 0 says nothing.
 MIN_ANSWERED = mp_dht.K
+KEEP_DAYS = 56  # how long the history keeps a count: eight weeks, each weekday as often as the others
 
 
 class _Socket(asyncio.DatagramProtocol):
@@ -60,9 +63,23 @@ async def check(boot=mp_dht.BOOTSTRAP, private=False, time_limit=25.0, log=lambd
             "dht_nodes": answered}
 
 
+def add_to_history(history, status):
+    """The history with the status's count added, by time, and without the ones KEEP_DAYS older than it."""
+    if history.get("format") != FORMAT:
+        raise ValueError("a history of another format: %r" % (history.get("format"),))
+    counts = dict((when, players) for when, players in history["counts"])
+    if status["ok"]:
+        counts[status["checked"]] = status["players"]
+        oldest = datetime.datetime.fromisoformat(status["checked"].replace("Z", "+00:00")) - datetime.timedelta(KEEP_DAYS)
+        oldest = oldest.strftime("%Y-%m-%dT%H:%M:%SZ")
+        counts = {when: n for when, n in counts.items() if when >= oldest}
+    return {"format": FORMAT, "counts": [[when, counts[when]] for when in sorted(counts)]}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Count the Ascension-R players announced on the DHT (Auto).")
     ap.add_argument("--out", help="the JSON file to write (else printed)")
+    ap.add_argument("--history", help="the JSON file of the counts so far to add this one to (made when it is not there)")
     ap.add_argument("--time-limit", type=float, default=25.0, help="seconds the lookup may take")
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="the lookup's own lines too (they name this machine's address: not in a public log)")
@@ -74,6 +91,15 @@ def main(argv=None):
         with open(a.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     print(text, end="")
+    if a.history:
+        history = {"format": FORMAT, "counts": []}
+        if os.path.exists(a.history):       # one that cannot be read is an error: the counts so far must not be lost
+            with open(a.history, encoding="utf-8") as f:
+                history = json.load(f)
+        history = add_to_history(history, status)
+        with open(a.history, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(history, f, separators=(",", ":"))
+            f.write("\n")
     return 0    # ok false is an answer too: the workflow then leaves the last count as it is
 
 

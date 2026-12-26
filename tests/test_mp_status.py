@@ -3,7 +3,8 @@
 
 Its key is the one the nodes announce (mp_p2p.KEY). On a made-up DHT on 127.0.0.1 (tests/test_mp_dht.py's), three
 nodes announce under that key and one under another, all from 127.0.0.1: the count is one address, three announces. With fewer DHT nodes answering than a lookup ends on, or none, the status says it could not
-count. The JSON holds counts alone.
+count. The JSON holds counts alone. The history takes a count, keeps eight weeks
+and refuses a file it does not know.
 
 Usage:
     python tests/test_mp_status.py
@@ -63,6 +64,20 @@ class Status(unittest.TestCase):
         s = asyncio.run(mp_status.check(boot=(quiet.getsockname(),), private=True, time_limit=3.0, now=WHEN))
         self.assertEqual(s, {"format": 1, "checked": "2026-11-23T08:20:05Z", "ok": False, "players": None,
                              "announced": None, "dht_nodes": 0})
+
+    def test_the_history(self):
+        def status(when, players):
+            return {"checked": when, "ok": players is not None, "players": players}
+        h = {"format": 1, "counts": [["2026-10-01T00:00:00Z", 9], ["2026-11-20T00:00:00Z", 2]]}
+        h = mp_status.add_to_history(h, status("2026-11-23T08:20:05Z", 4))
+        self.assertEqual(h["counts"], [["2026-10-01T00:00:00Z", 9], ["2026-11-20T00:00:00Z", 2],
+                                       ["2026-11-23T08:20:05Z", 4]])
+        self.assertEqual(mp_status.add_to_history(h, status("2026-11-23T09:00:00Z", None)), h)     # no count: as it was
+        h = mp_status.add_to_history(h, status("2026-12-01T00:00:00Z", 0))      # 61 days after the first
+        self.assertEqual(h["counts"], [["2026-11-20T00:00:00Z", 2], ["2026-11-23T08:20:05Z", 4],
+                                       ["2026-12-01T00:00:00Z", 0]])
+        with self.assertRaises(ValueError):
+            mp_status.add_to_history({"format": 2, "counts": []}, status("2026-12-01T00:00:00Z", 0))
 
 
 if __name__ == "__main__":

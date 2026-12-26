@@ -82,7 +82,9 @@ problems further in.
   players by itself, as torrent clients find their peers (the BitTorrent DHT and the local network), with no server;
   Host and Join let one PC host its friends. The router is asked to open the port (UPnP), and two players who cannot
   reach each other play through a third player's PC or a community node. The cheats are off in multiplayer. The
-  badge above and the website show about how many players are online on Auto, counted every 20 minutes.
+  badge above and the website show about how many players are online on Auto, counted a few times a day; its
+  [Multiplayer page](https://rigaz29.github.io/Ascension-R/multiplayer.html) has how to start, the busiest hours and what to
+  do when players do not meet.
 - **Trophies:** read from the game's own trophy list, in the game's language. A notice over the picture for each one
   won (Trophy notices in the Trophies tab turns it off), a Trophies page in the launcher, and the platinum once every
   single-player trophy is won.

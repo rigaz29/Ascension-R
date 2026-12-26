@@ -1,7 +1,8 @@
-# How many Ascension-R players are online on Auto, for the website: every 20 minutes scripts/mp_status.py looks the
-# players up on the BitTorrent DHT, as a player's node does, and status.json goes on the status branch, a single commit
-# put there again each time, which the website reads. It holds counts alone: no address and no name. A lookup too few
-# DHT nodes answered leaves the last count as it was (docs/notes/2026-11-23-online-status.md).
+# How many Ascension-R players are online on Auto, for the website: scripts/mp_status.py looks the players up on the
+# BitTorrent DHT, as a player's node does, and status.json (this count) and history.json (the last eight weeks' counts)
+# go on the status branch, a single commit put there again each time, which the website reads. They hold counts alone:
+# no address and no name. A lookup too few DHT nodes answered leaves both as they were. The schedule asks for a run
+# every 20 minutes; GitHub starts three to six a day (docs/notes/2026-11-23-online-status.md).
 name: Online status
 
 on:
@@ -31,12 +32,18 @@ jobs:
         with:
           persist-credentials: false
 
+      # A fetch that fails ends the job here: the push below would lose the counts so far.
+      - name: The counts so far
+        run: |
+          git fetch -q --depth 1 origin status
+          if git cat-file -e FETCH_HEAD:history.json; then git show FETCH_HEAD:history.json > history.json; fi
+
       - name: Look the players up on the DHT
         env:
           VERBOSE: ${{ inputs.verbose && '-v' || '' }}
-        run: python3 scripts/mp_status.py --out status.json $VERBOSE
+        run: python3 scripts/mp_status.py --out status.json --history history.json $VERBOSE
 
-      - name: Put status.json on the status branch
+      - name: Put the counts on the status branch
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -46,11 +53,11 @@ jobs:
             exit 0
           fi
           mkdir publish
-          cp status.json publish/
+          cp status.json history.json publish/
           cd publish
           git init -q
           git checkout -q --orphan status
-          git add status.json
+          git add status.json history.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Online status"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" status
