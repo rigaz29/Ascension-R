@@ -39,3 +39,4 @@ PARAM.SFO
 .venv/
 __pycache__/
 *.pyc
+launcher/target/

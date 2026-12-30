@@ -18,6 +18,31 @@ fn main() {
         }
         fs::write(Path::new(&out).join(file), bytes(&code.unwrap())).unwrap();
     }
+    // The program's icon, as a .res file the linker takes.
+    println!("cargo:rerun-if-changed=../../port/app.ico");
+    let ico = fs::read("../../port/app.ico").unwrap();
+    let word = |i: usize| u16::from_le_bytes([ico[i], ico[i + 1]]);
+    let long = |i: usize| u32::from_le_bytes([ico[i], ico[i + 1], ico[i + 2], ico[i + 3]]) as usize;
+    let mut res = Vec::new();
+    let mut add = |kind: u16, id: u16, data: &[u8]| {
+        for v in [data.len() as u32, 32, 0xFFFF | (kind as u32) << 16, 0xFFFF | (id as u32) << 16, 0, 0x1030, 0, 0] {
+            res.extend_from_slice(&v.to_le_bytes());
+        }
+        res.extend_from_slice(data);
+        res.resize(res.len().next_multiple_of(4), 0);
+    };
+    add(0, 0, &[]);
+    let mut group = ico[..6].to_vec();
+    for i in 1..=word(4) {
+        let e = 6 + 16 * (i as usize - 1);
+        add(3, i, &ico[long(e + 12)..][..long(e + 8)]);
+        group.extend_from_slice(&ico[e..e + 12]);
+        group.extend_from_slice(&i.to_le_bytes());
+    }
+    add(14, 1, &group);
+    let file = Path::new(&out).join("icon.res");
+    fs::write(&file, res).unwrap();
+    println!("cargo:rustc-link-arg-bins={}", file.display());
     // The program lives in the game's folder, where a graphics mod may have put a dxgi.dll or d3d11.dll for the game:
     // Windows' own are taken (LOAD_LIBRARY_SEARCH_SYSTEM32).
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");

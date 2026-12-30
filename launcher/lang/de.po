@@ -1,0 +1,28 @@
+# Texts only the launcher in Rust has; the rest are in port/lang.
+
+msgid "Rust, experimental"
+msgstr "Rust, experimentell"
+
+msgid "Search settings"
+msgstr "Einstellungen suchen"
+
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgid "The full launcher"
+msgstr "Vollständiger Launcher"
+
+msgid "Open the full launcher"
+msgstr "Vollständigen Launcher öffnen"
+
+msgid "Finding and decrypting the game, building its code and the shaders, mods, trophies, saves, updates and reports are in the full launcher for now. Your settings are saved, and this window closes."
+msgstr "Das Spiel finden und entschlüsseln, seinen Code und die Shader bauen, Mods, Trophäen, Spielstände, Updates und Berichte gibt es vorerst im vollständigen Launcher. Deine Einstellungen werden gespeichert, und dieses Fenster schließt sich."
+
+msgid "Ascension-R.exe is not beside this launcher"
+msgstr "Ascension-R.exe liegt nicht neben diesem Launcher"
+
+msgid "Could not start the game: %s"
+msgstr "Das Spiel konnte nicht gestartet werden: %s"
+
+msgid "Auto finds the other players through the BitTorrent DHT and on this PC's network: anyone who looks for Ascension-R players there can see this PC's address while the game is open on Auto. Windows may ask to let Python through: allow it. Who is online now shows in the full launcher."
+msgstr "Auto findet die anderen Spieler über die BitTorrent-DHT und im Netzwerk dieses PCs: Wer dort nach Ascension-R-Spielern sucht, kann die Adresse dieses PCs sehen, solange das Spiel mit Auto geöffnet ist. Windows fragt vielleicht, ob Python durchgelassen werden soll: Erlaube es. Wer gerade online ist, zeigt der vollständige Launcher."

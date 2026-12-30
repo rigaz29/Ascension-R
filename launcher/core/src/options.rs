@@ -86,6 +86,16 @@ impl Opt {
             && (is(&self.values[1]) || (self.values[1] == "on" && (is("1") || is("true") || is("yes"))))
     }
 
+    /// The value's name in a list, in English; the value itself where the file has one of its own.
+    pub fn name(&self) -> &str {
+        self.index().and_then(|i| self.names.get(i)).unwrap_or(&self.cur)
+    }
+
+    pub fn short_name(&self) -> &str {
+        let short = self.short.as_ref().and_then(|s| s.get(self.index()?));
+        short.map_or_else(|| self.name(), String::as_str)
+    }
+
     pub fn switch(&mut self, on: bool) {
         self.cur = self.values[on as usize].clone();
     }
@@ -143,6 +153,13 @@ impl Options {
             self.all.iter().filter(|o| o.section == "patches").all(|o| o.on() == p.patches.contains(&o.key))
                 && p.set.iter().all(|[s, k, v]| self.find(s, k).is_none_or(|o| o.cur.eq_ignore_ascii_case(v)))
         })
+    }
+
+    /// Every choice as at first; what was typed in stays.
+    pub fn defaults(&mut self) {
+        for o in self.all.iter_mut().filter(|o| o.kind != Kind::Text) {
+            o.cur = o.default.clone();
+        }
     }
 
     pub fn apply(&mut self, preset: usize) {

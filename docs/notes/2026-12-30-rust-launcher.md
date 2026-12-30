@@ -1,10 +1,10 @@
-# A launcher in Rust, stage 0
+# A launcher in Rust
 
 An experiment on the branch `rust-launcher`: the launcher as a program of its own, beside `Ascension-R.exe`, whose own
-launcher (`port/launcher.cpp`) stays the one that is used. It holds nothing but the settings pages so far; it does not
-start the game yet.
+launcher (`port/launcher.cpp`) stays the one that is used. It starts the game and has every setting; what it lacks is
+done in the other launcher, which it opens ("The full launcher").
 
-## What is there
+## Stage 0: the settings, and which renderer
 
 - `launcher/core`: the settings file, the options and the translations, with no window in it.
   `settings.rs` reads and writes the file byte for byte as `ps3_settings.c` does; `tests/test_rust_launcher.py` feeds
@@ -15,7 +15,7 @@ start the game yet.
 - `launcher/app`: the window. egui for the pages, winit for the window, and `gpu.rs`, about 300 lines, which draws
   egui's triangles with Direct3D 11.
 
-## Which renderer
+### Which renderer
 
 egui's framework has two, OpenGL (glow) and wgpu. Both were measured, and neither will do, so a third was written.
 Windows 11, RX 6700 XT, 120 Hz, window 1120x720, the same settings file, one launcher after another. Scrolling is 50
@@ -40,7 +40,40 @@ wheel notches over 2.5 seconds; the CPU is in cycles, against one core.
 The swap chain flips, one frame ahead at most, and the frame waits for the screen before it reads the input. When the
 graphics device is lost, the device and egui's context are made anew.
 
+## Stage 1: Play
+
+- **Play** runs `Ascension-R.exe --set launcher.show=off`, and the window closes. The full launcher is the same with
+  `on`. Nothing in the game changed for it: its own checks at the start still run.
+- **The game's folder** (`core/src/game.rs`, `ready.rs`, `place.rs`) is judged as `port/game_find.cpp` and the launcher
+  do it. `tests/test_rust_launcher.py` runs the finder's own tests against both and compares the 78 answers. Finding a
+  game, decrypting it and building its code are stage 2: until then Play opens the full launcher for them.
+- **One difference on purpose**: with a decrypted `GOWA.elf` left and the game's folder gone, the C++ launcher starts a
+  game with nothing to read. This one says to set the folder.
+- **Keyboard keys**: the sheet of 24 bindings. A key is taken from Windows' messages before winit sees it
+  (`window.rs`), so that it has the name the game gives it, left and right Shift and Ctrl apart.
+- **Search** (Ctrl+K): every setting by its name or its description, in the language shown or in English.
+- **Ready check**, presets, warnings under the settings, notes on the Multiplayer page: the C++ launcher's texts. The
+  nine texts of its own are in `launcher/lang`; a test looks that every language has them.
+
+Not as in the full launcher: the picture on the Play page does not move, this PC is not shown to other players while
+only this window is open, and the game opens on Windows' main screen, not on the launcher's.
+
+Measured as above, with stage 1 in it, one launcher after the other:
+
+| | C++ launcher | Rust |
+|---|---|---|
+| Until the window is there | 84 ms | 95 ms |
+| Working set at the start / after every page | 65 / 71 MB | 55 / 60 MB |
+| Private memory at the start / after every page | 199 / 218 MB | 37 / 44 MB |
+| CPU with nothing to do | 4.1% | 0.0% |
+| CPU while scrolling | 21% | 7% |
+
+Between two frames while scrolling: median 8.3 ms, 95% within 8.4 ms, the longest of 320 was 30 ms.
+
+Tried: Play to the game's first screen, the full launcher, the refusals (no game, no host's address), saving, the keys,
+seven languages.
+
 ## Not tried
 
-NVIDIA and Intel, 60 Hz, Windows 10, Wine and Proton (the old launcher stays there), other display scales, a screen
+A real controller, NVIDIA and Intel, 60 Hz, Windows 10, Wine and Proton (the other launcher stays there), other display scales, a screen
 reader, a lost device.

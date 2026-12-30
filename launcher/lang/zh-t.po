@@ -1,0 +1,28 @@
+# Texts only the launcher in Rust has; the rest are in port/lang.
+
+msgid "Rust, experimental"
+msgstr "Rust 實驗版"
+
+msgid "Search settings"
+msgstr "搜尋設定"
+
+msgid "Nothing found"
+msgstr "找不到結果"
+
+msgid "The full launcher"
+msgstr "完整啟動器"
+
+msgid "Open the full launcher"
+msgstr "開啟完整啟動器"
+
+msgid "Finding and decrypting the game, building its code and the shaders, mods, trophies, saves, updates and reports are in the full launcher for now. Your settings are saved, and this window closes."
+msgstr "尋找和解密遊戲、編譯遊戲程式碼和著色器、模組、獎盃、存檔、更新和問題回報目前都在完整啟動器中。您的設定會先儲存，然後此視窗關閉。"
+
+msgid "Ascension-R.exe is not beside this launcher"
+msgstr "此啟動器所在的資料夾中沒有 Ascension-R.exe"
+
+msgid "Could not start the game: %s"
+msgstr "無法啟動遊戲：%s"
+
+msgid "Auto finds the other players through the BitTorrent DHT and on this PC's network: anyone who looks for Ascension-R players there can see this PC's address while the game is open on Auto. Windows may ask to let Python through: allow it. Who is online now shows in the full launcher."
+msgstr "自動模式透過 BitTorrent DHT 和本機所在的網路尋找其他玩家：遊戲以自動模式執行時，任何在那裡尋找 Ascension-R 玩家的人都能看到本機的位址。Windows 可能會詢問是否允許 Python 通過防火牆：請允許。目前上線的玩家顯示在完整啟動器中。"

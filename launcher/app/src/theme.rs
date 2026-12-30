@@ -15,6 +15,9 @@ pub const TEXT2: Color32 = Color32::from_rgb(0xE8, 0xD2, 0xA8);
 pub const MUTED: Color32 = Color32::from_rgb(0xBF, 0xAA, 0xCC);
 pub const GOLD: Color32 = Color32::from_rgb(0xFF, 0xCC, 0x6A);
 pub const GOLD_HI: Color32 = Color32::from_rgb(0xFF, 0xDC, 0x96);
+pub const GOOD: Color32 = Color32::from_rgb(0x7D, 0xF0, 0xA0);
+pub const WARN: Color32 = Color32::from_rgb(0xFF, 0xB2, 0x7A);
+pub const BAD: Color32 = Color32::from_rgb(0xFF, 0x6B, 0x7A);
 pub const INK: Color32 = Color32::from_rgb(0x1A, 0x0F, 0x28);
 
 /// How long what moves takes, in seconds.
