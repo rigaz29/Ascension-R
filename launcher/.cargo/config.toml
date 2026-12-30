@@ -1,0 +1,7 @@
+# Beside the other builds, which .gitignore leaves out.
+[build]
+target-dir = "../build-launcher"
+
+# The C runtime inside: nothing to install, and one DLL fewer beside the program.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

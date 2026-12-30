@@ -1,0 +1,2027 @@
+{
+ "note": "Made by scripts/launcher_options.py from port/launcher.cpp and scripts/title_patches.json.",
+ "tabs": [
+  "play",
+  "graphics",
+  "display",
+  "controls",
+  "patches",
+  "cheats",
+  "mods",
+  "trophies",
+  "online",
+  "system"
+ ],
+ "options": [
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "mode",
+   "default": "windowed",
+   "label": "Window",
+   "kind": "choice",
+   "values": [
+    "windowed",
+    "borderless"
+   ],
+   "names": [
+    "Windowed",
+    "Borderless fullscreen"
+   ],
+   "short": [
+    "Windowed",
+    "Borderless"
+   ],
+   "desc": "Borderless covers the whole screen."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "window_size",
+   "default": "",
+   "label": "Window size",
+   "kind": "choice",
+   "values": [
+    "",
+    "1280x720",
+    "1600x900",
+    "1920x1080",
+    "2560x1080",
+    "2560x1440",
+    "3440x1440",
+    "3840x2160",
+    "5120x1440"
+   ],
+   "names": [
+    "Default (720p x Windows scale)",
+    "1280 x 720",
+    "1600 x 900",
+    "1920 x 1080",
+    "2560 x 1080 (21:9)",
+    "2560 x 1440",
+    "3440 x 1440 (21:9)",
+    "3840 x 2160",
+    "5120 x 1440 (32:9)"
+   ],
+   "desc": "In windowed mode. The game draws 720p; the picture is scaled to the window."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "vsync",
+   "default": "on",
+   "label": "VSync",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Wait for the display's refresh: no tearing."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "frame_cap",
+   "default": "off",
+   "label": "Frame rate cap",
+   "kind": "choice",
+   "values": [
+    "off",
+    "20",
+    "30",
+    "120",
+    "144",
+    "unlocked"
+   ],
+   "names": [
+    "Off: the game's own 60",
+    "20 fps, even pace",
+    "30 fps, even pace",
+    "120 fps (experimental)",
+    "144 fps (experimental)",
+    "Unlocked (experimental)"
+   ],
+   "short": [
+    "Off",
+    "20 fps",
+    "30 fps",
+    "120 fps",
+    "144 fps",
+    "Unlocked"
+   ],
+   "desc": "20 and 30: an even pace instead of the highest rate the PC reaches. 120, 144 and Unlocked (experimental): the game runs past its 60 at its own speed, as far as the PC and, with VSync, the monitor take it; frame generation is off with them, and the game goes back to 60 once it goes online for multiplayer. With frame generation, off follows the monitor."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "show_fps",
+   "default": "title",
+   "label": "Frame rate display",
+   "kind": "choice",
+   "values": [
+    "off",
+    "title",
+    "overlay"
+   ],
+   "names": [
+    "Off",
+    "In the title bar",
+    "On screen, with CPU/GPU load"
+   ],
+   "short": [
+    "Off",
+    "Title bar",
+    "On screen"
+   ],
+   "desc": "On screen shows FPS, frame time, the CPU's, GPU's, PPU's, SPU's and RSX's load and a graph of the last frames' times, in the top right corner."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "ultrawide",
+   "default": "off",
+   "label": "Ultrawide",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Draws the game to the full width of a wider screen. The HUD, menus and movies stay 16:9. Takes effect at the next start."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "shader_hint",
+   "default": "on",
+   "label": "Shader build indicator",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "A spinner in the bottom left corner while the game's new shaders are built, as RPCS3 shows."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "hdr",
+   "default": "off",
+   "label": "HDR",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "HDR10 on a display Windows has HDR on for (Settings, System, Display, Use HDR): the game's picture with its highlights raised toward the peak below, the rest at paper white. Not with frame generation. Takes effect at the next start."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "hdr_peak",
+   "default": "auto",
+   "label": "HDR peak brightness",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "400",
+    "600",
+    "800",
+    "1000",
+    "1500",
+    "2000"
+   ],
+   "names": [
+    "What the display reports",
+    "400 nits",
+    "600 nits",
+    "800 nits",
+    "1000 nits",
+    "1500 nits",
+    "2000 nits"
+   ],
+   "short": [
+    "Auto",
+    "400",
+    "600",
+    "800",
+    "1000",
+    "1500",
+    "2000"
+   ],
+   "desc": "How bright the brightest highlights get: fire, the sky, lightning. Auto takes what the display reports."
+  },
+  {
+   "tab": "display",
+   "section": "display",
+   "key": "hdr_paper_white",
+   "default": "auto",
+   "label": "HDR paper white",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "100",
+    "150",
+    "200",
+    "250",
+    "300"
+   ],
+   "names": [
+    "As Windows shows white",
+    "100 nits",
+    "150 nits",
+    "200 nits",
+    "250 nits",
+    "300 nits"
+   ],
+   "short": [
+    "Auto",
+    "100",
+    "150",
+    "200",
+    "250",
+    "300"
+   ],
+   "desc": "How bright white is in the rest of the picture and the HUD. Auto takes Windows' SDR content brightness. Raise it in a bright room."
+  },
+  {
+   "tab": "display",
+   "section": "launcher",
+   "key": "style",
+   "default": "clean",
+   "label": "Window style",
+   "kind": "choice",
+   "values": [
+    "clean",
+    "retro"
+   ],
+   "names": [
+    "Clean",
+    "Retro: pixel font and 8-bit bevels"
+   ],
+   "short": [
+    "Clean",
+    "Retro"
+   ],
+   "desc": "How this window looks: Clean, smooth at every Windows scale, or Retro, a pixel font and 8-bit bevels. The game is not changed."
+  },
+  {
+   "tab": "display",
+   "section": "launcher",
+   "key": "effects",
+   "default": "on",
+   "label": "Retro effects",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Scanlines and a neon glow in this window, with the Retro window style. The game is not changed."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "gpu",
+   "default": "discrete",
+   "label": "Graphics card",
+   "kind": "choice",
+   "values": [
+    "discrete",
+    "integrated"
+   ],
+   "names": [
+    "Discrete",
+    "Integrated"
+   ],
+   "short": [
+    "Discrete",
+    "Integrated"
+   ]
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "render_scale",
+   "default": "1",
+   "label": "Internal resolution",
+   "kind": "choice",
+   "values": [
+    "1",
+    "1.5",
+    "2",
+    "3",
+    "native"
+   ],
+   "names": [
+    "720p, as the game draws it",
+    "1080p",
+    "1440p",
+    "2160p",
+    "The window's size"
+   ],
+   "short": [
+    "720p",
+    "1080p",
+    "1440p",
+    "4K",
+    "Window"
+   ],
+   "desc": "What the scene is drawn at. Shadow resolution and Effects resolution below say how large shadows, bloom and blur are drawn. AMD FSR and frame generation go no higher than the window."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "shadow_resolution",
+   "default": "1",
+   "label": "Shadow resolution",
+   "kind": "choice",
+   "values": [
+    "1",
+    "2",
+    "4"
+   ],
+   "names": [
+    "As the game draws them",
+    "2x",
+    "4x"
+   ],
+   "short": [
+    "Game's",
+    "2x",
+    "4x"
+   ],
+   "desc": "Shadow maps drawn larger: finer shadow edges and less stair-stepping, most of all at a high internal resolution; where the game's shadows are soft the change is small. 4x takes about 120 MB more video memory. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "effects_resolution",
+   "default": "game",
+   "label": "Effects resolution",
+   "kind": "choice",
+   "values": [
+    "game",
+    "internal"
+   ],
+   "names": [
+    "As the game draws them",
+    "The internal resolution"
+   ],
+   "short": [
+    "Game's",
+    "Internal"
+   ],
+   "desc": "Bloom, blur and depth of field drawn at the internal resolution, not at the game's 640x360 and smaller: smoother blurred backgrounds and glow at 1440p and 4K, the game's brightness kept. Only with an internal resolution above 720p. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "fov",
+   "default": "1",
+   "label": "Field of view",
+   "kind": "choice",
+   "values": [
+    "0.8",
+    "0.9",
+    "1",
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4"
+   ],
+   "names": [
+    "80%",
+    "90%",
+    "The game's",
+    "110%",
+    "120%",
+    "130%",
+    "140%"
+   ],
+   "desc": "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. The in-engine cinematics keep the game's own."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "camera_shake",
+   "default": "100",
+   "label": "Camera shake",
+   "kind": "choice",
+   "values": [
+    "0",
+    "scenery",
+    "25",
+    "50",
+    "75",
+    "100"
+   ],
+   "names": [
+    "Off",
+    "Surroundings only",
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "desc": "How much hits, blasts and heavy steps shake the camera in play, against the game's. Surroundings only leaves out the shakes of Kratos and his enemies, so fights are easier to follow. The in-engine cinematics keep the game's own."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "photo_camera",
+   "default": "off",
+   "label": "Photo camera",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Experimental. In play, F8 or R3 held stops the world and flies the camera: the sticks move and turn it, L2 and R2 lower and raise it, R1 is faster, the D-pad zooms and rolls. Circle goes back. F12 takes the picture."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "ambient_occlusion",
+   "default": "off",
+   "label": "Ambient occlusion",
+   "kind": "choice",
+   "values": [
+    "off",
+    "on",
+    "high"
+   ],
+   "names": [
+    "Off",
+    "On",
+    "High quality"
+   ],
+   "short": [
+    "Off",
+    "On",
+    "High"
+   ],
+   "desc": "Soft shade in corners, gaps and where things meet the ground, for a deeper picture, worked out from the scene's depth before the HUD goes on. High draws it at the internal resolution, On at half of it. Off with an ultrawide picture. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "scaling",
+   "default": "fsr1",
+   "label": "Scaling",
+   "kind": "choice",
+   "values": [
+    "bilinear",
+    "sharp",
+    "fsr1",
+    "fsr3",
+    "dlss"
+   ],
+   "names": [
+    "Bilinear",
+    "Sharp bilinear",
+    "AMD FSR 1",
+    "AMD FSR",
+    "NVIDIA DLSS (RTX cards)"
+   ],
+   "short": [
+    "Bilinear",
+    "Sharp",
+    "FSR 1",
+    "FSR",
+    "DLSS"
+   ],
+   "desc": "How the picture is scaled to the window. AMD FSR builds the detail from past frames, in place of SMAA, and FSR 1 takes over where there is no scene. NVIDIA DLSS does the same with NVIDIA's model on RTX cards (beta), its mode set by the internal resolution against the window (DLAA when they match); its DLL comes from NVIDIA's own GitHub when you pick it."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "fsr_version",
+   "default": "auto",
+   "label": "FSR version",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "3.1"
+   ],
+   "names": [
+    "Auto: the newest the graphics card takes",
+    "FSR 3.1"
+   ],
+   "short": [
+    "Auto",
+    "3.1"
+   ],
+   "desc": "Auto takes the newest the card and its driver have: FSR 4.1 on AMD Radeon RX 6000 and newer (RX 6000: driver 26.10.1 or later), else FSR 3.1. 4.1 gives cleaner edges and thin lines; 3.1 keeps textures a little sharper and is lighter on the GPU."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "dlss_preset",
+   "default": "auto",
+   "label": "DLSS preset",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "k",
+    "l",
+    "m",
+    "j"
+   ],
+   "names": [
+    "Auto: the DLL's own for each mode",
+    "K",
+    "L",
+    "M",
+    "J"
+   ],
+   "short": [
+    "Auto",
+    "K",
+    "L",
+    "M",
+    "J"
+   ],
+   "desc": "Only with NVIDIA DLSS. Auto lets the DLL choose for each mode (K for DLAA, Quality and Balanced, M for Performance, L for Ultra Performance). L and M are sharper with less ghosting but cost more, best on RTX 40 and newer."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "sharpening",
+   "default": "high",
+   "label": "FSR sharpening",
+   "kind": "choice",
+   "values": [
+    "off",
+    "low",
+    "medium",
+    "high",
+    "max"
+   ],
+   "names": [
+    "Off",
+    "Low",
+    "Medium",
+    "High (AMD's)",
+    "Max"
+   ],
+   "short": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "desc": "The sharpening pass of FSR (RCAS). Only with FSR scaling."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "cas",
+   "default": "off",
+   "label": "CAS sharpening",
+   "kind": "choice",
+   "values": [
+    "off",
+    "low",
+    "medium",
+    "high",
+    "max"
+   ],
+   "names": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "short": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "desc": "AMD's contrast adaptive sharpening on the picture with bilinear or sharp bilinear scaling, or NVIDIA DLSS: crisper detail, edges not overdone. AMD FSR has its own (FSR sharpening). Not with frame generation."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "deband",
+   "default": "off",
+   "label": "Debanding",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Smooths the steps in dark gradients, fog and skies, with a fine grain; edges and texture stay as they are. Not with frame generation."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "vibrance",
+   "default": "off",
+   "label": "Colour vibrance",
+   "kind": "choice",
+   "values": [
+    "off",
+    "low",
+    "medium",
+    "high",
+    "max"
+   ],
+   "names": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "short": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "desc": "Livelier colours: the dull ones raised the most, skin and colours that are strong already far less. On the whole picture, the game's HUD and menus too."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "contrast",
+   "default": "off",
+   "label": "Contrast",
+   "kind": "choice",
+   "values": [
+    "off",
+    "low",
+    "medium",
+    "high",
+    "max"
+   ],
+   "names": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "short": [
+    "Off",
+    "Low",
+    "Medium",
+    "High",
+    "Max"
+   ],
+   "desc": "Lit surfaces and highlights stand out more; deep shadows keep their detail, black and white kept."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "frame_generation",
+   "default": "off",
+   "label": "Frame generation",
+   "kind": "choice",
+   "values": [
+    "off",
+    "on",
+    "anr"
+   ],
+   "names": [
+    "Off",
+    "AMD FSR",
+    "ANR FG (beta)"
+   ],
+   "short": [
+    "Off",
+    "AMD FSR",
+    "ANR (beta)"
+   ],
+   "desc": "Twice the frames on screen, with VSync on: the game is held at half the monitor's refresh rate (60 at 120 Hz), a frame is made between each two, about a frame later, and below 25 it stands aside. ANR FG (beta) keeps what moves whole where AMD FSR's can tear it; chosen, the launcher offers to download it from Apex Compute's releases."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "reflex",
+   "default": "off",
+   "label": "NVIDIA Reflex",
+   "kind": "choice",
+   "values": [
+    "off",
+    "on",
+    "boost"
+   ],
+   "names": [
+    "Off",
+    "On",
+    "On + Boost"
+   ],
+   "short": [
+    "Off",
+    "On",
+    "On + Boost"
+   ],
+   "desc": "Less input lag on NVIDIA GeForce GTX 900 and newer (beta): each frame starts as late as the GPU allows, so fewer frames wait their turn when the GPU is the slower part. Boost keeps the GPU's clocks up too. Not with frame generation. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "anti_lag",
+   "default": "off",
+   "label": "AMD Anti-Lag 2",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Less input lag on AMD Radeon RX 5000 and newer: each frame starts as late as the GPU allows, so fewer frames wait their turn when the GPU is the slower part. Works with AMD FSR frame generation. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "antialiasing",
+   "default": "smaa",
+   "label": "Anti-aliasing",
+   "kind": "choice",
+   "values": [
+    "off",
+    "smaa"
+   ],
+   "names": [
+    "Off",
+    "SMAA 1x"
+   ],
+   "short": [
+    "Off",
+    "SMAA"
+   ],
+   "desc": "Smooths jagged edges after the game has drawn the frame. Costs next to nothing. AMD FSR scaling does this itself in play."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "anisotropy",
+   "default": "16",
+   "label": "Anisotropic filtering",
+   "kind": "choice",
+   "values": [
+    "game",
+    "2",
+    "4",
+    "8",
+    "16"
+   ],
+   "names": [
+    "As the game sets it",
+    "2x",
+    "4x",
+    "8x",
+    "16x"
+   ],
+   "short": [
+    "Game",
+    "2x",
+    "4x",
+    "8x",
+    "16x"
+   ],
+   "desc": "Sharper textures seen at an angle. The game itself asks for none."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "async_shaders",
+   "default": "2",
+   "label": "Build shaders in the background",
+   "kind": "switch",
+   "values": [
+    "0",
+    "2"
+   ],
+   "desc": "A new shader is built while the game goes on, instead of a stall. Walls, floors and other solid things wait for theirs; an effect turns up a moment late."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "shader_wait",
+   "default": "off",
+   "label": "Wait for new shaders",
+   "kind": "choice",
+   "values": [
+    "off",
+    "short",
+    "full"
+   ],
+   "names": [
+    "Off: never, a gap for a moment instead",
+    "Short: a frame waits 33 ms at most",
+    "Full: up to two seconds"
+   ],
+   "short": [
+    "Off",
+    "Short",
+    "Full"
+   ],
+   "desc": "How long walls and floors wait for their new shaders. Short: 33 ms in all for a frame, no pause; past it a gap shows there until the shader is built. Full: up to two seconds each, no gap but a pause. Off: no wait, a gap for a moment."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "render_thread",
+   "default": "on",
+   "label": "Render thread",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The GPU's work is recorded and shown on a thread of its own, beside the one that reads the game's commands: about 10% more frames where that one holds the game back."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "gpu_overlap",
+   "default": "off",
+   "label": "Next frame beside the GPU",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The next frame is prepared while the GPU still draws the last one, instead of after it: 19% more frames in a fight held back by both. Costs more video memory and maybe a little input lag; gives nothing where the GPU alone is the limit. Not with frame generation. New: if the picture breaks, turn it off. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "skip_hidden",
+   "default": "off",
+   "label": "Leave out hidden objects",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "pipeline_wait",
+   "default": "on",
+   "label": "Build pipelines first",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "At the start the game waits until the pipelines kept from earlier sessions are built, so none is built while you play: a moment, a few seconds after a GPU driver update."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "shader_prebuild",
+   "default": "on",
+   "label": "Pixel shaders built ahead",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The pixel shaders of the game's files are built before play, after the vertex shaders on the first start (Enter or Start leaves them for the next), or by Build all shaders now below Clear shaders: some minutes, once. Places you reach later wait for fewer of them."
+  },
+  {
+   "tab": "graphics",
+   "section": "graphics",
+   "key": "driver_warm",
+   "default": "all",
+   "label": "Prepare the graphics driver",
+   "kind": "choice",
+   "values": [
+    "off",
+    "vertex",
+    "all"
+   ],
+   "names": [
+    "Off",
+    "Vertex shaders: under a minute, 300 MB",
+    "All shaders: some 3 minutes, 1 GB"
+   ],
+   "short": [
+    "Off",
+    "Vertex",
+    "All"
+   ],
+   "desc": "The GPU's driver compiles each shader once more the first time it is used, and what needs it turns up late. Here it does so before play, at the first start and after each driver update; Enter or Start leaves the rest for the next. The times are a six-core processor's, the space is the driver's own cache on the system disk."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "device",
+   "default": "auto",
+   "label": "Device",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "pad",
+    "keyboard"
+   ],
+   "names": [
+    "Controller and keyboard",
+    "Controller only",
+    "Keyboard only"
+   ],
+   "short": [
+    "Auto",
+    "Controller",
+    "Keyboard"
+   ],
+   "desc": "Auto reads a controller and the keyboard and mouse at the same time: either one plays."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "api",
+   "default": "auto",
+   "label": "Controller API",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "xinput",
+    "sdl3"
+   ],
+   "names": [
+    "XInput, else SDL3",
+    "XInput only",
+    "SDL3 for every controller"
+   ],
+   "short": [
+    "Auto",
+    "XInput",
+    "SDL3"
+   ],
+   "desc": "Auto reads a controller through XInput when it has it (Xbox, most PC pads), else through SDL3 (DualShock 4, DualSense, Switch and others). With DS4Windows, XInput, or one controller counts twice."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "deadzone",
+   "default": "0.24",
+   "label": "Stick dead zone",
+   "kind": "choice",
+   "values": [
+    "0.10",
+    "0.15",
+    "0.20",
+    "0.24",
+    "0.30",
+    "0.35",
+    "0.40"
+   ],
+   "names": [
+    "10%",
+    "15%",
+    "20%",
+    "24% (XInput's)",
+    "30%",
+    "35%",
+    "40%"
+   ],
+   "desc": "How far a stick moves before it counts."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "enter_button",
+   "default": "cross",
+   "label": "Confirm button",
+   "kind": "choice",
+   "values": [
+    "cross",
+    "circle"
+   ],
+   "names": [
+    "Cross",
+    "Circle"
+   ],
+   "short": [
+    "Cross",
+    "Circle"
+   ],
+   "desc": "The button that confirms in the menus."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "button_icons",
+   "default": "auto",
+   "label": "Button icons",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "playstation",
+    "xbox",
+    "nintendo",
+    "keyboard"
+   ],
+   "names": [
+    "By what is in use",
+    "PlayStation",
+    "Xbox",
+    "Nintendo",
+    "Keyboard"
+   ],
+   "short": [
+    "Auto",
+    "PlayStation",
+    "Xbox",
+    "Nintendo",
+    "Keyboard"
+   ],
+   "desc": "The buttons the game shows. Auto shows those of the controller, or the keys of the keyboard, you last used, and changes as you play. A PlayStation controller through DS4Windows or Steam reads as an Xbox one: choose PlayStation for it."
+  },
+  {
+   "tab": "controls",
+   "section": "input",
+   "key": "vibration",
+   "default": "on",
+   "label": "Vibration",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Controller rumble."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "damage_taken",
+   "default": "1",
+   "label": "Damage to Kratos",
+   "kind": "choice",
+   "values": [
+    "1",
+    "0.5",
+    "0.25",
+    "0"
+   ],
+   "names": [
+    "Normal",
+    "Half",
+    "Quarter",
+    "None"
+   ],
+   "short": [
+    "Normal",
+    "Half",
+    "Quarter",
+    "None"
+   ],
+   "desc": "How much of a hit he takes. None: hits take no health from him."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "damage_dealt",
+   "default": "1",
+   "label": "Kratos's damage",
+   "kind": "choice",
+   "values": [
+    "1",
+    "2",
+    "5",
+    "kill"
+   ],
+   "names": [
+    "Normal",
+    "2x",
+    "5x",
+    "One hit"
+   ],
+   "short": [
+    "Normal",
+    "2x",
+    "5x",
+    "One hit"
+   ],
+   "desc": "How much his hits take from an enemy. One hit: all of its health."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "max_orbs",
+   "default": "off",
+   "label": "Max red orbs",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The red orbs are held at the most the game allows, 1,000,000. A save made with this on keeps them."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "orbs_gain",
+   "default": "1",
+   "label": "Red orbs picked up",
+   "kind": "choice",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "10"
+   ],
+   "names": [
+    "Normal",
+    "2x",
+    "3x",
+    "5x",
+    "10x"
+   ],
+   "short": [
+    "Normal",
+    "2x",
+    "3x",
+    "5x",
+    "10x"
+   ],
+   "desc": "Each red orb Kratos picks up counts this many times. What he spends and what a save holds stay as they are."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "infinite_magic",
+   "default": "off",
+   "label": "Infinite magic and items",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The magic and item meters stay full."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "infinite_rage",
+   "default": "off",
+   "label": "Infinite rage",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The rage meter stays full."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "infinite_jumps",
+   "default": "off",
+   "label": "Infinite double jumps",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Kratos can jump again in the air, as often as he likes."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "auto_qte",
+   "default": "off",
+   "label": "Automatic QTEs",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Button prompts are won by themselves, as with Archimedes' Treatise, an item for beating the game."
+  },
+  {
+   "tab": "cheats",
+   "section": "cheats",
+   "key": "unlock_all",
+   "default": "off",
+   "label": "Unlock all",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Opens what beating the game opens, in single player: New Game+, Titan difficulty, the costumes and the artefacts, which the game lets you use in New Game+ only. Turned off, they lock again. New Game+ gives no trophies and writes over the profile you start it in."
+  },
+  {
+   "tab": "trophies",
+   "section": "trophies",
+   "key": "notices",
+   "default": "on",
+   "label": "Trophy notices",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here."
+  },
+  {
+   "tab": "mods",
+   "section": "mods",
+   "key": "use",
+   "default": "on",
+   "label": "Use mods",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Off: the game as it is, every mod left out. Below, each one is switched on its own."
+  },
+  {
+   "tab": "mods",
+   "section": "mods",
+   "key": "dump_textures",
+   "default": "off",
+   "label": "Write out the game's textures",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "For making texture mods: each texture the game loads goes once into textures-dump beside the settings, named by the id a picture in its place takes. The game is slower while it is on."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "mode",
+   "default": "off",
+   "label": "Multiplayer",
+   "kind": "choice",
+   "values": [
+    "off",
+    "auto",
+    "host",
+    "join"
+   ],
+   "names": [
+    "Off",
+    "Auto: find players",
+    "Host: this PC",
+    "Join a host"
+   ],
+   "short": [
+    "Off",
+    "Auto",
+    "Host",
+    "Join"
+   ],
+   "desc": "Auto: the game finds other players itself, as torrents find their peers: no host. Host: this PC runs the matchmaking, for its own game and the players who join it. Join: play through a host's PC. Then Multi-Player on the game's title screen, and Quick Play."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "name",
+   "default": "",
+   "label": "Online ID",
+   "kind": "text",
+   "max": 16,
+   "desc": "Your name in the game: 3 to 16 letters, digits, - and _, starting with a letter. Every player needs their own."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "server",
+   "default": "",
+   "label": "Host's address",
+   "kind": "text",
+   "max": 63,
+   "desc": "To join: the address the host's Multiplayer tab shows, or the host's name."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "skip_tutorial",
+   "default": "off",
+   "label": "Skip the multiplayer tutorial",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "A new player goes straight to the multiplayer menu instead of playing the tutorial first. The game then keeps the tutorial as done."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "relay",
+   "default": "off",
+   "label": "Always relayed",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Your game's traffic goes by the host's PC (Host, Join) or the players' nodes (Auto) instead of straight to the other players: for a network where joining works and playing does not."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "upnp",
+   "default": "on",
+   "label": "Open the port on the router",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Auto: asks the router (UPnP) to let other players reach this PC, as torrent clients do. Players who can be reached carry for the ones who cannot."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "relay_others",
+   "default": "on",
+   "label": "Help others connect",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Auto: two players who cannot reach each other may talk through your PC (a few pairs at most)."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "nodes",
+   "default": "",
+   "label": "Community nodes",
+   "kind": "text",
+   "max": 63,
+   "desc": "Auto: nodes anyone can run on a reachable PC, which introduce players and carry for them: address:port, a comma between. They are found without this."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "community",
+   "default": "off",
+   "label": "Make this PC a community node",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Auto: while this window or the game is open, players who cannot reach each other play through your PC: about 6 KB/s each way for each pair of them, 24 pairs at most. It is only used once a check shows that the internet reaches it. Every player can then find your internet address."
+  },
+  {
+   "tab": "online",
+   "section": "online",
+   "key": "community_name",
+   "default": "",
+   "label": "Your node's name",
+   "kind": "text",
+   "max": 24,
+   "desc": "What players see your node as in their list, such as Anna (Oslo): 24 characters at most."
+  },
+  {
+   "tab": "system",
+   "section": "launcher",
+   "key": "language",
+   "default": "auto",
+   "label": "Launcher language",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "en",
+    "id",
+    "zh-s",
+    "zh-t",
+    "ru",
+    "es",
+    "pt-br",
+    "de"
+   ],
+   "names": [
+    "Windows language",
+    "English",
+    "Bahasa Indonesia",
+    "简体中文",
+    "繁體中文",
+    "Русский",
+    "Español",
+    "Português (Brasil)",
+    "Deutsch"
+   ],
+   "desc": "The language of this window. Windows language follows Windows' display language, and English where this window has no translation. The game's own text and speech are the next row's."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "language",
+   "default": "auto",
+   "label": "Language",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "en",
+    "en-gb",
+    "fr",
+    "es",
+    "de",
+    "it",
+    "nl",
+    "pt",
+    "pt-br",
+    "ru",
+    "ja",
+    "ko",
+    "zh-t",
+    "zh-s",
+    "fi",
+    "sv",
+    "da",
+    "no",
+    "pl",
+    "tr",
+    "mod"
+   ],
+   "names": [
+    "Windows language",
+    "English (US)",
+    "English (UK)",
+    "French",
+    "Spanish",
+    "German",
+    "Italian",
+    "Dutch",
+    "Portuguese",
+    "Portuguese (Brazil)",
+    "Russian",
+    "Japanese",
+    "Korean",
+    "Chinese (traditional)",
+    "Chinese (simplified)",
+    "Finnish",
+    "Swedish",
+    "Danish",
+    "Norwegian",
+    "Polish",
+    "Turkish",
+    "The one a mod adds"
+   ],
+   "desc": "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "esc_quits",
+   "default": "off",
+   "label": "Esc closes the game",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Esc is not a PS3 button; off leaves it free."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "pad_quit",
+   "default": "on",
+   "label": "Select + Start closes the game",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Held together for a second, the controller's Select and Start ask whether to close the game."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "game_menu",
+   "default": "on",
+   "label": "Menu over the game",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "F1, or L3 held for half a second, opens the settings that can change while you play: cheats, the picture, the display and the controls. The world stands still meanwhile, but not in multiplayer."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "save_backups",
+   "default": "5",
+   "label": "Save backups",
+   "kind": "choice",
+   "values": [
+    "0",
+    "3",
+    "5",
+    "10"
+   ],
+   "names": [
+    "Off",
+    "Keep 3",
+    "Keep 5",
+    "Keep 10"
+   ],
+   "short": [
+    "Off",
+    "3",
+    "5",
+    "10"
+   ],
+   "desc": "Copies kept of a save before the game writes over it."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "steady_audio",
+   "default": "on",
+   "label": "Steady audio",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "Runs the game's sound on a thread of its own, so heavy fights do not break it up."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "speakers",
+   "default": "auto",
+   "label": "Speakers",
+   "kind": "choice",
+   "values": [
+    "auto",
+    "stereo",
+    "5.1",
+    "7.1"
+   ],
+   "names": [
+    "As Windows has the output device",
+    "Stereo",
+    "5.1",
+    "7.1"
+   ],
+   "short": [
+    "Auto",
+    "Stereo",
+    "5.1",
+    "7.1"
+   ],
+   "desc": "Auto follows the output device; 7.1 for Windows Sonic or Dolby Atmos for Headphones. Surround also needs the game's Sound Mode (Options, Audio) on 5.1 or 7.1."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "mute_background",
+   "default": "off",
+   "label": "Mute in the background",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "No sound while another program's window is in front. The game runs on."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "raw_audio",
+   "default": "off",
+   "label": "Bypass sound effects",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "The game's sound skips Windows' and the sound card's effects (equalizers, loudness, virtual surround), where the device has a way past them."
+  },
+  {
+   "tab": "system",
+   "section": "system",
+   "key": "precompile_music",
+   "default": "normal",
+   "label": "Precompile music",
+   "kind": "choice",
+   "values": [
+    "off",
+    "low",
+    "normal",
+    "high"
+   ],
+   "names": [
+    "Off",
+    "Low",
+    "Normal",
+    "High"
+   ],
+   "short": [
+    "Off",
+    "Low",
+    "Normal",
+    "High"
+   ],
+   "desc": "Music on the screen that builds the shaders at a version's first start, made by the program."
+  },
+  {
+   "tab": "system",
+   "section": "launcher",
+   "key": "optimise",
+   "default": "off",
+   "label": "Optimise for this PC",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "When the game's code is built, a training copy first plays the opening by itself, muted, in a window of its own (leave it open), and the build then uses what it counted: 2-3% more frames on the test laptop. It adds about 15 minutes to each build; if anything goes wrong there, the build goes on without it. Turned on after a build, Play builds the game's code again with it."
+  },
+  {
+   "tab": "system",
+   "section": "launcher",
+   "key": "show",
+   "default": "on",
+   "label": "Show this window at start",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "When off, hold Shift while the game starts to bring it back."
+  },
+  {
+   "tab": "system",
+   "section": "launcher",
+   "key": "update_check",
+   "default": "on",
+   "label": "Check for updates",
+   "kind": "switch",
+   "values": [
+    "off",
+    "on"
+   ],
+   "desc": "At most every six hours, asks GitHub whether a newer release is out, and says so here with a link to it."
+  }
+ ],
+ "patches": [
+  {
+   "id": "disable_mlaa",
+   "name": "Disable MLAA",
+   "default": true,
+   "desc": "The PS3's SPU anti-aliasing, whose picture this port never shows, does no work: about 5% faster, and the bloom stays. AMD FSR and frame generation take the game's order without MLAA, which has no bloom or motion blur."
+  },
+  {
+   "id": "disable_depth_of_field",
+   "name": "Disable Depth of Field",
+   "default": false,
+   "desc": "The blur of what lies outside the camera's focus."
+  },
+  {
+   "id": "disable_motion_blur",
+   "name": "Disable Motion Blur",
+   "default": true,
+   "desc": "No blur of what moves fast. With AMD FSR or frame generation it never reaches the screen anyway, and they keep its draws, for what moves."
+  },
+  {
+   "id": "disable_mesh_trimming",
+   "name": "Disable Mesh Trimming",
+   "default": false,
+   "desc": "Keeps the triangles the game drops as too thin for its 720p grid. For Internal resolution above 720p: at 720p it only adds geometry (3% slower at the first level, 11% at the gate)."
+  },
+  {
+   "id": "disable_shadows",
+   "name": "Disable Shadows",
+   "default": true,
+   "desc": "No dynamic shadows: the biggest saving, about 25% faster in the Megaera fight."
+  }
+ ],
+ "keyboard": [
+  {
+   "key": "up",
+   "label": "D-pad up",
+   "default": "1"
+  },
+  {
+   "key": "lstick_up",
+   "label": "Left stick up",
+   "default": "W"
+  },
+  {
+   "key": "down",
+   "label": "D-pad down",
+   "default": "3"
+  },
+  {
+   "key": "lstick_down",
+   "label": "Left stick down",
+   "default": "S"
+  },
+  {
+   "key": "left",
+   "label": "D-pad left",
+   "default": "4"
+  },
+  {
+   "key": "lstick_left",
+   "label": "Left stick left",
+   "default": "A"
+  },
+  {
+   "key": "right",
+   "label": "D-pad right",
+   "default": "2"
+  },
+  {
+   "key": "lstick_right",
+   "label": "Left stick right",
+   "default": "D"
+  },
+  {
+   "key": "cross",
+   "label": "Cross",
+   "default": "Space"
+  },
+  {
+   "key": "rstick_up",
+   "label": "Right stick up",
+   "default": "Up"
+  },
+  {
+   "key": "circle",
+   "label": "Circle",
+   "default": "L, F"
+  },
+  {
+   "key": "rstick_down",
+   "label": "Right stick down",
+   "default": "Down"
+  },
+  {
+   "key": "square",
+   "label": "Square",
+   "default": "J, MouseLeft"
+  },
+  {
+   "key": "rstick_left",
+   "label": "Right stick left",
+   "default": "Left"
+  },
+  {
+   "key": "triangle",
+   "label": "Triangle",
+   "default": "K, MouseRight"
+  },
+  {
+   "key": "rstick_right",
+   "label": "Right stick right",
+   "default": "Right"
+  },
+  {
+   "key": "l1",
+   "label": "L1",
+   "default": "LShift"
+  },
+  {
+   "key": "r1",
+   "label": "R1",
+   "default": "E"
+  },
+  {
+   "key": "l2",
+   "label": "L2",
+   "default": "Q"
+  },
+  {
+   "key": "r2",
+   "label": "R2",
+   "default": "R"
+  },
+  {
+   "key": "l3",
+   "label": "L3",
+   "default": "C"
+  },
+  {
+   "key": "r3",
+   "label": "R3",
+   "default": "V"
+  },
+  {
+   "key": "start",
+   "label": "Start",
+   "default": "Enter"
+  },
+  {
+   "key": "select",
+   "label": "Select",
+   "default": "Tab"
+  }
+ ],
+ "presets": [
+  {
+   "name": "Smooth",
+   "desc": "The default and the fastest: 720p sharpened by AMD FSR 1, SMAA; no dynamic shadows or motion blur.",
+   "patches": [
+    "disable_mlaa",
+    "disable_motion_blur",
+    "disable_shadows"
+   ],
+   "set": [
+    [
+     "graphics",
+     "render_scale",
+     "1"
+    ],
+    [
+     "graphics",
+     "scaling",
+     "fsr1"
+    ],
+    [
+     "graphics",
+     "sharpening",
+     "high"
+    ],
+    [
+     "graphics",
+     "frame_generation",
+     "off"
+    ],
+    [
+     "graphics",
+     "antialiasing",
+     "smaa"
+    ],
+    [
+     "graphics",
+     "anisotropy",
+     "16"
+    ],
+    [
+     "graphics",
+     "shadow_resolution",
+     "1"
+    ],
+    [
+     "graphics",
+     "effects_resolution",
+     "game"
+    ],
+    [
+     "graphics",
+     "ambient_occlusion",
+     "off"
+    ],
+    [
+     "graphics",
+     "deband",
+     "off"
+    ],
+    [
+     "graphics",
+     "cas",
+     "off"
+    ]
+   ]
+  },
+  {
+   "name": "Balanced",
+   "desc": "1080p by AMD FSR 1, dynamic shadows at 2x, full-size bloom, ambient occlusion; no motion blur.",
+   "patches": [
+    "disable_mlaa",
+    "disable_motion_blur"
+   ],
+   "set": [
+    [
+     "graphics",
+     "render_scale",
+     "1.5"
+    ],
+    [
+     "graphics",
+     "scaling",
+     "fsr1"
+    ],
+    [
+     "graphics",
+     "sharpening",
+     "medium"
+    ],
+    [
+     "graphics",
+     "frame_generation",
+     "off"
+    ],
+    [
+     "graphics",
+     "antialiasing",
+     "smaa"
+    ],
+    [
+     "graphics",
+     "anisotropy",
+     "16"
+    ],
+    [
+     "graphics",
+     "shadow_resolution",
+     "2"
+    ],
+    [
+     "graphics",
+     "effects_resolution",
+     "internal"
+    ],
+    [
+     "graphics",
+     "ambient_occlusion",
+     "on"
+    ],
+    [
+     "graphics",
+     "deband",
+     "on"
+    ],
+    [
+     "graphics",
+     "cas",
+     "off"
+    ]
+   ]
+  },
+  {
+   "name": "Ultra",
+   "desc": "Every effect at its most: window resolution, SMAA, 4x shadows, ambient occlusion and bloom. The slowest.",
+   "patches": [
+    "disable_mlaa",
+    "disable_mesh_trimming"
+   ],
+   "set": [
+    [
+     "graphics",
+     "render_scale",
+     "native"
+    ],
+    [
+     "graphics",
+     "scaling",
+     "bilinear"
+    ],
+    [
+     "graphics",
+     "sharpening",
+     "high"
+    ],
+    [
+     "graphics",
+     "frame_generation",
+     "off"
+    ],
+    [
+     "graphics",
+     "antialiasing",
+     "smaa"
+    ],
+    [
+     "graphics",
+     "anisotropy",
+     "16"
+    ],
+    [
+     "graphics",
+     "shadow_resolution",
+     "4"
+    ],
+    [
+     "graphics",
+     "effects_resolution",
+     "internal"
+    ],
+    [
+     "graphics",
+     "ambient_occlusion",
+     "high"
+    ],
+    [
+     "graphics",
+     "deband",
+     "on"
+    ],
+    [
+     "graphics",
+     "cas",
+     "off"
+    ]
+   ]
+  }
+ ]
+}
