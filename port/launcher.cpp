@@ -115,6 +115,8 @@ extern "C" void gowa_online_players(char* out, size_t n);       /* the node's pl
 extern "C" size_t gowa_online_chat(char* out, size_t n);        /* and its chat.txt */
 extern "C" int  gowa_online_chat_send(const char* text, int match, const char* who);
 extern "C" void gowa_online_chat_blocked(char* out, size_t n);
+extern "C" void gowa_online_profiles(wchar_t* out, size_t n);
+extern "C" int gowa_online_elsewhere(void);
 extern "C" int  gowa_online_chat_block(const char* key, const char* name, int on);
 extern "C" void gowa_online_pick(char* out, size_t n);          /* the community node chosen, address:port or "" */
 extern "C" int  gowa_online_pick_set(const char* s);
@@ -6404,6 +6406,81 @@ static int has_duplicate_save_names(const std::vector<SaveFolder>& folders)
     return 0;
 }
 
+/* The multiplayer profiles of the zip (what PSN kept for the player: experience, unlocks): folders <communication id>\\<online
+ * id> with a slot<n>.tus the game can read, wherever they are in it. */
+static int tus_slot_ok(const std::wstring& path)
+{
+    FILE* f = _wfopen(path.c_str(), L"rb");
+    char head[404] = {};
+    const int ok = f && fread(head, 1, sizeof head, f) == sizeof head && !memcmp(head, "TUS1", 4) &&
+                   !_fseeki64(f, 0, SEEK_END) && _ftelli64(f) <= (4 << 20);
+    if (f) fclose(f);
+    return ok;
+}
+
+static int tus_slot_name(const wchar_t* s)
+{
+    if (_wcsnicmp(s, L"slot", 4) || !iswdigit(s[4])) return 0;
+    for (s += 4; iswdigit(*s); s++) {}
+    return !_wcsicmp(s, L".tus");
+}
+
+/* NPWR00802_00 */
+static int tus_title_name(const std::wstring& s)
+{
+    if (s.size() != 12 || _wcsnicmp(s.c_str(), L"NPWR", 4) || s[9] != L'_') return 0;
+    for (size_t i = 4; i < 12; i++) if (i != 9 && !(s[i] >= L'0' && s[i] <= L'9')) return 0;
+    return 1;
+}
+
+static int tus_owner_name(const std::wstring& s)
+{
+    if (s.empty() || s.size() > 16) return 0;
+    for (wchar_t c : s)
+        if (!(c < 128 && (iswalnum(c) || c == L'-' || c == L'_'))) return 0;
+    return 1;
+}
+
+/* The folder's slots the game can read. */
+static std::vector<std::wstring> tus_slots(const std::wstring& dir)
+{
+    std::vector<std::wstring> out;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW((dir + L"\\slot*.tus").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return out;
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && tus_slot_name(fd.cFileName) &&
+            tus_slot_ok(dir + L"\\" + fd.cFileName))
+            out.push_back(fd.cFileName);
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return out;
+}
+
+static void find_profiles_w(const std::wstring& dir, const std::wstring& leaf, std::vector<SaveFolder>& out, int depth = 0)
+{
+    if (depth > 16) return;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileExW((dir + L"\\*").c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        const std::wstring name = fd.cFileName, sub = dir + L"\\" + name;
+        if (name == L"." || name == L".." || !(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+            (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+        if (tus_title_name(leaf) && tus_owner_name(name) && !tus_slots(sub).empty()) out.push_back({ leaf + L"\\" + name, sub });
+        else find_profiles_w(sub, name, out, depth + 1);
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+}
+
+static std::wstring profiles_dir_w(void)
+{
+    wchar_t p[GAME_PATH_MAX];
+    gowa_online_profiles(p, GAME_PATH_MAX);
+    return p;
+}
+#define PROFILES_IN_ZIP L"multiplayer"
+
 enum { WM_SAVES_DONE = WM_APP + 36 };
 enum { SAVES_OP_EXPORT = 1, SAVES_OP_IMPORT = 2 };
 static struct {
@@ -6414,6 +6491,8 @@ static struct {
     std::wstring path;
     std::wstring backup_dir;
     std::wstring backup_zip;
+    std::wstring profiles;              /* where the multiplayer profiles are */
+    std::vector<std::wstring> came;     /* the online ids of those imported */
     int ok;
     char msg[256];
 } s_saves_op;
@@ -6425,7 +6504,8 @@ static DWORD WINAPI export_saves_worker(LPVOID)
     const std::wstring tmp_path = s_saves_op.path + L".tmp." +
                                   std::to_wstring(GetCurrentProcessId()) + L"." +
                                   std::to_wstring(GetTickCount64());
-    const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), tmp_path.c_str(), why, sizeof why, &files);
+    const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), tmp_path.c_str(), why, sizeof why, &files,
+                                   s_saves_op.profiles.c_str(), PROFILES_IN_ZIP);
     if (rc == 0 && files == 0) {
         _wremove(tmp_path.c_str());
         s_saves_op.ok = 0;
@@ -6459,18 +6539,23 @@ static DWORD WINAPI import_saves_worker(LPVOID)
         const std::wstring staging = s_saves_op.backup_dir + L"\\staging";
         mods_remove_tree(staging, s_saves_op.backup_dir);
         const std::string err = mods_unzip(s_saves_op.path, staging);
-        std::vector<SaveFolder> folders;
+        std::vector<SaveFolder> folders, profiles;
+        s_saves_op.came.clear();
         if (!err.empty()) {
             mods_remove_tree(staging, s_saves_op.backup_dir);
             snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", err.c_str());
         } else {
             find_save_folders_w(staging, folders, 0);
-            if (folders.empty()) {
+            find_profiles_w(staging, std::wstring(), profiles);
+            if (folders.empty() && profiles.empty()) {
                 mods_remove_tree(staging, s_saves_op.backup_dir);
                 snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "no save folders found (missing PARAM.SFO)");
-            } else if (has_duplicate_save_names(folders)) {
+            } else if (has_duplicate_save_names(folders) || has_duplicate_save_names(profiles)) {
                 mods_remove_tree(staging, s_saves_op.backup_dir);
                 snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "the zip holds duplicate save folders");
+            } else if (!profiles.empty() && gowa_online_elsewhere()) {
+                mods_remove_tree(staging, s_saves_op.backup_dir);
+                snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", "the game is online: close it first");
             } else {
                 SYSTEMTIME st;
                 GetLocalTime(&st);
@@ -6480,7 +6565,8 @@ static DWORD WINAPI import_saves_worker(LPVOID)
                 const std::wstring bzip = s_saves_op.backup_dir + bname;
                 char why[256] = "";
                 int backed = 0;
-                const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), bzip.c_str(), why, sizeof why, &backed);
+                const int rc = gowa_zip_folder(s_saves_op.sdir.c_str(), bzip.c_str(), why, sizeof why, &backed,
+                                               s_saves_op.profiles.c_str(), PROFILES_IN_ZIP);
                 if (rc != 0) {
                     mods_remove_tree(staging, s_saves_op.backup_dir);
                     snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s",
@@ -6495,22 +6581,45 @@ static DWORD WINAPI import_saves_worker(LPVOID)
                         const std::wstring old_root = s_saves_op.backup_dir + L"\\old-" +
                                                       std::to_wstring(GetCurrentProcessId()) + L"-" +
                                                       std::to_wstring(GetTickCount64());
-                        struct MovedSave { std::wstring dst, old; int had_old, moved_new; };
+                        /* The profiles' folder may be on another drive, where a folder cannot be moved to: they are copied
+                         * beside it first. */
+                        const std::wstring near_by = s_saves_op.profiles + L"-import";
+                        const std::wstring online = near_by.substr(0, near_by.find_last_of(L'\\'));
+                        struct MovedSave { std::wstring dst, old, within; int had_old, moved_new; };
                         std::vector<MovedSave> moved;
                         int ok = 1;
                         const char* fail = "could not replace save folder";
-                        for (const SaveFolder& sf : folders) {
-                            const std::wstring dst = s_saves_op.sdir + L"\\" + sf.name;
-                            const std::wstring old = old_root + L"\\" + sf.name;
+                        mods_remove_tree(near_by, online);
+                        for (SaveFolder& p : profiles) {
+                            const std::wstring to = near_by + L"\\new\\" + p.name;
+                            ok = ok && ensure_dir_w(to);
+                            for (const std::wstring& s : tus_slots(p.path))
+                                ok = ok && CopyFileW((p.path + L"\\" + s).c_str(), (to + L"\\" + s).c_str(), TRUE);
+                            p.path = to;
+                        }
+                        if (!ok) fail = "could not copy the multiplayer profile";
+                        const size_t n_saves = folders.size();
+                        folders.insert(folders.end(), profiles.begin(), profiles.end());
+                        for (size_t k = 0; ok && k < folders.size(); k++) {
+                            const SaveFolder& sf = folders[k];
+                            const int profile = k >= n_saves;
+                            const std::wstring& within = profile ? s_saves_op.profiles : s_saves_op.sdir;
+                            const std::wstring dst = within + L"\\" + sf.name;
+                            const std::wstring old = (profile ? near_by + L"\\old" : old_root) + L"\\" + sf.name;
+                            if (profile && !ensure_dir_w(dst.substr(0, dst.find_last_of(L'\\')))) {
+                                ok = 0;
+                                fail = "could not copy the multiplayer profile";
+                                break;
+                            }
                             const DWORD attr = GetFileAttributesW(dst.c_str());
-                            MovedSave m = { dst, old, 0, 0 };
+                            MovedSave m = { dst, old, within, 0, 0 };
                             if (attr != INVALID_FILE_ATTRIBUTES) {
                                 if (!(attr & FILE_ATTRIBUTE_DIRECTORY)) {
                                     ok = 0;
                                     fail = "save target is not a folder";
                                     break;
                                 }
-                                if (!ensure_dir_w(old_root)) {
+                                if (!ensure_dir_w(old.substr(0, old.find_last_of(L'\\')))) {
                                     ok = 0;
                                     fail = "could not create backup folder";
                                     break;
@@ -6533,13 +6642,21 @@ static DWORD WINAPI import_saves_worker(LPVOID)
                         }
                         if (!ok) {
                             for (size_t i = moved.size(); i-- > 0;) {
-                                if (moved[i].moved_new) mods_remove_tree(moved[i].dst, s_saves_op.sdir);
+                                if (moved[i].moved_new) mods_remove_tree(moved[i].dst, moved[i].within);
                                 if (moved[i].had_old) MoveFileExW(moved[i].old.c_str(), moved[i].dst.c_str(), 0);
+                                RemoveDirectoryW(moved[i].old.substr(0, moved[i].old.find_last_of(L'\\')).c_str());
                             }
                             RemoveDirectoryW(old_root.c_str());
+                            mods_remove_tree(near_by + L"\\new", online);
+                            for (const SaveFolder& p : profiles)        /* empty by now, or kept */
+                                RemoveDirectoryW((near_by + L"\\old\\" + p.name.substr(0, 12)).c_str());
+                            RemoveDirectoryW((near_by + L"\\old").c_str());
+                            RemoveDirectoryW(near_by.c_str());
                             mods_remove_tree(staging, s_saves_op.backup_dir);
                             snprintf(s_saves_op.msg, sizeof s_saves_op.msg, "%s", fail);
                         } else {
+                            for (const SaveFolder& p : profiles) s_saves_op.came.push_back(p.name.substr(13));
+                            mods_remove_tree(near_by, online);
                             mods_remove_tree(old_root, s_saves_op.backup_dir);
                             mods_remove_tree(staging, s_saves_op.backup_dir);
                             s_saves_op.ok = 1;
@@ -6564,6 +6681,17 @@ static void saves_op_end(void)
     if (s_saves_op.ok) {
         if (s_saves_op.kind == SAVES_OP_IMPORT) saves_refresh();
         toast(s_saves_op.kind == SAVES_OP_EXPORT ? "Saves exported to zip" : "Saves imported");
+        /* A profile is its online id's: under another one the game begins anew, and it would look lost. */
+        const Opt* id = opt_find("online", "name");
+        int mine = s_saves_op.came.empty();
+        for (const std::wstring& c : s_saves_op.came) mine |= !_wcsicmp(c.c_str(), W(id ? id->cur : ""));
+        if (!mine) {
+            wchar_t mb[600];
+            swprintf(mb, sizeof mb / sizeof mb[0],
+                     TW(L"The multiplayer profile in this zip belongs to the Online ID \"%ls\". To play with it, set that "
+                        L"Online ID in the Multiplayer tab."), s_saves_op.came[0].c_str());
+            MessageBoxW(s_main, mb, TW(L"Import save backup"), MB_OK | MB_ICONINFORMATION);
+        }
     } else {
         char b[320];
         snprintf(b, sizeof b,
@@ -6587,7 +6715,7 @@ static void export_saves(void)
     char sdir[1100];
     if (!saves_dir(sdir, sizeof sdir)) { toast_bad("No saves folder configured"); return; }
     const std::wstring sdir_w = norm_dir_w(W(sdir));
-    if (!dir_has_files_w(sdir_w)) { toast_bad("No save files to export"); return; }
+    if (!dir_has_files_w(sdir_w) && !dir_has_files_w(profiles_dir_w())) { toast_bad("No save files to export"); return; }
     wchar_t out_path[GAME_PATH_MAX] = {};
     SYSTEMTIME st;
     GetLocalTime(&st);
@@ -6603,6 +6731,7 @@ static void export_saves(void)
     if (s_saves_op.thread) { CloseHandle(s_saves_op.thread); s_saves_op.thread = NULL; }
     s_saves_op.kind = SAVES_OP_EXPORT;
     s_saves_op.sdir = sdir_w;
+    s_saves_op.profiles = profiles_dir_w();
     s_saves_op.path = out_path;
     s_saves_op.backup_dir.clear();
     s_saves_op.backup_zip.clear();
@@ -6621,7 +6750,8 @@ static void export_saves(void)
 static int confirm_import_saves(void)
 {
     static const wchar_t warn[] =
-        L"Importing replaces each matching save folder with the version from this backup. "
+        L"Importing replaces each matching save folder, and the multiplayer profile of the same Online ID, with the version "
+        L"from this backup. "
         L"A safety copy of your current saves will be saved first in save-backups\\.";
     const task_dialog_fn td = task_dialog();
     if (td) {
@@ -6661,6 +6791,7 @@ static void import_saves(void)
     if (s_saves_op.thread) { CloseHandle(s_saves_op.thread); s_saves_op.thread = NULL; }
     s_saves_op.kind = SAVES_OP_IMPORT;
     s_saves_op.sdir = sdir_w;
+    s_saves_op.profiles = profiles_dir_w();
     s_saves_op.path = in_path;
     s_saves_op.backup_dir = bdir;
     s_saves_op.backup_zip.clear();

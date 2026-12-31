@@ -666,6 +666,24 @@ static int write_whole(const std::wstring& path, const std::string& s)
     return 0;
 }
 
+/* The folder of the multiplayer profiles, <communication id>\\<online id>\\slot<n>.tus (sceNpTus.c), there or not. */
+extern "C" void gowa_online_profiles(wchar_t* out, size_t n)
+{
+    const std::wstring p = settings_dir() + L"\\online\\np_tus";
+    if (p.size() < n) wcscpy_s(out, n, p.c_str());
+    else if (n) out[0] = 0;
+}
+
+/* Another Ascension-R of these settings is online: its game writes the profiles. */
+extern "C" int gowa_online_elsewhere(void)
+{
+    if (s_node_lock != INVALID_HANDLE_VALUE) return 0;
+    HANDLE h = CreateFileW((settings_dir() + L"\\online\\node.lock").c_str(), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION;
+    CloseHandle(h);
+    return 0;
+}
+
 /* 1 when chat.txt was written since the last call: the game asks four times a second. */
 extern "C" int gowa_online_chat_new(void)
 {

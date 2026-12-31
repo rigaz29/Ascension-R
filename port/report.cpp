@@ -1739,7 +1739,8 @@ static void zip_walk_dir(Zip& z, const std::wstring& base, const std::wstring& r
     FindClose(h);
 }
 
-int gowa_zip_folder(const wchar_t* dir, const wchar_t* zip_path, char* why, size_t why_len, int* files_out)
+int gowa_zip_folder(const wchar_t* dir, const wchar_t* zip_path, char* why, size_t why_len, int* files_out,
+                    const wchar_t* also, const wchar_t* also_as)
 {
     if (files_out) *files_out = 0;
     if (!dir || !*dir || !zip_path || !*zip_path) {
@@ -1767,6 +1768,7 @@ int gowa_zip_folder(const wchar_t* dir, const wchar_t* zip_path, char* why, size
     }
     int files = 0;
     zip_walk_dir(z, base, std::wstring(), std::wstring(), &files, 0);
+    if (also && *also) zip_walk_dir(z, also, std::wstring(), also_as, &files, 0);
     if (files_out) *files_out = files;
     if (zip_end(z) != 0 || z.bad) {
         if (why && why_len) snprintf(why, why_len, "error writing zip archive");
@@ -1788,5 +1790,5 @@ void gowa_freeze_watch_start(void) {}
 SessionEnd gowa_last_session(int* fg_stuck) { if (fg_stuck) *fg_stuck = 0; return SESSION_NONE; }
 int gowa_gpu_lost_lately(void) { return 0; }
 int gowa_report_create(int, char*, size_t) { return -1; }
-int gowa_zip_folder(const wchar_t*, const wchar_t*, char*, size_t, int*) { return -1; }
+int gowa_zip_folder(const wchar_t*, const wchar_t*, char*, size_t, int*, const wchar_t*, const wchar_t*) { return -1; }
 #endif

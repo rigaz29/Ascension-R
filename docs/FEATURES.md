@@ -17,6 +17,10 @@ In the System tab, **Save files** has **Open folder**, **Export zip…** and **I
 `savedata`). **Import zip…** unpacks a zip on a background thread, takes only save folders containing a `PARAM.SFO`,
 asks first, saves a pre-import backup zip in `save-backups\` beside `savedata`, and replaces each matching save folder
 as a whole (rolling back on failure and showing where the backup is).
+The zip also has the multiplayer profiles (`online\np_tus` beside the settings, one for each Online ID: experience, unlocks,
+the four gods' gear), which PSN used to keep for the player. No server keeps them now, so this zip is the only copy
+besides that folder. Import puts them back the same way; a profile is only used under its own Online ID, and the launcher
+says so when yours is another one ([note](notes/2026-12-31-multiplayer-profile.md)).
 
 RPCS3 is not needed if you have decrypted `GOWA.SELF` yourself (of a disc, the one in its update; `EBOOT.BIN` is another program):
 put `GOWA.elf` beside it, or pick it with **Choose GOWA.elf…** in the System tab. It is checked against version 1.12 either way. The
