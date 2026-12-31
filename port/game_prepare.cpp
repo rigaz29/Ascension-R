@@ -249,7 +249,8 @@ static int run_hidden_in(const wchar_t* exe, wchar_t* cmd, const wchar_t* cwd, D
 }
 
 /* The same, with the lines of a file typed at the program's own hidden console, and an end of input (Ctrl+Z) after
- * them: on Wine RPCS3's --decrypt reads the KLICs there and never looks at its standard input. */
+ * them: RPCS3's --decrypt reads the KLICs there and never looks at its standard input where the program that starts it
+ * has no console, as this one opened from Explorer has none (issue #122), and on Wine. It waited there for good. */
 static int run_typed(const wchar_t* exe, wchar_t* cmd, const wchar_t* cwd, DWORD wait_ms, const GameProgress* p,
                      const wchar_t* lines_file)
 {
@@ -384,7 +385,8 @@ static std::vector<std::string> klic_logged(const wchar_t* rpcs3_exe)
     return out;
 }
 
-/* RPCS3 --decrypt on a file of the work folder, the KLICs to try (if any) on its standard input. Its exit code. */
+/* RPCS3 --decrypt on a file of the work folder, the KLICs to try (if any) where it reads them: its standard input when
+ * this program has a console, which RPCS3 then shares, else its own console (run_typed). Its exit code. */
 static int rpcs3_decrypt(const wchar_t* exe_short, const wchar_t* cfg_short, const wchar_t* file_short,
                          const wchar_t* keys, DWORD wait_ms, const GameProgress* p)
 {
@@ -393,8 +395,10 @@ static int rpcs3_decrypt(const wchar_t* exe_short, const wchar_t* cfg_short, con
     SetEnvironmentVariableW(L"RPCS3_CONFIG_DIR", cfg_short);
     WIN32_FILE_ATTRIBUTE_DATA a = {};
     const bool some = keys && GetFileAttributesExW(keys, GetFileExInfoStandard, &a) && a.nFileSizeLow;
-    const int code = some && game_on_wine() ? run_typed(exe_short, cmd, cfg_short, wait_ms, p, keys)
-                                            : run_hidden_in(exe_short, cmd, cfg_short, wait_ms, p, keys);
+    DWORD id;
+    const bool own_console = GetConsoleProcessList(&id, 1) != 0;
+    const int code = some && (game_on_wine() || !own_console) ? run_typed(exe_short, cmd, cfg_short, wait_ms, p, keys)
+                                                              : run_hidden_in(exe_short, cmd, cfg_short, wait_ms, p, keys);
     SetEnvironmentVariableW(L"RPCS3_CONFIG_DIR", NULL);
     return code;
 }

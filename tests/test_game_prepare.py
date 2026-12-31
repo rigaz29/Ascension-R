@@ -70,7 +70,7 @@ int main(int argc, char** argv)
         char line[256];
         int found = 0;
         if (o) fprintf(o, "self %s\n", cfg);
-        if (getenv("FAKE_CONSOLE") && !freopen("CONIN$", "r", stdin)) return 4;   /* as RPCS3 does on Wine */
+        if (getenv("FAKE_CONSOLE") && !freopen("CONIN$", "r", stdin)) return 4;   /* as RPCS3 does when who starts it has no console */
         while (fgets(line, sizeof line, stdin)) {
             line[strcspn(line, "\r\n")] = 0;
             if (o) fprintf(o, "key %s\n", line);
@@ -178,7 +178,7 @@ class DiscDecrypt(unittest.TestCase):
         return sorted((os.path.relpath(os.path.join(d, f), top), os.path.getsize(os.path.join(d, f)),
                        os.path.getmtime(os.path.join(d, f))) for d, _, fs in os.walk(top) for f in fs)
 
-    def run_disc(self, klic, tries=None, **more):
+    def run_disc(self, klic, tries=None, flags=0, **more):
         """game_prepare_disc on the update: its result line, and the tries RPCS3 saw, each the keys it was given."""
         before = self.tree(self.emu)
         env = dict(os.environ, FAKE_OUT=self.out, FAKE_KLIC=klic, **more)
@@ -186,7 +186,7 @@ class DiscDecrypt(unittest.TestCase):
         if tries:
             env["GOWA_KLIC_TRIES"] = tries
         r = subprocess.run([self.exe, "disc", self.update, os.path.join(self.emu, "rpcs3.exe"), self.data],
-                           capture_output=True, text=True, env=env)
+                           capture_output=True, text=True, env=env, creationflags=flags)
         self.assertEqual(r.returncode, 0, r.stderr)
         # No key in what it says; nothing of the work left; RPCS3's folder and the update as they were; RPCS3 run
         # with a config folder of ours.
@@ -242,6 +242,13 @@ class DiscDecrypt(unittest.TestCase):
         self.assertEqual(len(tried), 2)
         for w in (KEY, TEXT, FOUR):
             self.assertIn(hexs(w), tried[1])
+
+    def test_the_keys_are_typed_without_a_console(self):
+        # The program opened from Explorer has none since issue #122, and RPCS3 then reads its own: it was given the
+        # keys on its standard input, waited, and the game could not be decrypted.
+        out, err, tried = self.run_disc(hexs(KEY), flags=subprocess.DETACHED_PROCESS, FAKE_CONSOLE="1")
+        self.assertEqual(out, self.FOUND)
+        self.assertEqual(tried, [[hexs(KEY)]])
 
     def test_the_key_rpcs3_logged(self):
         log = Path(self.emu, "log")
