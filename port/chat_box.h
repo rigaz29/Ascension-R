@@ -124,6 +124,31 @@ struct ChatBox {
     void end() { caret = text.size(); }
 };
 
+/* What of the chat is in view: the messages first to end, counted from the newest, in used rows. rows has how many each
+ * takes; most is the room, and a message taller than that is cut to it. skip: how many of the newest are scrolled past,
+ * no more than brings the oldest one in. */
+struct ChatView { size_t first, end; int used; };
+static inline ChatView chat_view(const std::vector<int>& rows, int most, size_t skip)
+{
+    const auto from = [&](size_t first) {
+        ChatView v = { first, first, 0 };
+        for (; v.end < rows.size(); v.end++) {
+            const int n = v.used ? rows[v.end] : rows[v.end] < most ? rows[v.end] : most;
+            if (v.used + n > most) break;
+            v.used += n;
+        }
+        return v;
+    };
+    if (skip >= rows.size()) skip = rows.empty() ? 0 : rows.size() - 1;
+    ChatView v = from(skip);
+    while (v.first && v.end == rows.size()) {
+        const ChatView w = from(v.first - 1);
+        if (w.end < rows.size()) break;
+        v = w;
+    }
+    return v;
+}
+
 /* Where the rows of s begin. The first has less room by what stands before it. fit(p, n, w): how many of the n units at
  * p go into w. A row ends after a space, or between two letters of a script that has none. */
 template <class Fit>

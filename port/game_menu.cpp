@@ -68,7 +68,8 @@ static const Item k_items[] = {
     { M_DISPLAY, "display", "hud_combo" },
     { M_DISPLAY, "display", "vsync" },          { M_DISPLAY, "display", "shader_hint" },
     { M_DISPLAY, "trophies", "notices" },       { M_DISPLAY, "system", "mute_background" },
-    { M_DISPLAY, "online", "chat_game" },
+    { M_DISPLAY, "online", "chat_game" },       { M_DISPLAY, "online", "chat_size" },
+    { M_DISPLAY, "online", "chat_stay" },
     { M_CONTROLS, "input", "vibration" },       { M_CONTROLS, "input", "deadzone" },
 };
 enum { N_ITEMS = sizeof k_items / sizeof k_items[0] };
@@ -89,6 +90,7 @@ static volatile LONG s_typing_menu;  /* the menu opened it: the key for that may
 static std::string s_to;             /* whom what is written goes to alone, by key; "": everyone, or our match */
 static std::vector<ChatPlayer> s_people;        /* who can be written to alone */
 static volatile LONG s_to_match;     /* what is written goes to our match alone, as the box says */
+static volatile LONG s_back;         /* how many of the newest messages are scrolled past, in the box or the menu's tab */
 static volatile LONG s_open;
 static volatile LONG s_key_at;       /* when the window last had a key of the menu's (GetTickCount) */
 
@@ -176,6 +178,15 @@ static void typing(int on, int from_menu)
     InterlockedExchange(&s_typing_at, (LONG)GetTickCount());
     InterlockedExchange(&s_typing_menu, from_menu);
     InterlockedExchange(&s_typing, on);
+    InterlockedExchange(&s_back, 0);
+    ps3_pad_hold_keyboard(on);                  /* its keys are letters: a controller plays on */
+}
+
+/* by messages further back, or towards the newest again. The painter knows where the oldest is. */
+static void chat_scroll(int by)
+{
+    const LONG to = s_back + by;
+    InterlockedExchange(&s_back, to < 0 ? 0 : to);
 }
 
 /* A row of the chat's tab: write, or say that. Back to the game either way. */
@@ -191,7 +202,11 @@ static void act(int a)
     EnterCriticalSection(&s_lock);
     if (s_tab == M_CHAT && !chat_here()) s_tab = s_tab_before;
     if (a == A_TOGGLE || (a == A_BACK && s_open)) {
-        if (s_open || !gowa_photo_on()) InterlockedExchange(&s_open, !s_open);
+        if (s_open || !gowa_photo_on()) {
+            if (!s_open && s_typing) typing(0, 0);      /* the menu instead; what was written stays */
+            InterlockedExchange(&s_back, 0);
+            InterlockedExchange(&s_open, !s_open);
+        }
     } else if (s_open) {
         int r[N_ITEMS];
         const int n = rows(s_tab, r);
@@ -200,8 +215,10 @@ static void act(int a)
         switch (a) {
         case A_UP: row = row ? row - 1 : n ? n - 1 : 0; break;
         case A_DOWN: row = row + 1 < n ? row + 1 : 0; break;
-        case A_LEFT: if (n && s_tab != M_CHAT) change(k_items[r[row]], -1, 0); break;
-        case A_RIGHT: if (n && s_tab != M_CHAT) change(k_items[r[row]], 1, 0); break;
+        case A_LEFT: case A_RIGHT:
+            if (s_tab == M_CHAT) chat_scroll(a == A_LEFT ? 1 : -1);
+            else if (n) change(k_items[r[row]], a == A_LEFT ? -1 : 1, 0);
+            break;
         case A_NEXT:
             if (s_tab == M_CHAT) chat_row(row);
             else if (n) change(k_items[r[row]], 1, 1);
@@ -266,27 +283,8 @@ static int menu_pad(const u16* button)
     return 1;
 }
 
-/* While a message is written the keys are letters, not the pad's buttons; and those still down after it are not the
- * game's either (Enter is START). */
-static int chat_pad(const u16* button)
-{
-    static int rest;
-    static ULONGLONG until;
-    const ULONGLONG now = GetTickCount64();
-    if (s_typing) {
-        rest = 1;
-        until = now + 150;
-        return 1;
-    }
-    if (!rest) return 0;
-    if (now < until || (button[CELL_PAD_BTN_OFFSET_DIGITAL1] & 0xFFu) || (button[CELL_PAD_BTN_OFFSET_DIGITAL2] & 0xFFu)) return 1;
-    rest = 0;
-    return 0;
-}
-
 static int pad_filter(const u16* button)
 {
-    if (chat_pad(button)) return 1;
     if (!gowa_photo_on() && menu_pad(button)) return 1;
     return gowa_photo_pad(button);
 }
@@ -320,7 +318,8 @@ static int chat_key(int vk)
     EnterCriticalSection(&s_lock);
     switch (vk) {
     case VK_F9: case VK_F11: case VK_F12: took = 0; break;
-    case VK_F1: typing(0, 0); took = 0; break;          /* the menu instead; what was written stays */
+    case VK_F1: took = 0; break;                        /* the menu instead */
+    case VK_F2: typing(0, 0); break;                    /* back to playing; what was written stays */
     case VK_ESCAPE: s_box.clear(); typing(0, 0); break;
     case VK_RETURN: {
         if (s_box.text.empty() && s_typing_menu && GetTickCount() - (DWORD)s_typing_at < 700) break;    /* still down */
@@ -332,6 +331,10 @@ static int chat_key(int vk)
         break;
     }
     case VK_TAB: s_to = chat_next(s_people, s_to); break;
+    case VK_UP: chat_scroll(1); break;
+    case VK_DOWN: chat_scroll(-1); break;
+    case VK_PRIOR: chat_scroll(5); break;
+    case VK_NEXT: chat_scroll(-5); break;
     case VK_LEFT: s_box.left(); break;
     case VK_RIGHT: s_box.right(); break;
     case VK_HOME: s_box.home(); break;
@@ -486,13 +489,14 @@ static int canvas(Canvas& c, int w, int h)
     return 1;
 }
 
-static int scale(void)
+/* most: the menu stops growing there; what lies over the game goes on to 4K, where it was small (issue #122). */
+static int scale(float most = 1.8f)
 {
     const u32 vh = rsx_d3d12_backend_view_height();
     if (!vh) return 0;
     s_u = (float)vh / 720.0f;
     if (s_u < 0.75f) s_u = 0.75f;
-    if (s_u > 1.8f) s_u = 1.8f;
+    if (s_u > most) s_u = most;
     s_u *= FINE;
     return (int)vh;
 }
@@ -570,39 +574,63 @@ static Rows chat_lay(Canvas& c, HFONT fb, HFONT fr, const Line& l, int width, si
     return r;
 }
 
-/* What is said in a match is for there, the rest for outside of it; a private one shows in both. */
-static bool belongs(const Line& l) { return l.is.priv || l.is.match == (s_in_match >= 0); }
+/* In a match only what is said there shows, and outside of one all of it, what was said in the last match too (issue
+ * #122: a thank-you went away with the match). A private one shows in both. */
+static bool belongs(const Line& l) { return l.is.priv || l.is.match || s_in_match < 0; }
 
-/* The newest of the lines that belong here into rows rows, the oldest at the top; y is where the last one ends. Those
- * whose time is over (until) are left out. The height taken, 0 when there is none; widest: how far to the right. */
+/* The lines that belong here into most rows, the newest of them (past the skip ones scrolled by, which it brings back
+ * into range) at the bottom; y is where the last one ends. Those whose time is over (until) are left out. The height
+ * taken, 0 when there is none; widest: how far to the right; older: there are more above. */
 static int chat_lines(Canvas& c, HFONT fb, HFONT fr, int x, int right, int y, int pitch, int most, ULONGLONG (*until)(const Line&),
-                      ULONGLONG now, int draw, int* widest = NULL)
+                      ULONGLONG now, int draw, LONG* skip = NULL, int* widest = NULL, bool* older = NULL)
 {
-    int used = 0;
-    for (size_t i = s_lines.size(); i-- > 0 && used < most;) {
+    std::vector<Rows> all;
+    std::vector<int> n;
+    int sum = 0;
+    for (size_t i = s_lines.size(); i-- > 0 && ((skip && *skip) || sum <= most);) {
         const Line& l = s_lines[i];
         if (!belongs(l) || (until && until(l) <= now)) continue;
-        const Rows r = chat_lay(c, fb, fr, l, right - x, used ? 99 : (size_t)most);
-        const int n = (int)r.row.size();
-        if (used + n > most) break;
-        used += n;
-        for (int k = 0; widest && k < n; k++) {
+        all.push_back(chat_lay(c, fb, fr, l, right - x, 99));
+        n.push_back((int)all.back().row.size());
+        sum += n.back();
+    }
+    const ChatView v = chat_view(n, most, skip ? (size_t)*skip : 0);
+    if (skip) *skip = (LONG)v.first;
+    if (older) *older = v.end < n.size();
+    int used = 0;
+    for (size_t i = v.first; i < v.end; i++) {
+        const Line& l = *all[i].l;
+        const Rows r = n[i] > most ? chat_lay(c, fb, fr, l, right - x, (size_t)most) : all[i];
+        const int rows = (int)r.row.size();
+        used += rows;
+        for (int k = 0; widest && k < rows; k++) {
             const int e = x + (k ? 0 : r.beside) + text_w(c, fr, r.row[k]);
             if (e > *widest) *widest = e;
         }
         if (!draw) continue;
-        const uint32_t tone = l.is.mine && !l.is.got ? C_MUTED : C_TEXT;
-        for (int k = 0; k < n; k++) {
+        const uint32_t tone = (l.is.mine && !l.is.got) || (l.is.match && s_in_match < 0) ? C_MUTED : C_TEXT;
+        for (int k = 0; k < rows; k++) {
             const int t = y - (used - k) * pitch, x0 = k ? x : x + r.beside;
             if (!k) text(c, fb, l.name + L":", { x, t, right, t + pitch }, l.is.priv ? C_ONE : l.is.mine ? C_GOLD : l.is.other ? C_WARN : C_CYAN, DT_SINGLELINE | DT_VCENTER);
-            text(c, fr, r.row[k], { x0, t, right, t + pitch }, tone, DT_SINGLELINE | DT_VCENTER | (k + 1 == n ? DT_END_ELLIPSIS : 0));
+            text(c, fr, r.row[k], { x0, t, right, t + pitch }, tone, DT_SINGLELINE | DT_VCENTER | (k + 1 == rows ? DT_END_ELLIPSIS : 0));
         }
     }
     return used * pitch;
 }
 
+/* What the window's keys and the pad asked for, and what is there to scroll by. They may have moved on meanwhile. */
+static void scrolled(LONG was, LONG is) { if (is != was) InterlockedCompareExchange(&s_back, is, was); }
+
+/* Beside the first and the last row, in the margin: there is more that way. */
+static void chat_more(Canvas& c, HFONT f, int x, int right, int top, int end, int pitch, bool older, bool newer)
+{
+    const UINT how = DT_SINGLELINE | DT_VCENTER | DT_CENTER;
+    if (older) text(c, f, L"\u25B4", { x, top, right, top + pitch }, C_GOLD, how);
+    if (newer) text(c, f, L"\u25BE", { x, end - pitch, right, end }, C_GOLD, how);
+}
+
 /* The menu's tab: what can be said at a press, and under it what was said last. */
-static void paint_chat_tab(Canvas& c, HFONT fr, HFONT fb, HFONT fs, int m, int w)
+static void paint_chat_tab(Canvas& c, HFONT fr, HFONT fb, HFONT fs, HFONT fm, int m, int w)
 {
     for (int i = 0; i <= N_CHAT_WORDS; i++) {
         const int y0 = U(94 + 28.0f * (float)i), y1 = y0 + U(26), chosen = i == s_row[M_CHAT];
@@ -612,9 +640,18 @@ static void paint_chat_tab(Canvas& c, HFONT fr, HFONT fb, HFONT fs, int m, int w
         if (!i) text(c, fb, L"F2", { m, y0, w - m, y1 }, C_DIM, DT_SINGLELINE | DT_VCENTER | DT_RIGHT);
     }
     box(c, { m, U(356), w - m, U(357) }, C_LINE, 0);
-    text(c, fs, chat_to(), { m, U(362), w - m, U(384) }, (s_in_match >= 0 ? s_in_match : s_readers) ? C_MUTED : C_WARN,
+    text(c, fs, chat_to(), { m, U(362), w - m - U(40), U(384) }, (s_in_match >= 0 ? s_in_match : s_readers) ? C_MUTED : C_WARN,
          DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    if (!chat_lines(c, fb, fr, m, w - m, U(572), U(20), 9, NULL, 0, 1))
+    const LONG was = s_back;
+    LONG skip = was;
+    bool older = false;
+    const int lines = chat_lines(c, fb, fr, m, w - m, U(572), U(20), 9, NULL, 0, 1, &skip, NULL, &older);
+    scrolled(was, skip);
+    if (older || skip) {        /* Left and Right go through them */
+        text(c, fm, L"\u2039", { w - m - U(30), U(362), w - m - U(16), U(384) }, older ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER);
+        text(c, fm, L"\u203A", { w - m - U(14), U(362), w - m, U(384) }, skip ? C_GOLD : C_DIM, DT_SINGLELINE | DT_VCENTER | DT_RIGHT);
+    }
+    if (!lines)
         text(c, fs, wide(T("Nothing was written yet. Say hello!")), { m, U(388), w - m, U(410) }, C_DIM, DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
 }
 
@@ -647,7 +684,7 @@ static void paint(Canvas& c)
 
     int r[N_ITEMS];
     const int n = s_tab == M_CHAT ? 0 : rows(s_tab, r);
-    if (s_tab == M_CHAT) paint_chat_tab(c, fr, fb, fs, m, w);
+    if (s_tab == M_CHAT) paint_chat_tab(c, fr, fb, fs, ft, m, w);
     else if (s_row[s_tab] >= n) s_row[s_tab] = n ? n - 1 : 0;
     const Item* on = NULL;
     const float pitch = n > 10 ? 362.0f / (float)n : 36.0f;   /* down to the line above the option's text */
@@ -794,26 +831,44 @@ static ULONGLONG shown_until(const Line& l)
     return l.at + (ms > 16000 ? 16000 : ms);
 }
 
+/* online.chat_stay: every message that came while this game ran, whatever its time. */
+static ULONGLONG shown_always(const Line& l) { return l.at ? ~0ull : 0; }
+static ULONGLONG (*chat_until(void))(const Line&)
+{
+    return ps3_settings_bool("online", "chat_stay", NULL, 0) ? shown_always : shown_until;
+}
+
+enum { PANEL_H = 1200 };    /* the renderer takes no higher picture */
+
 /* The picture's middle is the window's (rsx_d3d12_backend_panel), so it goes as far up as down. 0: there is nothing. */
 static int paint_over(Canvas& c, const Online* o, int hint)
 {
-    const int vh = scale();
+    const int vh = scale(3.0f);
     if (!vh) return 0;
     const ULONGLONG now = GetTickCount64();
-    HFONT fb = font(15, FW_SEMIBOLD), fr = font(13.5f, FW_NORMAL), fn = font(13.5f, FW_SEMIBOLD), fs = font(11.5f, FW_NORMAL);
-    const auto done = [&](int r) { DeleteObject(fb); DeleteObject(fr); DeleteObject(fn); DeleteObject(fs); return r; };
+    /* online.chat_size: the chat's own units, V. The note on who is online keeps its size. */
+    const float big = ps3_settings_ieq(ps3_settings_str("online", "chat_size", NULL, "small"), "large") ? 1.4f : 1.0f;
+    const auto V = [&](float v) { return U(v * big); };
+    HFONT fb = font(15, FW_SEMIBOLD), fo = font(13.5f, FW_NORMAL), fr = font(13.5f * big, FW_NORMAL),
+          fn = font(13.5f * big, FW_SEMIBOLD), fs = font(11.5f * big, FW_NORMAL),
+          fm = font(20 * big, FW_NORMAL);
+    const auto done = [&](int r) { for (HFONT f : { fb, fo, fr, fn, fs, fm }) DeleteObject(f); return r; };
+    const auto until = chat_until();
     if (!c.dc && !canvas(c, U(100) & ~(FINE - 1), U(100) & ~(FINE - 1))) return done(0);     /* a dc to measure with */
     const HGDIOBJ was = SelectObject(c.dc, fr);
-    const int m = U(14), row = U(21), say = U(19), pad = U(8), full = vh * FINE;
+    const int m = U(14), row = U(21), say = V(19), pad = U(8), full = vh * FINE;
 
     std::wstring line[9];
     const int n = o ? note_lines(*o, line) : 0;
     int nw = 0;
     for (int i = 0; i < n; i++) {
-        const int k = text_w(c, i ? fr : fb, line[i]);
+        const int k = text_w(c, i ? fo : fb, line[i]);
         if (k > nw) nw = k;
     }
-    const int note = n ? 2 * U(9) + n * row : 0, note_y = full * 2 / 3 - note / 2;     /* from the window's top */
+    const int half = (PANEL_H / 2 - 2) * FINE;      /* so far from the middle the picture may go */
+    const int note = n ? 2 * U(9) + n * row : 0;
+    int note_y = full * 2 / 3 - note / 2;           /* from the window's top */
+    if (note_y + note > full / 2 + half) note_y = full / 2 + half - note;
 
     EnterCriticalSection(&s_lock);
     const int writing = s_typing;
@@ -823,25 +878,34 @@ static int paint_over(Canvas& c, const Online* o, int hint)
     for (const ChatPlayer& p : s_people)
         if (to_one && p.key == s_to) one = p.name;
     LeaveCriticalSection(&s_lock);
-    int cw = U(300);
+    int cw = V(300);
     const int wide_in = cw - 2 * m;
     std::vector<size_t> at;
     int first = 0, rows_in = 0, on = 0, box_h = 0;
     if (writing) {
         SelectObject(c.dc, fr);
-        at = chat_rows(b.text, 0, wide_in - U(12), [&](const wchar_t* p, size_t k, int w) { return text_fit(c, p, k, w); });
+        at = chat_rows(b.text, 0, wide_in - V(12), [&](const wchar_t* p, size_t k, int w) { return text_fit(c, p, k, w); });
         while (on + 1 < (int)at.size() && at[on + 1] <= b.caret) on++;
         first = on > 2 ? on - 2 : 0;
         rows_in = (int)at.size() - first < 3 ? (int)at.size() - first : 3;
-        box_h = U(18) + rows_in * say + U(8);
+        box_h = V(18) + rows_in * say + V(8);
     }
-    int widest = 0;
-    const int lines_h = chat_lines(c, fn, fr, m, cw - m, 0, say, writing ? 4 : 6, writing ? NULL : shown_until, now, 0, &widest);
-    if (!writing && widest + U(3) + m < cw) cw = widest + U(3) + m;      /* as wide as what it holds */
-    const int hint_h = lines_h && !writing && hint ? U(16) : 0;
-    const int chat = lines_h || writing ? 2 * pad + lines_h + box_h + (lines_h && writing ? U(4) : 0) + hint_h : 0;
     int end = full * 59 / 100;
     if (note && note_y - U(8) < end) end = note_y - U(8);
+    int most = writing ? 8 : 6;                     /* or as many rows as there is room for */
+    int top = full / 2 - half;
+    if (top < U(8)) top = U(8);
+    const int room = (end - top - 2 * pad - box_h - V(18)) / say;
+    if (room < most) most = room < 1 ? 1 : room;
+    int widest = 0;
+    bool older = false;
+    const LONG was_back = writing ? s_back : 0;
+    LONG skip = was_back;
+    const int lines_h = chat_lines(c, fn, fr, m, cw - m, 0, say, most, writing ? NULL : until, now, 0, &skip, &widest, &older);
+    if (writing) scrolled(was_back, skip);
+    if (!writing && widest + U(3) + m < cw) cw = widest + U(3) + m;      /* as wide as what it holds */
+    const int hint_h = lines_h && !writing && hint ? V(16) : 0;
+    const int chat = lines_h || writing ? 2 * pad + lines_h + box_h + (lines_h && writing ? V(4) : 0) + hint_h : 0;
     if (!note && !chat) { SelectObject(c.dc, was); return done(0); }
 
     /* As far from the middle as the farther edge. */
@@ -861,35 +925,36 @@ static int paint_over(Canvas& c, const Online* o, int hint)
     if (note) {
         const int y = note_y - up;
         for (int i = 0; i < n; i++)
-            text(c, i ? fr : fb, line[i], { m, y + U(9) + i * row, nw + 2 * m - m / 2, y + U(9) + (i + 1) * row },
+            text(c, i ? fo : fb, line[i], { m, y + U(9) + i * row, nw + 2 * m - m / 2, y + U(9) + (i + 1) * row },
                  i ? C_TEXT : C_GOLD, DT_SINGLELINE | DT_VCENTER);
         part[parts++] = { 0, y, nw + 2 * m, y + note };
     }
     if (chat) {
         const int y = end - chat - up;
-        chat_lines(c, fn, fr, m, cw - m, y + pad + lines_h, say, writing ? 4 : 6, writing ? NULL : shown_until, now, 1);
+        chat_lines(c, fn, fr, m, cw - m, y + pad + lines_h, say, most, writing ? NULL : until, now, 1, &skip);
+        if (writing) chat_more(c, fm, cw - m, cw, y + pad, y + pad + lines_h, say, older, skip > 0);
         if (hint_h) text(c, fs, wide(T("F2 to write")), { m, y + pad + lines_h, cw - m, y + chat - pad / 2 }, C_DIM, how);
         if (writing) {
             int t = y + chat - pad - box_h;
             const int can = to_one ? !one.empty() : s_in_match >= 0 ? s_in_match : s_readers;
-            text(c, fs, chat_to(to_one ? &one : NULL), { m, t - U(2), cw - m, t + U(16) }, !can ? C_WARN : to_one ? C_ONE : C_MUTED, how);
-            t += U(18);
-            box(c, { m - U(4), t, cw - m + U(4), t + rows_in * say + U(8) }, C_ROW, 5.0f * s_u);
-            t += U(4);
-            const int x = m + U(4);
+            text(c, fs, chat_to(to_one ? &one : NULL), { m, t - V(2), cw - m, t + V(16) }, !can ? C_WARN : to_one ? C_ONE : C_MUTED, how);
+            t += V(18);
+            box(c, { m - V(4), t, cw - m + V(4), t + rows_in * say + V(8) }, C_ROW, 5.0f * s_u);
+            t += V(4);
+            const int x = m + V(4);
             for (int i = 0; i < rows_in; i++) {
                 const size_t p = at[first + i], q = first + i + 1 < (int)at.size() ? at[first + i + 1] : b.text.size();
-                text(c, fr, b.text.substr(p, q - p), { x, t + i * say, cw - m + U(4), t + (i + 1) * say }, C_TEXT, DT_SINGLELINE | DT_VCENTER);
+                text(c, fr, b.text.substr(p, q - p), { x, t + i * say, cw - m + V(4), t + (i + 1) * say }, C_TEXT, DT_SINGLELINE | DT_VCENTER);
             }
-            if (b.text.empty()) text(c, fr, wide(T(some ? "Enter sends, Tab: to one player" : "Enter sends, Esc closes")), { x + U(4), t, cw - m, t + say }, C_DIM, how);
+            if (b.text.empty()) text(c, fr, wide(T(some ? "Enter sends, Tab: to one player" : "Enter sends, Esc closes")), { x + V(4), t, cw - m, t + say }, C_DIM, how);
             if ((now / 530) & 1) {} else {
                 const int cx = x + text_w(c, fr, b.text.substr(at[on], b.caret - at[on])), cy = t + (on - first) * say;
-                box(c, { cx, cy + U(2), cx + U(1.5f), cy + say - U(2) }, C_GOLD, 0);
+                box(c, { cx, cy + V(2), cx + V(1.5f), cy + say - V(2) }, C_GOLD, 0);
             }
         }
         part[parts++] = { 0, y, cw, y + chat };
     }
-    hand_over(c, part, parts, 0.5f);
+    hand_over(c, part, parts, writing ? 0.7f : 0.5f);       /* the game's own words are under it */
     SelectObject(c.dc, old);
     return done(chat ? 2 : 1);
 }
@@ -915,6 +980,8 @@ static int chat_read(void)
         if (l.n > most) most = l.n;
         now.push_back(k);
     }
+    int fresh = 0;
+    for (const Line& l : now) fresh += last >= 0 && l.is.n > last && (l.is.priv || l.is.match || f.match < 0);
     last = most;
     s_lines.swap(now);
     EnterCriticalSection(&s_lock);
@@ -923,6 +990,7 @@ static int chat_read(void)
     s_readers = f.readers;
     s_in_match = f.match;
     InterlockedExchange(&s_to_match, f.match >= 0);
+    if (fresh && s_back) InterlockedAdd(&s_back, fresh);    /* what is being read stays where it is */
     return 1;
 }
 
@@ -951,7 +1019,7 @@ static DWORD WINAPI painter(LPVOID)
     u32 vh = 0;
     Online was = {};
     const int online = gowa_online_mode() == 3;
-    int lines = 0, blink = 0, hints = 0, hint = 0, wrote = 0;     /* lines: how many were up */
+    int lines = 0, blink = 0, hints = 0, hint = 0, wrote = 0;     /* lines: how many were up, and are new */
     for (;;) {
         const DWORD why = WaitForSingleObject(s_wake, s_open || s_dirty || s_typing ? 250 : s_mp ? 250 : online ? 1000 : INFINITE);
         const u32 now_vh = rsx_d3d12_backend_view_height();
@@ -977,16 +1045,19 @@ static DWORD WINAPI painter(LPVOID)
         } else {
             const int here = s_chat && chat_here();
             const ULONGLONG t = GetTickCount64();
-            int up = 0;
+            int up = 0, young = 0;
             if (here)
-                for (const Line& l : s_lines) up += belongs(l) && shown_until(l) > t;
+                for (const Line& l : s_lines) {
+                    up += belongs(l) && chat_until()(l) > t;
+                    young += belongs(l) && shown_until(l) > t;
+                }
             const int beat = s_typing ? (int)((t / 530) & 1) : 0;
             if (now.searching || (here && (up || s_typing))) {
-                const int first = !lines && up;
-                if (shown != OVER || now_vh != vh || memcmp(&now, &was, sizeof now) || up != lines || beat != blink ||
+                const int first = !lines && young;
+                if (shown != OVER || now_vh != vh || memcmp(&now, &was, sizeof now) || up + young != lines || beat != blink ||
                     (here && (news || s_typing)) || why == WAIT_OBJECT_0) {
                     if (first) hint = hints++ < 3;
-                    if (!paint_over(c, now.searching ? &now : NULL, !wrote && hint) && shown != NOTHING)
+                    if (!paint_over(c, now.searching ? &now : NULL, !wrote && hint && young) && shown != NOTHING)
                         rsx_d3d12_backend_panel(NULL, 0, 0);
                 }
                 shown = OVER;
@@ -995,7 +1066,7 @@ static DWORD WINAPI painter(LPVOID)
                 shown = NOTHING;
             }
             was = now;
-            lines = up;
+            lines = up + young;
             blink = beat;
         }
         vh = now_vh;

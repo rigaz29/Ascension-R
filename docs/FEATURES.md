@@ -556,8 +556,13 @@ Play.
   only the two can read, not the owner of a community node either. Both see the same code, to compare on a call for
   example, when nobody is between them. In the game **Tab** in the F2 box chooses the player.
 - **Chat in the game** (`online.chat_game`, on): in multiplayer the last messages show small at the left edge for some
-  seconds, and **F2** writes one. On a controller, the menu over the game has a **Chat** tab with quick messages, which
-  each player reads in their own language. During a match only its players get what is written there.
+  seconds, and **F2** writes one. F2 again goes back to playing and keeps what is half written; Up, Down, PgUp and PgDn
+  scroll to older messages. Only the keyboard writes meanwhile: a controller plays on. On a controller, the menu over the
+  game has a **Chat** tab with quick messages, which each player reads in their own language; Left and Right scroll there.
+  During a match only its players get what is written there, and they can still read it after the match.
+- **Chat size in the game** (`online.chat_size`, `small`): `large` for larger letters and a wider box. **Keep the chat on
+  screen** (`online.chat_stay`, off): the last messages stay instead of going after some seconds. Both are in the menu over
+  the game too (Display).
 - **Marks** (tattoos): Champion, Appearance has the game's own Marks and Mark Tints rows, which its server used to switch
   on. Every god has three marks and the plain skin, all free; the six add-on marks are among the add-on items below
   ([note](notes/2026-12-30-marks.md)).

@@ -209,6 +209,8 @@ static const char* const k_fxres_s[] = { "Game's", "Internal" };
 /* graphics.fov (ultrawide.cpp): the play camera's view, a factor of the game's. */
 static const char* const k_hud[] = { "on", "no_orbs", "off" };
 static const char* const k_hud_n[] = { "Shown", "Without the red orbs", "Hidden" };
+static const char* const k_chat[] = { "small", "large" };
+static const char* const k_chat_n[] = { "Small", "Large" };
 static const char* const k_shake[] = { "0", "scenery", "25", "50", "75", "100" };
 static const char* const k_shake_n[] = { "Off", "Surroundings only", "25%", "50%", "75%", "100%" };
 static const char* const k_fov[] = { "0.8", "0.9", "1", "1.1", "1.2", "1.3", "1.4" };
@@ -478,8 +480,13 @@ static Opt s_opt[] = {
       "In the chat, a player can write to you alone, and you to them. Only the two of you can read it. Off: only what is "
       "for everyone, or for your match." },
     { T_ONLINE, "online", "chat_game", "on", "Chat in the game", 1, SW,
-      "In multiplayer the last messages show at the left edge for some seconds. F2 writes one; on a controller, the Chat "
-      "tab of the menu over the game has quick messages. During a match only its players get what you write there." },
+      "In multiplayer the last messages show at the left edge for some seconds. F2 writes one, and pressed again goes "
+      "back to playing; Up and Down scroll, and a controller plays on meanwhile. On a controller, the Chat tab of the "
+      "menu over the game has quick messages. During a match only its players get what you write there." },
+    { T_ONLINE, "online", "chat_size", "small", "Chat size in the game", 0, LIST(k_chat, k_chat_n), NULL,
+      "How large the messages and the box to write in are." },
+    { T_ONLINE, "online", "chat_stay", "off", "Keep the chat on screen", 1, SW,
+      "The last messages stay up in multiplayer instead of going after some seconds." },
     { T_ONLINE, "online", "relay", "off", "Always relayed", 1, SW,
       "Your game's traffic goes by the host's PC (Host, Join) or the players' nodes (Auto) instead of straight to the "
       "other players: for a network where joining works and playing does not." },

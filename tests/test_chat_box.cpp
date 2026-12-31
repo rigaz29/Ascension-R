@@ -31,6 +31,19 @@ int main()
     CHECK(chat_next(f.who, "") == "b2" && chat_next(f.who, "b2") == "a1" && chat_next(f.who, "a1") == "");
     CHECK(chat_next(f.who, "c3") == "" && chat_next({}, "") == "");
 
+    const auto view = [](std::vector<int> rows, int most, size_t skip) {
+        const ChatView v = chat_view(rows, most, skip);
+        return std::to_string(v.first) + "-" + std::to_string(v.end) + " " + std::to_string(v.used);
+    };
+    CHECK(view({}, 4, 0) == "0-0 0" && view({}, 4, 3) == "0-0 0");
+    CHECK(view({1, 1, 1}, 4, 0) == "0-3 3");
+    CHECK(view({1, 1, 1}, 4, 2) == "0-3 3");                /* all in view: nothing to scroll by */
+    CHECK(view({1, 2, 1, 1, 1}, 4, 0) == "0-3 4");
+    CHECK(view({1, 2, 1, 1, 1}, 4, 1) == "1-4 4");
+    CHECK(view({1, 2, 1, 1, 1}, 4, 2) == "2-5 3");          /* one more row of the 2 would not fit */
+    CHECK(view({1, 2, 1, 1, 1}, 4, 99) == "2-5 3");         /* no further than the oldest */
+    CHECK(view({9, 1}, 4, 0) == "0-1 4" && view({9, 1}, 4, 1) == "1-2 1");      /* cut to the room */
+
     ChatBox b;
     for (const wchar_t* p = L"h\bi\x1b \x4F60"; *p; p++) b.put(*p);
     CHECK(b.text == L"hi \x4F60" && b.caret == 4);

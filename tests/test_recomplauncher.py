@@ -10,7 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN_LAUNCHER = {
     "launcher/style", "launcher/effects", "launcher/language", "launcher/optimise", "launcher/show",
     "launcher/update_check", "graphics/async_shaders", "graphics/render_thread", "graphics/pipeline_wait",
-    "mods/dump_textures", "online/name", "online/chat", "online/chat_private", "online/chat_game", "online/server", "online/nodes",
+    "mods/dump_textures", "online/name", "online/chat", "online/chat_private", "online/chat_game", "online/chat_size", "online/chat_stay",
+    "online/server", "online/nodes",
     "online/community", "online/community_name", "online/relay", "online/upnp",
     "online/relay_others", "system/raw_audio", "system/precompile_music",
 }
