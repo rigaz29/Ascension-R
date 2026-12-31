@@ -246,6 +246,8 @@ static const char* const k_dealt[] = { "1", "2", "5", "kill" };
 static const char* const k_dealt_n[] = { "Normal", "2x", "5x", "One hit" };
 static const char* const k_orbs[] = { "1", "2", "3", "5", "10" };
 static const char* const k_orbs_n[] = { "Normal", "2x", "3x", "5x", "10x" };
+static const char* const k_beyond[] = { "off", "1", "2", "3" };
+static const char* const k_beyond_n[] = { "Off", "Level 1", "Level 2", "Level 3" };
 static const char* const k_dev[] = { "auto", "pad", "keyboard" };
 static const char* const k_dev_n[] = { "Controller and keyboard", "Controller only", "Keyboard only" };
 static const char* const k_dev_s[] = { "Auto", "Controller", "Keyboard" };
@@ -457,6 +459,10 @@ static Opt s_opt[] = {
       "Opens what beating the game opens, in single player: New Game+, Titan difficulty, the costumes and the artefacts, "
       "which the game lets you use in New Game+ only. Turned off, they lock again. New Game+ gives no trophies and "
       "writes over the profile you start it in." },
+    { T_CHEATS, "cheats", "beyond_titan", "off", "Harder than Titan", 0, LIST(k_beyond, k_beyond_n), k_beyond_n,
+      "For a game on Titan difficulty, which it makes harder still. Level 1: hits on Kratos take 1.5 times as much. "
+      "Level 2: twice, and his own take less. Level 3: three times, his take a third less, and no health, magic or rage "
+      "orbs. The enemies also attack in larger groups from Level 2. The other difficulties stay as they are." },
     { T_TROPHIES, "trophies", "notices", "on", "Trophy notices", 1, SW,
       "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here." },
     { T_MODS, "mods", "use", "on", "Use mods", 1, SW,
@@ -3161,7 +3167,7 @@ static const Icon k_tab_icon[T_N] = { k_ic_play, k_ic_pic, k_ic_screen, k_ic_pad
 static const wchar_t* const k_tab_desc[T_N] = {
     L"", L"How the picture is scaled, smoothed and filtered.", L"The window, its pace and the frame rate display.",
     L"Controller and keyboard.", L"Switches that change what the game draws, for speed.",
-    L"For an easier fight. The game reads these when it starts; multiplayer turns them off until the next start.",
+    L"For an easier fight, or a harder one. The game reads these when it starts; multiplayer turns them off until the next start.",
     L"Files that change the game, from the mods folder. The game reads them when it starts.",
     L"What you have won, from the game's own trophy list.",
     L"Play with other players: found by the game itself, or through a host.",

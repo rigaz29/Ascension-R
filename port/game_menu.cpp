@@ -57,6 +57,7 @@ static const Item k_items[] = {
     { M_CHEATS, "cheats", "infinite_magic" },   { M_CHEATS, "cheats", "infinite_rage" },
     { M_CHEATS, "cheats", "infinite_jumps" },   { M_CHEATS, "cheats", "auto_qte" },
     { M_CHEATS, "cheats", "orbs_gain" },        { M_CHEATS, "cheats", "max_orbs" },
+    { M_CHEATS, "cheats", "beyond_titan" },
     { M_GRAPHICS, "graphics", "fov" },          { M_GRAPHICS, "graphics", "photo_camera" },
     { M_GRAPHICS, "graphics", "camera_shake" },
     { M_GRAPHICS, "graphics", "scaling", 3 },   { M_GRAPHICS, "graphics", "sharpening" },

@@ -4,7 +4,7 @@
  * infinite_rage and infinite_jumps: the meters of red orbs (tPowerUpMeter), magic
  * (tMagicMeterPlayer), items (tItemMeter) and rage (tRageMeter), and the flag of the jump in the air.
  * auto_qte: the button prompts won by themselves, the way the game's own Archimedes' Treatise does it (issue #96).
- * unlock_all: what beating the game opens, open from the start.
+ * unlock_all: what beating the game opens, open from the start. beyond_titan: Titan made harder, 1 to 3.
  *
  * A creature keeps its health at +0x214 and its maximum at +0x218, and all its damage goes through
  * func_00087440 (r3 the creature, f1 the damage, negative to heal). What one creature does to
@@ -39,6 +39,7 @@ static double s_dealt = 1.0;   /* what his hits on enemies take; below 0, all th
 static int s_max_orbs, s_infinite_magic, s_infinite_rage, s_infinite_jumps;
 static int s_auto_qte;
 static int s_unlock_all;
+static int s_beyond_titan;     /* 0, or how far past Titan, 1 to 3 */
 static double s_orbs_gain = 1.0;   /* what red orbs Kratos picks up count for, of what they would (issue #49) */
 static volatile LONG s_off;    /* gowa_cheats_off: none from now on, whatever the settings say */
 
@@ -125,9 +126,67 @@ static int position_line(char* out, int max)
  * plain New Game: gowa_cheat_unlock keeps it from that one (issue #134). */
 static const uint32_t AUTO_QTE = 0x008DD3F6;
 
+/* A harder Titan. What a difficulty changes is a row of numbers in the title's tuning data, 36 bytes for each of the four,
+ * which its code multiplies with (docs/notes/2027-01-01-difficulty.md). Titan's row gets its own numbers times these; the
+ * waits between the enemies' attacks are 0 there already. No other difficulty reads that row, and multiplayer plays Normal's. */
+static const uint32_t TUNING = 0x0083AC2C, DIFFICULTIES = 0x184, DIFFICULTY_ROW = 36, TITAN = 3;
+static const struct { int sub; uint32_t at; float times[3]; } k_beyond[] = {
+    { 1, 0x00, { 1.0f, 0.8f, 2.0f / 3.0f } },      /* what Kratos's hits take: 0.75 there */
+    { 1, 0x04, { 1.5f, 2.0f, 3.0f } },             /* what hits on him take: 5 */
+    { 1, 0x18, { 0.8f, 0.4f, 0.0f } },             /* the health, magic and rage orbs he gets: 0.25 */
+    { 1, 0x1C, { 0.8f, 0.4f, 0.0f } },
+    { 1, 0x20, { 0.8f, 0.4f, 0.0f } },
+    { 1, 0x24, { 1.0f, 0.8f, 2.0f / 3.0f } },      /* red orbs: 0.75 */
+    { 0, 0x10, { 1.0f, 4.0f / 3.0f, 5.0f / 3.0f } },   /* how many enemies go for him at once: 3 */
+    { 0, 0x14, { 1.0f, 4.0f / 3.0f, 5.0f / 3.0f } },   /* and how many of their attacks may run, of two kinds: 3 */
+    { 0, 0x18, { 1.0f, 4.0f / 3.0f, 5.0f / 3.0f } },
+};
+enum { BEYOND_N = sizeof k_beyond / sizeof k_beyond[0] };
+
+static uint32_t float_bits(float f)
+{
+    uint32_t u;
+    memcpy(&u, &f, sizeof u);
+    return u;
+}
+
+static void beyond_titan(void)
+{
+    static uint32_t s_row, s_own[BEYOND_N], s_put[BEYOND_N];   /* the row the numbers went into, the title's and ours */
+    static int s_level;
+    if (!s_beyond_titan && !s_level) return;
+    const uint32_t tuning = vm_read32(TUNING);
+    uint32_t row = 0, sub = 0;
+    if (on_heap(tuning) && is_there(tuning + DIFFICULTIES, 8) && vm_read32(tuning + DIFFICULTIES + 4) == TITAN + 1) {
+        row = vm_read32(tuning + DIFFICULTIES) + TITAN * DIFFICULTY_ROW;
+        if (on_heap(row) && is_there(row, DIFFICULTY_ROW)) sub = vm_read32(row);
+    }
+    if (!on_heap(sub) || !is_there(sub, 40)) return;           /* not loaded yet */
+    /* Each number by itself: one that is not what was put there is the title's own, loaded again, and the title may be
+     * halfway through loading them. */
+    const int same = row == s_row && s_level;
+    uint32_t own[BEYOND_N];
+    float f[BEYOND_N];
+    for (int i = 0; i < BEYOND_N; i++) {
+        const uint32_t now = vm_read32((k_beyond[i].sub ? sub : row) + k_beyond[i].at);
+        own[i] = same && now == s_put[i] ? s_own[i] : now;
+        memcpy(&f[i], &own[i], sizeof f[i]);
+        if (!(f[i] >= 0.0f && f[i] <= 100.0f)) return;         /* not the table */
+    }
+    for (int i = 0; i < BEYOND_N; i++) {
+        const uint32_t at = (k_beyond[i].sub ? sub : row) + k_beyond[i].at;
+        s_own[i] = own[i];
+        s_put[i] = s_beyond_titan ? float_bits(f[i] * k_beyond[i].times[s_beyond_titan - 1]) : own[i];
+        if (vm_read32(at) != s_put[i]) vm_write32(at, s_put[i]);
+    }
+    s_row = row;
+    s_level = s_beyond_titan;
+}
+
 /* Once a vblank, from the main loop. */
 extern "C" void gowa_cheats_frame(void)
 {
+    beyond_titan();
     if (s_auto_qte && !vm_read8(AUTO_QTE)) vm_write8(AUTO_QTE, 1);
 }
 
@@ -139,9 +198,9 @@ extern "C" void gowa_cheats_off(const char* why)
     gowa_photo_off();
     if (InterlockedExchange(&s_off, 1)) return;
     const int any = s_taken != 1.0 || s_dealt != 1.0 || s_max_orbs || s_infinite_magic || s_infinite_rage ||
-                    s_infinite_jumps || s_auto_qte || s_unlock_all || s_orbs_gain != 1.0;
+                    s_infinite_jumps || s_auto_qte || s_unlock_all || s_beyond_titan || s_orbs_gain != 1.0;
     s_taken = s_dealt = s_orbs_gain = 1.0;
-    s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = s_unlock_all = 0;
+    s_max_orbs = s_infinite_magic = s_infinite_rage = s_infinite_jumps = s_unlock_all = s_beyond_titan = 0;
     if (s_auto_qte) {
         s_auto_qte = 0;
         vm_write8(AUTO_QTE, 0);
@@ -169,6 +228,8 @@ extern "C" void gowa_cheats_apply(void)
     s_auto_qte = qte;
     if (undo) vm_write8(AUTO_QTE, 0);
     s_unlock_all = ps3_settings_bool("cheats", "unlock_all", "GOWA_CHEAT_UNLOCK_ALL", 0);
+    const int beyond = atoi(ps3_settings_str("cheats", "beyond_titan", "GOWA_CHEAT_BEYOND_TITAN", "0"));   /* "off": 0 */
+    s_beyond_titan = beyond < 0 ? 0 : beyond > 3 ? 3 : beyond;
     if (s_taken == 0.0) fprintf(stderr, "[cheats] infinite health\n");
     else if (s_taken != 1.0) fprintf(stderr, "[cheats] damage to Kratos x%.2f\n", s_taken);
     if (s_dealt < 0.0) fprintf(stderr, "[cheats] one hit kill\n");
@@ -180,6 +241,7 @@ extern "C" void gowa_cheats_apply(void)
     if (s_infinite_jumps) fprintf(stderr, "[cheats] infinite double jumps\n");
     if (s_auto_qte) fprintf(stderr, "[cheats] automatic button prompts\n");
     if (s_unlock_all) fprintf(stderr, "[cheats] what beating the game opens is open\n");
+    if (s_beyond_titan) fprintf(stderr, "[cheats] harder than Titan: level %d\n", s_beyond_titan);
 }
 
 extern "C" void gowa_cheat_damage(ppu_context* ctx, uint32_t)

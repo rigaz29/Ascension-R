@@ -485,7 +485,9 @@ The launcher's Cheats tab: Damage to Kratos (half, a quarter or none), Kratos's 
 orbs, Red orbs picked up (2x, 3x, 5x or 10x: only what comes in, never what a save holds), Infinite magic and items,
 Infinite rage, Infinite double jumps, Automatic QTEs (what the game's own Archimedes' Treatise does, without having
 to beat the game first) and Unlock all (New Game+, Titan difficulty, the costumes and the artefacts, in single player,
-without writing the unlocks to the save). All are off by default and hook the title's own code, its damage, its meters
+without writing the unlocks to the save). One makes the game harder: Harder than Titan, three levels past it for a game
+on Titan, with other numbers in the title's own table of what a difficulty changes
+([note](notes/2027-01-01-difficulty.md)). All are off by default and hook the title's own code, its damage, its meters
 and its jump, or set its own switch ([note](notes/2026-11-07-cheats.md)). They go off when the game goes online for
 multiplayer.
 

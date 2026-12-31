@@ -710,6 +710,17 @@
       "defaults": { "cheats/unlock_all": "off" }
     },
     {
+      "id": "beyond_titan", "label": "Harder than Titan", "group": "Cheats",
+      "help": "For a game on Titan difficulty, which it makes harder still: hits on Kratos take 1.5, 2 or 3 times as much, his own take less, fewer orbs come in (no health, magic or rage orbs on Level 3) and more enemies attack at once. The other difficulties stay as they are.",
+      "choices": [
+        { "label": "Off", "set": { "cheats/beyond_titan": "off" } },
+        { "label": "Level 1", "set": { "cheats/beyond_titan": "1" } },
+        { "label": "Level 2", "set": { "cheats/beyond_titan": "2" } },
+        { "label": "Level 3", "set": { "cheats/beyond_titan": "3" } }
+      ],
+      "defaults": { "cheats/beyond_titan": "off" }
+    },
+    {
       "id": "multiplayer", "label": "Multiplayer", "group": "Multiplayer",
       "help": "Auto finds other players by itself. Host runs the matchmaking on this PC, Join plays through a host's. Set your online ID, and the host's address to join, once in Ascension-R's own launcher, in its Multiplayer tab.",
       "choices": [
