@@ -24,7 +24,7 @@ were the same).
   the five patches as the launcher's presets do. Frame generation is greyed out unless MLAA is off (it needs it).
 - **Saves and logs.** `<settings folder>\gamedata\dev_hdd0\home\00000001\savedata` (`paths.hdd0` as the launcher fills
   it), `<settings folder>\logs`. Exit code 3, a file of the game missing (`game_open_failed`), has its message.
-- **Not done: Level 3.** `prepare` would be a windowless step that links the player's folder, decrypts it with RPCS3
+- **Not done: Level 3** (done since: [2026-12-31](2026-12-31-recomplauncher-easy-setup.md)). `prepare` would be a windowless step that links the player's folder, decrypts it with RPCS3
   and builds the game's code, printing `progress <0-1> <text>` lines. `--prepare-game` does the decryption alone; the
   rest is in the launcher's code (`game_use`, `kit_start`). `game.dumps` does not apply: the game is a PSN download,
   not a disc Redump lists.

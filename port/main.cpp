@@ -1546,6 +1546,7 @@ extern "C" int  gowa_anr_get(char* why, size_t n);                      /* --anr
 extern "C" int  gowa_dlss_get(char* why, size_t n);                     /* --dlss-get: 0 = set up */
 extern "C" int  gowa_prepare_cli(const char* game, const char* rpcs3, const char* rap, const char* settings);   /* game_prepare.cpp */
 extern "C" int  gowa_find_game_cli(const char* under);   /* game_find.cpp */
+extern "C" int  gowa_setup_cli(const char* game, const char* update, const char* rap, const char* rpcs3, int fetch);   /* launcher.cpp */
 int update_apply_cli(void);                              /* update_check.cpp */
 void update_clean_cli(void);                             /* update_check.cpp */
 /* patches.cpp: the title patches switched on in [patches], applied once the
@@ -2059,6 +2060,10 @@ int main(int argc, char** argv)
     const char* list = NULL;
     int nsets = 0, no_launcher = 0, precompile = 0, report = 0, report_saves = 0, prebuild = 0, warm = 0, anr_get = 0, dlss_get = 0;
     const char* prepare = NULL, *prep_rpcs3 = NULL, *prep_rap = NULL, *find_under = NULL, *anr_zip = NULL;
+    /* --setup [--game=<folder>] [--update=<folder>] [--rap=<file>] [--rpcs3=<folder>] [--fetch-rpcs3]: the first set-up
+     * with no window, for RecompLauncher's Easy Setup. One argument each: it leaves out those the player gave no file. */
+    const char* set_game = NULL, *set_update = NULL;
+    int setup = 0, set_fetch = 0;
     int find_game = 0;   /* --find-game [folder]: what Auto detect, or Browse to the folder, finds (game_find.cpp) */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--settings") && i + 1 < argc)            settings = argv[++i];
@@ -2077,6 +2082,12 @@ int main(int argc, char** argv)
         else if (!strcmp(argv[i], "--prepare-game") && i + 1 < argc)   prepare = argv[++i];
         else if (!strcmp(argv[i], "--rpcs3") && i + 1 < argc)          prep_rpcs3 = argv[++i];
         else if (!strcmp(argv[i], "--rap") && i + 1 < argc)            prep_rap = argv[++i];
+        else if (!strcmp(argv[i], "--setup"))                          setup = 1;
+        else if (!strncmp(argv[i], "--game=", 7))                      set_game = argv[i] + 7;
+        else if (!strncmp(argv[i], "--update=", 9))                    set_update = argv[i] + 9;
+        else if (!strncmp(argv[i], "--rap=", 6))                       prep_rap = argv[i] + 6;
+        else if (!strncmp(argv[i], "--rpcs3=", 8))                     prep_rpcs3 = argv[i] + 8;
+        else if (!strcmp(argv[i], "--fetch-rpcs3"))                    set_fetch = 1;
         else if (!strcmp(argv[i], "--find-game")) {
             find_game = 1;
             if (i + 1 < argc && argv[i + 1][0] != '-') find_under = argv[++i];
@@ -2086,6 +2097,15 @@ int main(int argc, char** argv)
     if (!settings) { default_settings_path(settings_buf, sizeof settings_buf, argv[0]); settings = settings_buf; }
     if (prepare) return gowa_prepare_cli(prepare, prep_rpcs3, prep_rap, settings);
     if (find_game) return gowa_find_game_cli(find_under);
+    if (setup) {
+        const int had = ps3_settings_load(settings);
+        gowa_port_defaults();
+#ifdef _WIN32
+        if (had == 0) moved_paths(settings);
+#endif
+        if (had == 1) ps3_settings_set("launcher", "defaults", GOWA_DEFAULTS_FORM);   /* a new file has today's defaults */
+        return gowa_setup_cli(set_game, set_update, prep_rap, prep_rpcs3, set_fetch);
+    }
     char portable_note[1600] = "";
 #ifdef _WIN32
     /* A folder portable.txt marks, on its first start: the files of %LOCALAPPDATA%\Ascension-R copied here at the

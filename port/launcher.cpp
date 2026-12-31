@@ -5371,7 +5371,7 @@ static DWORD WINAPI prepare_thread(LPVOID)
     if (fetched) game_drop_rpcs3(s_prep.data);
     swprintf(s_prep.err, 320, L"%ls", err);
     s_prep.ok = ok;
-    PostMessageA(s_main, WM_GAME_PREPARED, 0, 0);
+    if (s_main) PostMessageA(s_main, WM_GAME_PREPARED, 0, 0);
     return 0;
 }
 
@@ -5750,7 +5750,7 @@ static void kit_parse(KitRun& r, const char* l)
     } else {
         return;
     }
-    PostMessageA(s_main, r.msg, 0, 0);
+    if (s_main) PostMessageA(s_main, r.msg, 0, 0);
 }
 
 static DWORD WINAPI kit_reader(LPVOID run)
@@ -5781,7 +5781,7 @@ static DWORD WINAPI kit_reader(LPVOID run)
         kit_copy(r.err + k, sizeof r.err / sizeof r.err[0] - k, r.last);
     }
     ReleaseSRWLockExclusive(&r.lock);
-    PostMessageA(s_main, r.msg, 1, 0);
+    if (s_main) PostMessageA(s_main, r.msg, 1, 0);
     return 0;
 }
 
@@ -5888,38 +5888,39 @@ static void kit_kill(KitRun& r)
     kit_close(r, 5000);
 }
 
-/* The game's code built (gowa.py kit-build). */
-static void kit_start(void)
+/* The game's code built (gowa.py kit-build), with pgo as Optimise for this PC does. NULL: started, else why not. */
+static const char* kit_build_start(int pgo)
 {
-    if (s_kit.running) return;
-    if (update_running()) { toast("Wait for the update to finish, or stop it first"); return; }
-    if (s_hd.running) { toast("Wait for the HD textures to finish, or stop them first (Mods tab)"); return; }
     static wchar_t py[GAME_PATH_MAX], script[GAME_PATH_MAX], out[GAME_PATH_MAX], work[GAME_PATH_MAX + 8], dir[GAME_PATH_MAX];
     game_module_kit(py, GAME_PATH_MAX, L"python\\python.exe");
     game_module_kit(script, GAME_PATH_MAX, L"scripts\\gowa.py");
     game_module_kit(dir, GAME_PATH_MAX, L"");
-    if (GetFileAttributesW(py) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) {
-        toast_bad("No Kit folder beside the program");
-        return;
-    }
+    if (GetFileAttributesW(py) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES)
+        return "No Kit folder beside the program";
     const char* elf = ps3_settings_str("paths", "elf", NULL, NULL);
     if (!s_rc.elf_ok || !elf) {
         s_tab = T_SYSTEM;
-        toast_bad(game_needed_toast());
-        return;
+        return game_needed_toast();
     }
     game_module_built(out, GAME_PATH_MAX, L"");
     swprintf(work, GAME_PATH_MAX + 8, L"%ls\\work", out);
     CreateDirectoryW(out, NULL);
     static wchar_t cmd[4 * GAME_PATH_MAX];
-    const int pgo = kit_optimise();
     swprintf(cmd, sizeof cmd / sizeof cmd[0], L"\"%ls\" -E -s -B -X utf8 \"%ls\" kit-build --out \"%ls\"%ls%ls", py, script,
              out, pgo ? L" --pgo" : L"", gowa_cpu_kind() < 2 ? L" --cpu avx" : L"");
     if (!kit_launch(s_kit, WM_KIT_BUILD, py, cmd,
-                    kit_env({ L"GOWA_WORK=" + std::wstring(work), L"GOWA_ELF=" + std::wstring(W(elf)) }), dir)) {
-        toast_bad("Could not start the build");
-        return;
-    }
+                    kit_env({ L"GOWA_WORK=" + std::wstring(work), L"GOWA_ELF=" + std::wstring(W(elf)) }), dir))
+        return "Could not start the build";
+    return NULL;
+}
+
+static void kit_start(void)
+{
+    if (s_kit.running) return;
+    if (update_running()) { toast("Wait for the update to finish, or stop it first"); return; }
+    if (s_hd.running) { toast("Wait for the HD textures to finish, or stop them first (Mods tab)"); return; }
+    const int pgo = kit_optimise();
+    if (const char* why = kit_build_start(pgo)) { toast_bad(why); return; }
     toast(pgo ? "Building the game's code: about 25 minutes" : "Building the game's code: about 10 minutes");
 }
 
@@ -7856,6 +7857,9 @@ static void ui_release(void)
     drop(s_d2d);
 }
 
+/* --setup: the first set-up with no window (issue #135), with the functions above. */
+#include "launcher_setup.inc"
+
 extern "C" int gowa_launcher(void)
 {
     s_t0 = GetTickCount64();
@@ -8008,6 +8012,11 @@ extern "C" int gowa_launcher(void)
     return s_done == 1;
 }
 #else
+extern "C" int gowa_setup_cli(const char*, const char*, const char*, const char*, int)
+{
+    printf("--setup is Windows only\n");
+    return 1;
+}
 extern "C" int gowa_launcher(void) { return 1; }   /* no window here: just play */
 extern "C" int gowa_anr_zip(const char*, char* why, size_t n) { snprintf(why, n, "ANR FG is Windows only"); return 1; }
 extern "C" int gowa_anr_get(char* why, size_t n) { snprintf(why, n, "ANR FG is Windows only"); return 1; }

@@ -73,6 +73,35 @@ class RecompLauncher(unittest.TestCase):
         self.assertEqual(len(self.file["saves"]), 2)
         self.assertEqual(self.file["saves"][1], self.file["folders"]["saves"][0]["path"])
 
+    def test_the_set_up_is_asked_as_the_program_takes_it(self):
+        """prepare's arguments are ones main.cpp reads, each file in the one argument that goes when it is not given."""
+        f, main = self.file, read("port", "main.cpp")
+        ids = [i["id"] for i in f["inputs"]]
+        args = list(f["prepare"]["args"])
+        self.assertEqual(sorted(re.findall(r"\{input:(\w+)\}", " ".join(args))), sorted(ids))
+        for a in args + [a for o in f["prepare"]["options"] for a in o["args"]]:
+            if "{input:" in a:
+                flag = re.fullmatch(r"(--\w+=)\{input:\w+\}", a).group(1)
+                self.assertIn('!strncmp(argv[i], "%s", %d)' % (flag, len(flag)), main, a)
+            else:
+                self.assertIn('!strcmp(argv[i], "%s")' % a, main, a)
+        self.assertNotIn("keeps_copy", f["prepare"])   # the game plays from the player's folder: it must stay
+        for p in f["prepare"]["done"]:
+            self.assertTrue(p.startswith("{data}/game-code/"), p)
+
+    def test_what_the_set_up_refuses_is_an_input(self):
+        said = set(re.findall(r'setup_fail\("(\w+)"', read("port", "launcher_setup.inc")))
+        self.assertTrue(said)
+        self.assertLessEqual(said, {i["id"] for i in self.file["inputs"]})
+
+    def test_the_copies_are_the_titles_the_program_takes(self):
+        table = read("port", "game_title.h")
+        titles = re.findall(r'\{ "(\w{9})", L"[^"]*", GAME_KIND_\w+, [^,]+, 1,', table)
+        game = next(i for i in self.file["inputs"] if i["id"] == "game")
+        self.assertEqual(sorted(game["check"]["ids"]), sorted(titles))
+        for t in titles:
+            self.assertIn(t, game["label"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,53 @@
     "args": ["--set", "launcher.show=off"],
     "opens": "game"
   },
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your God of War: Ascension folder (BCES01741, BCUS98232, BCAS25016 or NPUA80918)",
+      "help": "The extracted disc, with PS3_GAME in it, or NPUA80918 in RPCS3's dev_hdd0/game. Keep it: the game plays from that folder.",
+      "formats": [{ "type": "folder" }],
+      "check": { "ids": ["BCES01741", "BCUS98232", "BCAS25016", "NPUA80918"] }
+    },
+    {
+      "id": "update",
+      "label": "The disc's update 1.12, as RPCS3 installs it",
+      "help": "The folder with your disc's ID in RPCS3's dev_hdd0/game. Only for a disc, when it isn't found by itself.",
+      "role": "update",
+      "optional": true,
+      "formats": [{ "type": "folder" }]
+    },
+    {
+      "id": "rpcs3",
+      "label": "Your RPCS3 folder",
+      "help": "The one with rpcs3.exe or dev_hdd0 in it. RPCS3 decrypts the game once; nothing in its folder is changed.",
+      "role": "other",
+      "optional": true,
+      "formats": [{ "type": "folder" }]
+    },
+    {
+      "id": "rap",
+      "label": "The digital release's license (.rap)",
+      "help": "Only for NPUA80918, when it isn't found in RPCS3's dev_hdd0/home/00000001/exdata.",
+      "role": "key",
+      "optional": true,
+      "formats": [{ "type": "file", "extensions": ["rap"] }]
+    }
+  ],
+  "prepare": {
+    "program": ["Ascension-R.exe"],
+    "args": ["--setup", "--game={input:game}", "--update={input:update}", "--rpcs3={input:rpcs3}", "--rap={input:rap}"],
+    "label": "Decrypts your copy and builds the game's code from it: about ten minutes",
+    "done": ["{data}/game-code/ascension_game.dll"],
+    "options": [
+      {
+        "id": "fetch_rpcs3",
+        "label": "Download RPCS3 if it isn't found",
+        "note": "The official build, to decrypt the game with. It is removed again afterwards.",
+        "args": ["--fetch-rpcs3"]
+      }
+    ]
+  },
   "config": [
     {
       "id": "main",
