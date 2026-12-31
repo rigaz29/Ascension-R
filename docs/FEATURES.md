@@ -98,7 +98,8 @@ a loading screen never ends. **Game cache** in the System tab shows its size, an
 and the game makes it again ([note](notes/2026-12-30-search-cache-asian-disc.md)).
 
 Each session started from the launcher (not from a script) writes its output to `logs\session-<date>-<time>.log` beside
-the settings file; the five newest are kept, and the console window gives the path. How the session ended is at its
+the settings file; the five newest are kept, and a command prompt it was started from gives the path. Opened from
+Explorer it has no console window (before Windows 11 24H2 one may show for a moment). How the session ended is at its
 end: `[rsx] window closed`, `sys_process_exit` from the game, or `[crash]` with the exception, its address and the
 crashed thread's stack (offsets in `Ascension-R.exe` read against `Ascension-R.map`), its registers and the CPU.
 

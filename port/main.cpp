@@ -1342,10 +1342,10 @@ static void saved_defaults(void)
  *
  * Played from the launcher, the game's output went to its console and went
  * with it: a session that ended by itself left nothing to read. When stdout
- * is a console (not a file or a pipe a script reads), stdout and stderr now go
- * to <the settings' folder>\logs\session-<date>-<time>.log, and the console
- * says where. The log opens with the launcher, so the five newest that ran the
- * game are kept and, apart from them, the two newest that only opened the
+ * is not a file or a pipe a script reads, stdout and stderr now go to
+ * <the settings' folder>\logs\session-<date>-<time>.log, and the console, when
+ * it was started from one (own_console_away), says where. The log opens with
+ * the launcher, so the five newest that ran the game are kept and, apart from them, the two newest that only opened the
  * launcher: opening it a few times (#76: an update, a report) had pushed the
  * session a report was for out. How the session ended is in it: "[rsx]
  * window closed", "[sysPrxForUser] sys_process_exit", "[quit]", or a crash's
@@ -1993,8 +1993,33 @@ static void game_open_failed(const char* gpath, const char* hpath)
 }
 #endif
 
+#ifdef _WIN32
+/* Opened from Explorer, the program had a console window with one line in it, and closing that ended the game (issue
+ * #122). The manifest keeps Windows 11 24H2 and later from making it; where there is one all the same and nobody else
+ * is in it, it goes here. One it shares, a command prompt's or a script's, stays, and the output with it. A file or a
+ * pipe is left alone; without a console the three streams are on NUL until session_log gives them the log. */
+static void own_console_away(void)
+{
+    DWORD ids[2];
+    const DWORD in_it = GetConsoleProcessList(ids, 2);   /* 0: there is none */
+    if (in_it > 1) return;
+    const struct { DWORD id; FILE* f; const char* mode; } k_std[] = {
+        { STD_INPUT_HANDLE, stdin, "r" }, { STD_OUTPUT_HANDLE, stdout, "w" }, { STD_ERROR_HANDLE, stderr, "w" } };
+    for (const auto& s : k_std) {
+        const HANDLE h = GetStdHandle(s.id);
+        const DWORD type = h && h != INVALID_HANDLE_VALUE ? GetFileType(h) : FILE_TYPE_UNKNOWN;
+        if (type == FILE_TYPE_DISK || type == FILE_TYPE_PIPE) continue;
+        if (freopen("NUL", s.mode, s.f)) SetStdHandle(s.id, (HANDLE)_get_osfhandle(_fileno(s.f)));
+    }
+    if (in_it) FreeConsole();
+}
+#endif
+
 int main(int argc, char** argv)
 {
+#ifdef _WIN32
+    own_console_away();
+#endif
     /* gowa [--settings <file>] [--set <section.key=value>]... [--no-launcher] [<PPU ELF>]
      * The ELF defaults to [paths] elf in the settings. --no-launcher is for
      * scripts: the settings window (launcher.cpp) is not shown.
