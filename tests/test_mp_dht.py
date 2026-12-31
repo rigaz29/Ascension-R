@@ -182,6 +182,75 @@ class Lookup(unittest.TestCase):
             self.assertEqual(await c.dht.lookup(mp_dht.key("x"), time_limit=5), set())
         asyncio.run(run())
 
+    def test_malformed_values_and_unreachable_peers(self):
+        """A node returning non-list values must not crash lookup(), and unreachable peers must be ignored."""
+        async def run():
+            ih = mp_dht.key("test malformed")
+            good_peer = ("8.8.8.8", 36102)
+            bad_peers = [("0.0.0.0", 0), ("127.0.0.1", 36102), ("10.0.0.1", 36102), ("8.8.4.4", 0)]
+            replies = {
+                ("198.51.100.1", 6881): {b"id": b"\x01" * 20, b"values": 123},
+                ("198.51.100.2", 6881): {b"id": b"\x02" * 20, b"values": {b"a": b"b"}},
+                ("198.51.100.3", 6881): {b"id": b"\x03" * 20, b"values": b"123456"},
+                ("198.51.100.4", 6881): {
+                    b"id": b"\x04" * 20,
+                    b"values": [mp_dht.compact(*p) for p in bad_peers] + [mp_dht.compact(*good_peer), b"bad"],
+                    b"nodes": b"\x11" * 20 + mp_dht.compact("127.0.0.1", 6881),
+                },
+            }
+            cache = os.path.join(self.dir, "malformed.json")
+            d = mp_dht.Dht(lambda data, addr: None, cache_file=cache, boot=(), private=False)
+
+            async def fake_bootstrap():
+                return list(replies.keys())
+
+            async def fake_query(addr, q, args, timeout=mp_dht.TIMEOUT):
+                if q == "get_peers":
+                    d.good[addr] = 1.0
+                    return replies.get(addr)
+                return None
+
+            d.bootstrap = fake_bootstrap
+            d.query = fake_query
+            found = await d.lookup(ih, time_limit=5)
+            self.assertEqual(found, {good_peer})
+            self.assertTrue(os.path.isfile(cache))
+
+            # Also verify a node returning only unreachable values/nodes is not counted as giving useful data.
+            announced = []
+            d2 = mp_dht.Dht(lambda data, addr: None, boot=(), private=False)
+            junk = {
+                ("198.51.100.10", 6881): {
+                    b"id": bytes([ih[0] ^ 0x01]) + ih[1:],
+                    b"token": b"t1",
+                    b"values": 42,
+                    b"nodes": b"\x22" * 20 + mp_dht.compact("127.0.0.1", 6881),
+                },
+                ("198.51.100.11", 6881): {
+                    b"id": bytes(x ^ 0xFF for x in ih),
+                    b"token": b"t2",
+                    b"values": [mp_dht.compact(*good_peer)],
+                },
+            }
+
+            async def fake_boot2():
+                return list(junk.keys())
+
+            async def fake_query2(addr, q, args, timeout=mp_dht.TIMEOUT):
+                if q == "get_peers":
+                    return junk.get(addr)
+                if q == "announce_peer":
+                    announced.append(addr)
+                return {}
+
+            d2.bootstrap = fake_boot2
+            d2.query = fake_query2
+            found2 = await d2.lookup(ih, announce_port=36102, time_limit=5)
+            self.assertEqual(found2, {good_peer})
+            # The good node must be announced to before the junk node despite being further from ih.
+            self.assertEqual(announced[0], ("198.51.100.11", 6881))
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
     unittest.main()

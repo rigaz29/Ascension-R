@@ -251,13 +251,21 @@ class Dht:
                     if false_id(nid, info_hash):
                         false.add(a)
                         self.good.pop(a, None)
-                if r.get(b"values") or nodes_of(r.get(b"nodes")):
+                raw_values = r.get(b"values")
+                found_here = False
+                if isinstance(raw_values, list):
+                    for v in raw_values:
+                        if isinstance(v, bytes) and len(v) == 6:
+                            ip, port = uncompact(v)
+                            if reachable(ip, port, self.private):
+                                peers.add((ip, port))
+                                found_here = True
+                found_nodes = [(nid2, ip, port) for nid2, ip, port in nodes_of(r.get(b"nodes"))
+                               if reachable(ip, port, self.private)]
+                if found_here or found_nodes:
                     gave.add(a)
-                for v in r.get(b"values") or []:
-                    if isinstance(v, bytes) and len(v) == 6:
-                        peers.add(uncompact(v))
-                for nid2, ip, port in nodes_of(r.get(b"nodes")):
-                    if (ip, port) not in nodes and reachable(ip, port, self.private):
+                for nid2, ip, port in found_nodes:
+                    if (ip, port) not in nodes:
                         nodes[(ip, port)] = nid2
         if announce_port is not None:
             to = sorted((a for a in answered if isinstance(answered[a][1], bytes)),
