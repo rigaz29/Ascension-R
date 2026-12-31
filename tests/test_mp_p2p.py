@@ -719,6 +719,16 @@ class P2P(unittest.TestCase):
             n.on_fwded(good, {"src": "not-hex-node-id!", "m": {"t": "hello", "v": mp_p2p.PROTOCOL,
                                                                "id": "not-hex-node-id!", "name": "Bad"}})
             n.on_peers(good, {"list": [{"id": "zzzzzzzzzzzzzzzz", "addr": ["127.0.0.1", 55557]}]})
+            # Malformed peer IDs in punch messages must not enter punching or peers (via punch_tick fallback).
+            good.relays = True
+            for bad in ("", "short", "zzzzzzzzzzzzzzzz", "A" * 16, "a" * 15 + " ", None, 12345, ["bad"]):
+                n.on_punch(good, {"peer": bad, "name": "Bad", "addrs": [["127.0.0.1", 55559]]})
+            n.punch_tick(time.monotonic() + mp_p2p.PUNCH_FOR + 1.0)
+            bad_punching = set(n.punching)
+            valid_punch = "c" * 16
+            n.on_punch(good, {"peer": valid_punch, "name": "Good", "addrs": [["127.0.0.1", 55560]]})
+            valid_punched = valid_punch in n.punching
+            n.punching.pop(valid_punch, None)
             # Also verify a valid proposal with duplicate or invalid IDs is rejected.
             sent = []
             n.send_to = lambda peer_obj, /, **m: sent.append((peer_obj.id, m.get("t")))
@@ -746,11 +756,13 @@ class P2P(unittest.TestCase):
                     {"id": "bad-id", "name": "Bad", "p2p": 3660},
                 ],
             })
-            return set(n.peers), sent
+            return set(n.peers), sent, bad_punching, valid_punched
 
-        peers, sent = r.call(run_case)
+        peers, sent, bad_punching, valid_punched = r.call(run_case)
         self.assertEqual(peers, {"b" * 16, "0" * 16})
         self.assertEqual(sent, [("0" * 16, "reject"), ("0" * 16, "reject")])
+        self.assertEqual(bad_punching, set())
+        self.assertTrue(valid_punched)
 
     def test_the_signaling_port_when_udp_cannot_have_it(self):
         # The number the signaling server's TCP got, refused to UDP (Windows keeps ranges of ports by protocol): the

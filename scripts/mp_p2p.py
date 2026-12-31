@@ -1501,9 +1501,11 @@ class Node:
         self.send_to(p, t="punch", peer=q.id, name=q.name, addrs=where(q, p))
 
     def on_punch(self, p, m):
-        nid = m["peer"]
+        nid = id_of(m["peer"])
+        if nid is None or nid == self.id or p.via is not None:
+            return
         q = self.peers.get(nid)
-        if nid == self.id or (q is not None and q.via is None) or p.via is not None:
+        if q is not None and q.via is None:
             return
         addrs = []
         for a in (addr_of(x) for x in m["addrs"][:6]):
