@@ -31,15 +31,31 @@ Textures known to have two copies, drawn in 4 s:
 
 ## What the small ones cost to the eye
 
-The whole copies of 372 textures (139 MB as DDS) as a mod, switched on and off in one run with Kratos standing still, 1440p inside:
+Two runs with Kratos left standing where the first level starts, 4K inside, one with the whole versions in place of the small ones.
+Sharpness is the mean step between neighbouring pixels; at half size it leaves out what may be only coarse sampling.
 
-| | sharpness (mean step between pixels) |
-|---|---|
-| level's start, after 25 s | 8.10 -> 8.39, 8.13 -> 8.45, 8.16 -> 8.43 |
-| after the fight | 6.13 -> 6.45, 6.23 -> 6.55, 6.19 -> 6.50 |
+| after the level appears | sharpness, whole against small | at half size |
+|---|---|---|
+| 1.6 s | +75% | +47% |
+| 4.6 s | +73% | +45% |
+| 8 s | +71% | +44% |
+| 12 s | +13% | +5% |
+| 18 s | +4% | +2% |
+| 24 s | +1% | +1% |
 
-3 to 5%, hard to see: what is far gets crisper, what is near is whole already. The title picks well. The first seconds after a load
-should gain more, but the pictures there do not settle it: the scene moved between them. 4K was not tried.
+So it is the first ten seconds or so of a level that are blurred, and plainly: the floor, the carvings, the clothes. Later the title has
+loaded what is near, and picks well. (The first version of this note had 3 to 5% from a still scene after the fight. Those pictures
+had no levels below the first, so a part of that was coarse sampling.)
 
-Two ways, neither built: the backend given the whole copy from the player's own archives for each small one (no budget, no wait), or the
-constant at `0x9B1DC8` changed (bound by the budget, and by the pool that has run full before).
+## Full-size textures at once
+
+`graphics.whole_textures`, off by default. `scripts/texture_streams.py` lists, for each small version, its id, the whole one's and where
+both parts of the chain are (3,584 textures of 223 files, from the European disc). When the backend asks for a picture for a small
+version, the textures layer's threads read the blocks it is in from the disc's archives, check both parts by their ids and hand it over
+as the blocks it is, with its full chain (`port/whole_textures.cpp`). All 3,584 read back right, 3.8 ms each. The title's own memory and
+its loading are not touched: when it has the whole one itself, that is drawn.
+
+The first level at 1080p inside, one run each: 55.2 flips a second without, 57.8 with, so no loss beyond what two runs differ by, and
+320 MB more memory at the peak. The cavern after the Grotto was played with it too.
+
+Other releases: a texture whose place or bytes differ is left as the title has it. Only the European disc was here to try.

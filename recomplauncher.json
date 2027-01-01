@@ -425,6 +425,15 @@
       "defaults": { "graphics/anti_lag": "off" }
     },
     {
+      "id": "whole_textures", "label": "Full-size textures at once", "group": "Picture",
+      "help": "After a level starts the game shows most textures at a quarter of their size for up to half a minute. On, the full-size ones are read from your game's files right away: sharper from the start, most of all at 1440p and 4K. Takes more video memory.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/whole_textures": "off" } },
+        { "label": "On", "set": { "graphics/whole_textures": "on" } }
+      ],
+      "defaults": { "graphics/whole_textures": "off" }
+    },
+    {
       "id": "camera_shake", "label": "Camera shake", "group": "Picture",
       "help": "How much hits, blasts and heavy steps shake the camera in play, against the game's. Surroundings only leaves out the shakes of Kratos and his enemies. The in-engine cinematics keep the game's own.",
       "choices": [

@@ -58,6 +58,12 @@ class RecompLauncher(unittest.TestCase):
                     if not key.startswith("patches/"):
                         self.assertIn(value, self.opts[key][1], s["id"] + ": " + key)
 
+    def test_a_switch_says_so(self):
+        # SW has no names for its values: shown as a list, the launcher reads none and ends.
+        src = read("port", "launcher.cpp")
+        self.assertEqual(re.findall(r'"([^"]+)", 0, SW\b', src), [])
+        self.assertGreater(len(re.findall(r'", 1, SW\b', src)), 20)
+
     def test_no_setting_is_forgotten(self):
         there = {k for s in self.file["settings"] for c in s["choices"] for k in c.get("set", {})}
         self.assertEqual(set(self.opts) - there, OWN_LAUNCHER)

@@ -340,6 +340,10 @@ static Opt s_opt[] = {
       "Bloom, blur and depth of field drawn at the internal resolution, not at the game's 640x360 and smaller: "
       "smoother blurred backgrounds and glow at 1440p and 4K, the game's brightness kept. Only with an internal "
       "resolution above 720p. Takes effect at the next start." },
+    { T_GRAPHICS, "graphics", "whole_textures", "off", "Full-size textures at once", 1, SW,
+      "After a level starts the game shows most textures at a quarter of their size for up to half a minute, until it has "
+      "loaded the rest. On, the full-size ones are read from your game's files right away: sharper floors, walls and "
+      "clothes from the start, most of all at 1440p and 4K. Takes more video memory. Takes effect at the next start." },
     { T_GRAPHICS, "graphics", "fov", "1", "Field of view", 0, LIST(k_fov, k_fov_n), NULL,
       "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. "
       "The in-engine cinematics keep the game's own." },

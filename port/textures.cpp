@@ -5,6 +5,7 @@
 #include "textures.h"
 #include "button_icons.h"
 #include "mods.h"
+#include "whole_textures.h"
 
 #include <windows.h>
 #include <wincodec.h>
@@ -37,6 +38,7 @@ struct Pic {
     /* A copy's: the size of the copy the picture is for (another id of the same texture of the game's). A smaller copy
      * takes the picture as it is (GOWA_COPY_SCALED=1: scaled down by as much). 0 for a picture of its own. */
     uint32_t ref_w = 0, ref_h = 0;
+    int whole = -1;         /* no file: the game's own whole version of it (whole_textures.h) */
 };
 
 bool is_dds(const std::wstring& path)
@@ -98,6 +100,7 @@ struct State {
     int loaders = 0;
     bool icons = false;                /* the button icons of the device in use (button_icons.h) */
     IconPicture icon_over;             /* the last one made over the game's own */
+    int whole_bad = 0;                 /* whole versions the archives did not have */
     bool async = true;                 /* GOWA_PICTURE_ASYNC=0: read when asked, as before */
     /* The dump is written on a thread of its own, so the game does not wait for PNGs; the frame waits only when
      * more than k_dump_queue bytes are queued. */
@@ -689,6 +692,13 @@ struct Head {
 };
 bool read_head(const Pic& pic, uint32_t w, uint32_t h, Head* hd, std::string* why)
 {
+    if (pic.whole >= 0) {   /* known before it is read: two small versions of one whole one share it */
+        const WholeTex& t = whole_texture(pic.whole);
+        hd->pw = hd->nw = t.w;
+        hd->ph = hd->nh = t.h;
+        hd->key = texels_key(t.whole | 1u, t.w, t.h);
+        return true;
+    }
     hd->dds = is_dds(pic.path);
     if (!read_file(pic.path, &hd->bytes)) { *why = "cannot be read"; return false; }
     if (hd->dds) {
@@ -719,6 +729,11 @@ bool read_head(const Pic& pic, uint32_t w, uint32_t h, Head* hd, std::string* wh
  * level of about its size); RGBA8 texels shrunk for a smaller copy, and an AG normal map's chain marked plain. */
 bool decode_head(const Pic& pic, const Head& hd, Decoded* d, std::vector<uint8_t>* texels, std::string* why)
 {
+    if (pic.whole >= 0) {
+        d->w = hd.nw;
+        d->h = hd.nh;
+        return whole_texture_read(pic.whole, &d->form, &d->levels, texels, why);
+    }
     if (hd.dds) {
         DdsHead dh;
         if (!dds_head(hd.bytes.data(), hd.bytes.size(), &dh, why)) return false;
@@ -798,6 +813,10 @@ Decoded* keep_made(State& s, uint64_t key, const Decoded& d, std::vector<uint8_t
 void say_bad(State& s, uint64_t id, const Pic& pic, const std::string& why)
 {
     if (!s.bad.insert(id).second) return;
+    if (pic.whole >= 0) {   /* one line for all: on another release it is every one */
+        if (!s.whole_bad++) fprintf(stderr, "[tex] whole versions: %s: the game's own small one stays%c", why.c_str(), 10);
+        return;
+    }
     char u8[1200];
     WideCharToMultiByte(CP_UTF8, 0, pic.path.c_str(), -1, u8, sizeof u8, NULL, NULL);
     fprintf(stderr, "[tex] %s: %s: the game's own texture%c", u8, why.c_str(), 10);
@@ -975,7 +994,7 @@ uint64_t pictures_gpu_bytes(const std::unordered_map<uint64_t, Pic>& pics, int* 
     uint64_t total = 0;
     for (const auto& kv : pics) {
         const Pic& p = kv.second;
-        if (p.kind != 1 || !seen.insert(p.path).second) continue;
+        if (p.kind != 1 || p.whole >= 0 || !seen.insert(p.path).second) continue;
         HANDLE h = CreateFileW(p.path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
                                NULL);
         if (h == INVALID_HANDLE_VALUE) continue;
@@ -1008,16 +1027,17 @@ std::wstring gowa_textures_dump_folder(void)
     return settings_dir() + L"\\textures-dump";
 }
 
-int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
+int gowa_textures_start(const ModList& l, const std::wstring& dump_dir, const std::wstring& whole_from)
 {
     State& s = st();
-    int found = 0, copies = 0, aliased = 0, dds = 0;
+    int found = 0, copies = 0, aliased = 0, dds = 0, mods = 0, whole = 0;
     uint64_t gpu = 0;
     {
         std::lock_guard<std::mutex> lk(s.mu);
         s.pics.clear();
         s.bad.clear();
         s.ready.clear();
+        s.whole_bad = 0;
         if (const char* e = getenv("GOWA_PICTURE_ASYNC")) s.async = atoi(e) != 0;
         if (l.use)
             for (const ModInfo& m : l.mods) {
@@ -1042,11 +1062,22 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
             }
         copies = add_copies(&s.pics);
         gpu = pictures_gpu_bytes(s.pics, &dds);
+        mods = (int)s.pics.size();
+        if (!whole_from.empty()) {   /* after the mods' pictures, which stay */
+            whole_textures_from(whole_from);
+            whole_textures_each([&](int i, const WholeTex& t) {
+                Pic p;
+                p.kind = 1;
+                p.whole = i;
+                if (s.pics.emplace(t.part, p).second) whole++;
+            });
+        }
         s.dump = dump_dir;
         if (!s.dump.empty() && !CreateDirectoryW(s.dump.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
             s.dump.clear();
     }
-    rsx_tex_set_pictures_bytes(gpu);   /* the texture cache makes room for them (the backend's vp_tex_budget) */
+    /* the texture cache makes room for them (the backend's vp_tex_budget) */
+    rsx_tex_set_pictures_bytes(gpu + (whole ? whole_textures_bytes() : 0));
     s.icons = icons_start(rsx_tex_pictures_ready) != 0;
     if (s.pics.empty() && s.dump.empty() && !s.icons) {
         rsx_tex_set_hooks(NULL);
@@ -1061,7 +1092,8 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
     hk.size = s.pics.empty() && s.dump.empty() ? size_hook : NULL;
     hk.dump = s.dump.empty() ? NULL : dump_hook;
     rsx_tex_set_hooks(&hk);
-    if (s.pics.empty() && s.dump.empty()) return 0;   /* the icons alone, which say so themselves */
+    if (whole) printf("[tex] whole versions from the start: %d textures known by their small ones\n", whole);
+    if (!mods && s.dump.empty()) return 0;   /* the icons alone, which say so themselves */
     char u8[1200] = "";
     if (!s.dump.empty()) WideCharToMultiByte(CP_UTF8, 0, s.dump.c_str(), -1, u8, sizeof u8, NULL, NULL);
     char more[64] = "", room[96] = "";
@@ -1069,7 +1101,7 @@ int gowa_textures_start(const ModList& l, const std::wstring& dump_dir)
     if (gpu) snprintf(room, sizeof room, "; about %llu MB on the GPU%s", (unsigned long long)((gpu + (1u << 19)) >> 20),
                       dds ? "" : ", all PNG");
     printf("[tex] %d pictures of mods%s, for %d textures (%d of them other copies of the game's)%s%s%s\n", found, more,
-           (int)s.pics.size(), copies, room, u8[0] ? "; the dump: " : "", u8);
+           mods, copies, room, u8[0] ? "; the dump: " : "", u8);
     if (dds) printf("[tex] %d of the pictures are DDS: their own blocks and chain, uploaded as they are\n", dds);
-    return (int)s.pics.size();
+    return mods;
 }

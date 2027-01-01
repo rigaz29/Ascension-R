@@ -1853,9 +1853,17 @@ static void title_environment(int pack_mods)
             }
         }
         /* Their textures\ and the dump for those who make mods (textures.h). */
-        if (pack_mods)
+        if (pack_mods) {
+            wchar_t whole[1200] = L"";   /* the disc's archives, for the whole versions of small textures */
+            if (ps3_settings_bool("graphics", "whole_textures", "GOWA_WHOLE_TEXTURES", 0))
+                if (const char* vfs = getenv("PS3_VFS_ROOT"))
+                    if (*vfs && MultiByteToWideChar(CP_ACP, 0, vfs, -1, whole, 1100)) {
+                        wcscat(whole, L"\\PS3_GAME\\USRDIR");
+                        for (wchar_t* c = whole; *c; c++) if (*c == L'/') *c = L'\\';
+                    }
             gowa_textures_start(mods, ps3_settings_bool("mods", "dump_textures", "GOWA_DUMP_TEXTURES", 0)
-                                          ? gowa_textures_dump_folder() : std::wstring());
+                                          ? gowa_textures_dump_folder() : std::wstring(), whole);
+        }
         std::string dirs = mods_dirs(mods);
         if (const char* e = getenv("PS3_MODS_DIRS")) dirs = e;
         /* After them, an empty archive for each of the behind-the-scenes films' two that is missing or broken: the

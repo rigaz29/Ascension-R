@@ -59,7 +59,9 @@ int main(int argc, char** argv)
     mods_scan(&l, 1);
     wchar_t dump[1024] = L"";
     if (strcmp(argv[2], "-")) MultiByteToWideChar(CP_UTF8, 0, argv[2], -1, dump, 1024);
-    printf("textures %d\n", gowa_textures_start(l, dump));
+    wchar_t whole[1024] = L"";   /* WHOLE: the USRDIR for the whole versions */
+    GetEnvironmentVariableW(L"WHOLE", whole, 1024);
+    printf("textures %d\n", gowa_textures_start(l, dump, whole));
     const rsx_tex_hooks* hk = rsx_tex_get_hooks();
     if (!hk) { printf("hooks none\n"); return 0; }
     for (int a = 3; a < argc; a++) {
@@ -189,7 +191,8 @@ class Textures(unittest.TestCase):
         z = ROOT / "third_party" / "zlib"
         cmd = [clang, "/nologo", "/O1", "/EHsc", "/std:c++17", "-D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "port"),
                "/I" + str(ROOT), "/I" + str(PS3 / "include"), "/I" + str(PS3 / "libs" / "video"), src,
-               str(ROOT / "port" / "textures.cpp"), str(ROOT / "port" / "button_icons.cpp"), "/I" + str(PS3), str(ROOT / "port" / "mods.cpp"),
+               str(ROOT / "port" / "textures.cpp"), str(ROOT / "port" / "whole_textures.cpp"),
+               str(ROOT / "port" / "button_icons.cpp"), "/I" + str(PS3), str(ROOT / "port" / "mods.cpp"),
                str(PS3 / "runtime" / "settings" / "ps3_settings.c"), str(PS3 / "libs" / "video" / "rsx_tex_replace.c"),
                str(PS3 / "libs" / "video" / "rsx_texture_layout.c"),
                *[str(z / f) for f in ("adler32.c", "crc32.c", "inffast.c", "inflate.c", "inftrees.c", "zutil.c")],
@@ -237,6 +240,23 @@ class Textures(unittest.TestCase):
         self.assertEqual(out[6], "picture 1 4x4 0,0,255,255 100,100,100,200 0,0,255,255 100,100,100,200 0,0,0,0")
         # A file that is no picture: not taken, and not asked again.
         self.assertEqual(out[7:], ["picture 0 0x0", "has 00000000000000cc 0"])
+
+    def test_whole_versions(self):
+        # port/texture_streams.inc: small versions get the whole one from the archives under WHOLE, a mod's picture first.
+        rows = re.findall(r"\{ 0x([0-9a-f]{16})ULL, 0x[0-9a-f]{16}ULL,", (ROOT / "port" / "texture_streams.inc").read_text())
+        one, other = rows[0], rows[1]
+        png(os.path.join(self.mods, "A", "textures", one + ".png"), 4, 4, lambda x, y: (255, 0, 0, 255))
+        ask = ("has", one, "has", other, "picture", one, "64", "64", "0,0,0,0", "picture", other, "64", "64", "0,0,0,0",
+               "has", other)
+        os.environ["WHOLE"] = self.d   # no archives there: the game's own stays
+        try:
+            out = self.run_t("-", *ask)
+        finally:
+            del os.environ["WHOLE"]
+        self.assertEqual(out[1:3], ["has %s 1" % one, "has %s 1" % other])
+        self.assertIn("255,0,0,255", out[3])
+        self.assertEqual(out[4:], ["picture 0 0x0", "has %s 0" % other])
+        self.assertEqual(self.run_t("-", "has", other)[1], "has %s 0" % other)   # off: not asked for
 
     def test_a_picture_for_the_other_copies_of_its_texture(self):
         # port/texture_copies.inc: a texture with a whole copy and one of its level 2 (a quarter of each side).

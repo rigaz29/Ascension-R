@@ -26,8 +26,9 @@ struct ModList;
 
 /* The hooks, when a mod that is on has pictures, the button icons are not the game's own for good, or dump_dir is not
  * empty: the dump writes each texture the game
- * loads, once, as <id>_<w>x<h>_<format>.png there. The number of textures given a picture. */
-int gowa_textures_start(const ModList& l, const std::wstring& dump_dir);
+ * loads, once, as <id>_<w>x<h>_<format>.png there. whole_from, when not empty, is the USRDIR the whole versions of
+ * the textures the game draws small are read from (whole_textures.h). The number of textures given a mod's picture. */
+int gowa_textures_start(const ModList& l, const std::wstring& dump_dir, const std::wstring& whole_from = std::wstring());
 
 /* The dump's folder: textures-dump beside the settings file (GOWA_TEXTURE_DUMP names another). */
 std::wstring gowa_textures_dump_folder(void);

@@ -318,6 +318,7 @@ add_executable(${PROJECT_NAME}
     port/precompile_music.cpp
     port/mods.cpp
     port/textures.cpp
+    port/whole_textures.cpp
     port/button_icons.cpp
     port/edge_prop.c
     port/skel_prop.c

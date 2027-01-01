@@ -235,6 +235,13 @@ and out. It multiplies with Ultrawide. The notes have [the angle](notes/2026-11-
 
 ## Camera shake
 
+**Full-size textures at once** in the launcher's Graphics tab (`graphics.whole_textures = on`, off by default). A level's
+file holds most textures at a quarter of their width and height, and the game draws with those until it has loaded the
+rest one at a time. With this on, the full-size version is read from the game's own archives, on threads of its own, as
+soon as a small one is drawn, and goes to the GPU beside the game's memory. A mod's picture for a texture comes first. The
+table of where they are (`port/texture_streams.inc`, by `scripts/texture_streams.py`) is made from the European disc; what
+is read is checked by its id, so on another release a texture that differs stays as the game has it.
+
 **Camera shake** in the launcher's Graphics tab (`graphics.camera_shake`) is how much hits, blasts and heavy steps shake
 the camera in play:
 
