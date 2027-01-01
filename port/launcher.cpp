@@ -3081,11 +3081,14 @@ static void w_card(D2D1_RECT_F r, const wchar_t* title)
 
 /* One setting: its label and the line under it on the left, its control on the right. */
 /* The width of a row's control, and the height of its label and the line under it. */
+/* Its choices side by side: up to five, more leave its text a narrow column. */
+static bool seg_row(const Opt& o) { return o.seg && o.n <= 5; }
+
 static float ctl_w(const Opt& o)
 {
     if (o.check) return SW_W;
     if (o.text) return 300.0f;
-    if (!o.seg) return 300.0f;
+    if (!seg_row(o)) return 300.0f;
     const float w = o.n <= 2 ? 220.0f : (float)o.n * (o.n >= 5 ? 66.0f : 82.0f), need = seg_w(o);
     return need > w ? need : w;
 }
@@ -3169,7 +3172,7 @@ static float w_row(Opt& o, int oi, float x, float y, float w, int sw_id)
     const float cx = x + w - cw, cy = y + (rh - (o.check ? SW_H : SEG_H)) * 0.5f;
     if (o.check) w_switch(opt_on(o), cx, cy, sw_id);
     else if (o.text) w_textbox(o, oi, cx, cy, cw);
-    else if (o.seg) w_segmented(o, oi, cx, cy, cw);
+    else if (seg_row(o)) w_segmented(o, oi, cx, cy, cw);
     else w_dropdown(o, oi, cx, cy, cw);
     return rh;
 }
