@@ -64,7 +64,7 @@ static const Item k_items[] = {
     { M_GRAPHICS, "graphics", "cas" },          { M_GRAPHICS, "graphics", "antialiasing" },
     { M_GRAPHICS, "graphics", "anisotropy" },   { M_GRAPHICS, "graphics", "brightness" },
     { M_GRAPHICS, "graphics", "vibrance" },     { M_GRAPHICS, "graphics", "contrast" },
-    { M_GRAPHICS, "graphics", "deband" },
+    { M_GRAPHICS, "graphics", "vignette" },     { M_GRAPHICS, "graphics", "deband" },
     { M_DISPLAY, "display", "show_fps" },       { M_DISPLAY, "display", "frame_cap", 3 },
     { M_DISPLAY, "display", "hud_health" },     { M_DISPLAY, "display", "hud_rage" },
     { M_DISPLAY, "display", "hud_combo" },

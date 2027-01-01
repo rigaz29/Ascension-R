@@ -242,6 +242,9 @@ static const char* const k_cas_n[] = { "Off", "Low", "Medium", "High", "Max" };
 static const char* const k_sharp_s[] = { "Off", "Low", "Medium", "High", "Max" };
 static const char* const k_grade[] = { "off", "low", "medium", "high", "max" };       /* vibrance, contrast */
 static const char* const k_grade_n[] = { "Off", "Low", "Medium", "High", "Max" };
+/* graphics.vignette (ps3recomp's vig_draw). */
+static const char* const k_vig[] = { "off", "low", "medium", "high" };
+static const char* const k_vig_n[] = { "Off", "Low", "Medium", "High" };
 /* graphics.brightness, in percent: a gamma (ps3recomp's grade). */
 static const char* const k_bright[] = { "80", "85", "90", "95", "100", "105", "110", "115", "120", "125",
                                         "130", "140", "150" };
@@ -396,6 +399,9 @@ static Opt s_opt[] = {
       "On the whole picture, the game's HUD and menus too." },
     { T_GRAPHICS, "graphics", "contrast", "off", "Contrast", 0, LIST(k_grade, k_grade_n), k_grade_n,
       "Lit surfaces and highlights stand out more; deep shadows keep their detail, black and white kept." },
+    { T_GRAPHICS, "graphics", "vignette", "off", "Vignette", 0, LIST(k_vig, k_vig_n), k_vig_n,
+      "The corners of the screen darker than its middle, as in many films. Only on the 3D scenes: the HUD, the text "
+      "of menus and the films stay as they are." },
     { T_GRAPHICS, "graphics", "frame_generation", "off", "Frame generation", 0, LIST(k_fg, k_fg_n), k_fg_s,
       "Twice the frames on screen, with VSync on: the game is held at half the monitor's refresh rate (60 at 120 Hz), "
       "a frame is made between each two, about a frame later, and below 25 it stands aside. ANR FG (beta) keeps what "

@@ -205,6 +205,14 @@ costs about 1 ms of GPU time a frame (On) or 2 ms (High). Transparent things suc
 behind them, and it is off with an ultrawide picture. Off by default; the
 [note](notes/2026-11-25-ambient-occlusion.md) has how it works and what was measured.
 
+## Vignette
+
+**Vignette** in the launcher's Graphics tab and the in-game menu (`graphics.vignette` = off, low, medium, high) darkens
+the corners of the screen, as many films do. It goes on the finished scene before the HUD, so the health bar in the
+corner keeps its brightness, and only on frames with a 3D scene: logos, films and loading screens stay as they are. The
+middle of the screen is untouched; from 0.45 of the way to a corner the colour goes down to 70, 50 or 30% in it. A noise
+of half a step keeps the fall smooth in dark places. Off by default.
+
 ## Debanding and CAS sharpening
 
 **Debanding** in the launcher's Graphics tab (`graphics.deband`) smooths the steps in dark gradients, fog and skies

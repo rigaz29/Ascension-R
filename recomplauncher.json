@@ -404,6 +404,17 @@
       "defaults": { "graphics/contrast": "off" }
     },
     {
+      "id": "vignette", "label": "Vignette", "group": "Picture",
+      "help": "The corners of the screen darker than its middle, as in many films. The HUD, menus and films stay as they are.",
+      "choices": [
+        { "label": "Off", "set": { "graphics/vignette": "off" } },
+        { "label": "Low", "set": { "graphics/vignette": "low" } },
+        { "label": "Medium", "set": { "graphics/vignette": "medium" } },
+        { "label": "High", "set": { "graphics/vignette": "high" } }
+      ],
+      "defaults": { "graphics/vignette": "off" }
+    },
+    {
       "id": "frame_generation", "label": "Frame generation", "group": "Picture",
       "help": "Twice the frames on screen, with VSync on. The game runs at half the monitor's refresh, and it adds about a frame of delay. AMD FSR makes them, or ANR FG (beta), Apex Neural Rendering's, which Ascension-R's own launcher offers to download from Apex Compute's releases.",
       "choices": [
