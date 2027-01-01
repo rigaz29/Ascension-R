@@ -49,6 +49,8 @@
      "note": "func_0030B084: the matrices of the camera's sway [0x83A35C] and shake [0x83A360] are made, +0x70 of each, and about to be multiplied into its place (graphics.camera_shake, issue #124)"},
     {"addr": "0x003B7790", "fn": "gowa_shake_from",
      "note": "func_003B7718, an animation's event starts a camera effect (from func_00148264): r4 the effect, +4 its kind, f1 its weight, r30 the caller's, +0x10 the creature whose animation it is (graphics.camera_shake, issue #124)"},
+    {"addr": "0x002AACD8", "fn": "gowa_cloth_steps",
+     "note": "a cloth's simulation job is made: f1 the number of steps its frame is cut into, [r31+0x4534], about to be written for the job (graphics.cloth)"},
     {"addr": "0x0036C014", "fn": "gowa_ray_seen",
      "note": "func_0036BA40, the light shafts (fxGodRays): r3 the count of its source's occlusion report of two frames ago, about to go to +0x10 of the shaft, how bright it is; r18 the light, r21 the view (issue #99)"},
     {"addr": "0x0036C7F8", "fn": "gowa_ray_seen",

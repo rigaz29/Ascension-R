@@ -23,14 +23,14 @@
  * 20: gowa_level_unload (port/level_unload.cpp). 21: gowa_boot_screens (port/boot_screens.cpp). 22: memset (#117).
  * 23: gowa_vram_loader, gowa_vram_hole and gowa_vram_pack, the VRAM pool packed when it runs short (port/vram_guard.cpp).
  * 24: gowa_mp_unlock_items (port/online.cpp). 25: gowa_camera_shake and gowa_shake_from (port/camera_shake.cpp).
- * 26: gowa_hud_show and gowa_hud_text (port/hud.cpp). */
-#define GAME_MODULE_ABI 26
+ * 26: gowa_hud_show and gowa_hud_text (port/hud.cpp). 27: gowa_cloth_steps (port/cloth.cpp). */
+#define GAME_MODULE_ABI 27
 
 /* The program's functions. In the DLL each is one jump through the table. */
 #define GAME_MODULE_FUNCS(X)                                                                                                  \
     X(gowa_cheat_damage) X(gowa_cheat_hit) X(gowa_cheat_jump) X(gowa_cheat_magic) X(gowa_cheat_orb_gain) X(gowa_cheat_orbs)   \
     X(gowa_cheat_rage) X(gowa_cheat_unlock)                                                                                   \
-    X(gowa_camera_shake) X(gowa_shake_from) X(gowa_hud_show) X(gowa_hud_text) X(gowa_photo_place) X(gowa_photo_step) X(gowa_poll_wait) X(gowa_ray_seen) X(gowa_wide_aspect) X(gowa_wide_fov) X(gowa_wide_framing) \
+    X(gowa_camera_shake) X(gowa_cloth_steps) X(gowa_shake_from) X(gowa_hud_show) X(gowa_hud_text) X(gowa_photo_place) X(gowa_photo_step) X(gowa_poll_wait) X(gowa_ray_seen) X(gowa_wide_aspect) X(gowa_wide_fov) X(gowa_wide_framing) \
     X(lv2_syscall) X(ppu_stdcx64) X(ppu_stwcx32) X(ppu_timebase_now) X(ps3_hle_call) X(ps3_indirect_call)                     \
     X(rsx_d3d12_kept_publish) X(rsx_d3d12_register_vertex_ring) X(rsx_d3d12_vertex_pass_publish) X(rsx_d3d12_vertex_pass_set) \
     X(spu_begin_image) X(spu_drain_call) X(spu_halt) X(spu_ijmp_shadow) X(spu_img_restore) X(spu_indirect_branch)             \

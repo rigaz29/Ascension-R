@@ -255,6 +255,22 @@ the camera in play:
 The pad's vibration, the slow drift of the game's hand-held camera and the in-engine cinematics stay as they are. It
 changes at once from the menu over the game. The [note](notes/2026-12-30-camera-shake.md) has how it works.
 
+## Cloth simulation
+
+**Cloth simulation** in the launcher's Graphics tab (`graphics.cloth`) is how finely the movement of clothes is worked
+out. The game does it on the processor, in two to five steps a frame:
+
+| | |
+|---|---|
+| The game's (`full`) | as on the console; the default |
+| Light (`light`) | two steps a frame at most |
+| Lightest (`lightest`) | one |
+
+It gives a higher frame rate where the processor is the limit, most of all with several characters in view: on an
+i5-12400F +13% with Light and +21% with Lightest in an arena with four enemies, 0-4% and 8-9% in the first level's
+fight. Light looks the same; with Lightest clothes hang a little looser, most of all at 30 fps. It changes at once from
+the menu over the game. The [note](notes/2027-01-01-cloth.md) has how it was found.
+
 ## Parts of the HUD
 
 Three settings on the launcher's Display tab leave parts of the game's HUD out:

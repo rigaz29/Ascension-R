@@ -59,7 +59,7 @@ static const Item k_items[] = {
     { M_CHEATS, "cheats", "orbs_gain" },        { M_CHEATS, "cheats", "max_orbs" },
     { M_CHEATS, "cheats", "beyond_titan" },
     { M_GRAPHICS, "graphics", "fov" },          { M_GRAPHICS, "graphics", "photo_camera" },
-    { M_GRAPHICS, "graphics", "camera_shake" },
+    { M_GRAPHICS, "graphics", "camera_shake" }, { M_GRAPHICS, "graphics", "cloth" },
     { M_GRAPHICS, "graphics", "scaling", 3 },   { M_GRAPHICS, "graphics", "sharpening" },
     { M_GRAPHICS, "graphics", "cas" },          { M_GRAPHICS, "graphics", "antialiasing" },
     { M_GRAPHICS, "graphics", "anisotropy" },   { M_GRAPHICS, "graphics", "brightness" },
@@ -111,7 +111,8 @@ static int available(const Item& it)
     if (!strcmp(it.section, "online")) return s_chat;
     if (!strcmp(it.section, "display") && !strcmp(it.key, "frame_cap"))
         return !gowa_title_patch_on("unlock_fps") && !rsx_d3d12_backend_generating();
-    if (!strcmp(it.key, "fov") || !strcmp(it.key, "photo_camera") || !strcmp(it.key, "camera_shake")) return 1;
+    if (!strcmp(it.key, "fov") || !strcmp(it.key, "photo_camera") || !strcmp(it.key, "camera_shake") ||
+        !strcmp(it.key, "cloth")) return 1;
     if (!strncmp(it.key, "hud_", 4)) return 1;
     if (!strcmp(it.section, "graphics") || !strcmp(it.section, "display")) return rsx_d3d12_backend_live(it.section, it.key);
     return 1;
@@ -152,6 +153,7 @@ static void apply(const Item& it)
     else if (!strcmp(it.key, "fov")) gowa_fov_changed();
     else if (!strcmp(it.key, "photo_camera")) gowa_photo_changed();
     else if (!strcmp(it.key, "camera_shake")) gowa_shake_changed();
+    else if (!strcmp(it.key, "cloth")) gowa_cloth_changed();
     else if (!strncmp(it.key, "hud_", 4)) gowa_hud_changed();
     else if (!strcmp(it.key, "frame_cap")) gowa_frame_cap_changed();
     else if (strcmp(it.section, "trophies") && strcmp(it.section, "online")) rsx_d3d12_backend_settings_changed();
@@ -1085,6 +1087,7 @@ extern "C" void gowa_menu_start(void)
 {
     gowa_photo_start();
     gowa_shake_start();
+    gowa_cloth_start();
     gowa_hud_start();
     s_enabled = ps3_settings_bool("system", "game_menu", "GOWA_GAME_MENU", 1);
     const char* by = ps3_settings_str("system", "menu_buttons", "GOWA_MENU_BUTTONS", "l3");

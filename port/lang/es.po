@@ -118,7 +118,7 @@ msgstr "Completa: hasta dos segundos"
 msgid "Short"
 msgstr "Corta"
 
-#: launcher.cpp:172 launcher.cpp:4112
+#: launcher.cpp:172 launcher.cpp:4118
 msgid "Full"
 msgstr "Completa"
 
@@ -138,7 +138,7 @@ msgstr "Vertex"
 msgid "All"
 msgstr "Todos"
 
-#: launcher.cpp:178 launcher.cpp:282
+#: launcher.cpp:178 launcher.cpp:284
 msgid "Windows language"
 msgstr "Idioma de Windows"
 
@@ -198,7 +198,7 @@ msgstr "144 fps"
 msgid "Unlocked"
 msgstr "Ilimitado"
 
-#: launcher.cpp:189 launcher.cpp:190 launcher.cpp:3659
+#: launcher.cpp:189 launcher.cpp:190 launcher.cpp:3665
 msgid "Bilinear"
 msgstr "Bilineal"
 
@@ -210,7 +210,7 @@ msgstr "Bilineal nítido"
 msgid "AMD FSR 1"
 msgstr "AMD FSR 1"
 
-#: launcher.cpp:189 launcher.cpp:228 launcher.cpp:229
+#: launcher.cpp:189 launcher.cpp:230 launcher.cpp:231
 msgid "AMD FSR"
 msgstr "AMD FSR"
 
@@ -254,7 +254,7 @@ msgstr "720p, como la dibuja el juego"
 msgid "The window's size"
 msgstr "El tamaño de la ventana"
 
-#: launcher.cpp:203 launcher.cpp:296
+#: launcher.cpp:203 launcher.cpp:298
 msgid "Window"
 msgstr "Ventana"
 
@@ -294,3338 +294,3354 @@ msgstr "Pequeño"
 msgid "Large"
 msgstr "Grande"
 
-#: launcher.cpp:217
-msgid "Surroundings only"
-msgstr "Solo el entorno"
-
-#: launcher.cpp:219 launcher.cpp:246
+#: launcher.cpp:217 launcher.cpp:221 launcher.cpp:248
 msgid "The game's"
 msgstr "El del juego"
 
-#: launcher.cpp:222 launcher.cpp:223 launcher.cpp:232 game_menu.cpp:705
+#: launcher.cpp:217
+msgid "Light"
+msgstr "Ligera"
+
+#: launcher.cpp:217
+msgid "Lightest"
+msgstr "Mínima"
+
+#: launcher.cpp:219
+msgid "Surroundings only"
+msgstr "Solo el entorno"
+
+#: launcher.cpp:224 launcher.cpp:225 launcher.cpp:234 game_menu.cpp:707
 msgid "On"
 msgstr "Sí"
 
-#: launcher.cpp:222
+#: launcher.cpp:224
 msgid "High quality"
 msgstr "Alta calidad"
 
-#: launcher.cpp:223 launcher.cpp:239 launcher.cpp:240 launcher.cpp:242
+#: launcher.cpp:225 launcher.cpp:241 launcher.cpp:242 launcher.cpp:244
 msgid "High"
 msgstr "Alto"
 
-#: launcher.cpp:228 launcher.cpp:6903
+#: launcher.cpp:230 launcher.cpp:6909
 msgid "ANR FG (beta)"
 msgstr "ANR FG (beta)"
 
-#: launcher.cpp:229
+#: launcher.cpp:231
 msgid "ANR (beta)"
 msgstr "ANR (beta)"
 
-#: launcher.cpp:232
+#: launcher.cpp:234
 msgid "On + Boost"
 msgstr "Sí + Boost"
 
-#: launcher.cpp:234
+#: launcher.cpp:236
 msgid "SMAA 1x"
 msgstr "SMAA 1x"
 
-#: launcher.cpp:237 launcher.cpp:239 launcher.cpp:240 launcher.cpp:242
+#: launcher.cpp:239 launcher.cpp:241 launcher.cpp:242 launcher.cpp:244
 msgid "Low"
 msgstr "Bajo"
 
-#: launcher.cpp:237 launcher.cpp:239 launcher.cpp:240 launcher.cpp:242
+#: launcher.cpp:239 launcher.cpp:241 launcher.cpp:242 launcher.cpp:244
 msgid "Medium"
 msgstr "Medio"
 
-#: launcher.cpp:237
+#: launcher.cpp:239
 msgid "High (AMD's)"
 msgstr "Alto (el de AMD)"
 
-#: launcher.cpp:237 launcher.cpp:239 launcher.cpp:240 launcher.cpp:242
+#: launcher.cpp:239 launcher.cpp:241 launcher.cpp:242 launcher.cpp:244
 msgid "Max"
 msgstr "Máximo"
 
-#: launcher.cpp:249 launcher.cpp:251 launcher.cpp:253 launcher.cpp:276
+#: launcher.cpp:251 launcher.cpp:253 launcher.cpp:255 launcher.cpp:278
 msgid "Normal"
 msgstr "Normal"
 
-#: launcher.cpp:249
+#: launcher.cpp:251
 msgid "Half"
 msgstr "Mitad"
 
-#: launcher.cpp:249
+#: launcher.cpp:251
 msgid "Quarter"
 msgstr "Un cuarto"
 
-#: launcher.cpp:249 launcher.cpp:271
+#: launcher.cpp:251 launcher.cpp:273
 msgid "None"
 msgstr "Ninguno"
 
-#: launcher.cpp:251
+#: launcher.cpp:253
 msgid "One hit"
 msgstr "Un golpe"
 
-#: launcher.cpp:255
+#: launcher.cpp:257
 msgid "Level 1"
 msgstr "Nivel 1"
 
-#: launcher.cpp:255
+#: launcher.cpp:257
 msgid "Level 2"
 msgstr "Nivel 2"
 
-#: launcher.cpp:255
+#: launcher.cpp:257
 msgid "Level 3"
 msgstr "Nivel 3"
 
-#: launcher.cpp:257
+#: launcher.cpp:259
 msgid "Controller and keyboard"
 msgstr "Mando y teclado"
 
-#: launcher.cpp:257
+#: launcher.cpp:259
 msgid "Controller only"
 msgstr "Solo mando"
 
-#: launcher.cpp:257
+#: launcher.cpp:259
 msgid "Keyboard only"
 msgstr "Solo teclado"
 
-#: launcher.cpp:258
+#: launcher.cpp:260
 msgid "Controller"
 msgstr "Mando"
 
-#: launcher.cpp:258 launcher.cpp:267 launcher.cpp:268
+#: launcher.cpp:260 launcher.cpp:269 launcher.cpp:270
 msgid "Keyboard"
 msgstr "Teclado"
 
-#: launcher.cpp:260
+#: launcher.cpp:262
 msgid "XInput, else SDL3"
 msgstr "XInput; si no, SDL3"
 
-#: launcher.cpp:260
+#: launcher.cpp:262
 msgid "XInput only"
 msgstr "Solo XInput"
 
-#: launcher.cpp:260
+#: launcher.cpp:262
 msgid "SDL3 for every controller"
 msgstr "SDL3 para todos los mandos"
 
-#: launcher.cpp:261
+#: launcher.cpp:263
 msgid "XInput"
 msgstr "XInput"
 
-#: launcher.cpp:263
+#: launcher.cpp:265
 msgid "24% (XInput's)"
 msgstr "24% (el de XInput)"
 
-#: launcher.cpp:265 launcher.cpp:622
+#: launcher.cpp:267 launcher.cpp:628
 msgid "Cross"
 msgstr "Cruz"
 
-#: launcher.cpp:265 launcher.cpp:623
+#: launcher.cpp:267 launcher.cpp:629
 msgid "Circle"
 msgstr "Círculo"
 
-#: launcher.cpp:267
+#: launcher.cpp:269
 msgid "By what is in use"
 msgstr "Según lo que uses"
 
-#: launcher.cpp:267 launcher.cpp:268
+#: launcher.cpp:269 launcher.cpp:270
 msgid "PlayStation"
 msgstr "PlayStation"
 
-#: launcher.cpp:267 launcher.cpp:268
+#: launcher.cpp:269 launcher.cpp:270
 msgid "Xbox"
 msgstr "Xbox"
 
-#: launcher.cpp:267 launcher.cpp:268
+#: launcher.cpp:269 launcher.cpp:270
 msgid "Nintendo"
 msgstr "Nintendo"
 
-#: launcher.cpp:270
+#: launcher.cpp:272
 msgid "L3 held"
 msgstr "L3 mantenido"
 
-#: launcher.cpp:270 launcher.cpp:271
+#: launcher.cpp:272 launcher.cpp:273
 msgid "L3 + Select"
 msgstr "L3 + Select"
 
-#: launcher.cpp:270
+#: launcher.cpp:272
 msgid "None, only F1"
 msgstr "Ninguno, solo F1"
 
-#: launcher.cpp:273
+#: launcher.cpp:275
 msgid "Keep 3"
 msgstr "Conservar 3"
 
-#: launcher.cpp:273
+#: launcher.cpp:275
 msgid "Keep 5"
 msgstr "Conservar 5"
 
-#: launcher.cpp:273
+#: launcher.cpp:275
 msgid "Keep 10"
 msgstr "Conservar 10"
 
-#: launcher.cpp:278
+#: launcher.cpp:280
 msgid "As Windows has the output device"
 msgstr "Según el dispositivo de salida de Windows"
 
-#: launcher.cpp:278 launcher.cpp:279
+#: launcher.cpp:280 launcher.cpp:281
 msgid "Stereo"
 msgstr "Estéreo"
 
-#: launcher.cpp:282
+#: launcher.cpp:284
 msgid "English (US)"
 msgstr "Inglés (EE. UU.)"
 
-#: launcher.cpp:282
+#: launcher.cpp:284
 msgid "English (UK)"
 msgstr "Inglés (Reino Unido)"
 
-#: launcher.cpp:282
+#: launcher.cpp:284
 msgid "French"
 msgstr "Francés"
 
-#: launcher.cpp:282
+#: launcher.cpp:284
 msgid "Spanish"
 msgstr "Español"
 
-#: launcher.cpp:283
+#: launcher.cpp:285
 msgid "German"
 msgstr "Alemán"
 
-#: launcher.cpp:283
+#: launcher.cpp:285
 msgid "Italian"
 msgstr "Italiano"
 
-#: launcher.cpp:283
+#: launcher.cpp:285
 msgid "Dutch"
 msgstr "Neerlandés"
 
-#: launcher.cpp:283
+#: launcher.cpp:285
 msgid "Portuguese"
 msgstr "Portugués"
 
-#: launcher.cpp:283
+#: launcher.cpp:285
 msgid "Portuguese (Brazil)"
 msgstr "Portugués (Brasil)"
 
-#: launcher.cpp:284
+#: launcher.cpp:286
 msgid "Russian"
 msgstr "Ruso"
 
-#: launcher.cpp:284
+#: launcher.cpp:286
 msgid "Japanese"
 msgstr "Japonés"
 
-#: launcher.cpp:284
+#: launcher.cpp:286
 msgid "Korean"
 msgstr "Coreano"
 
-#: launcher.cpp:284
+#: launcher.cpp:286
 msgid "Chinese (traditional)"
 msgstr "Chino (tradicional)"
 
-#: launcher.cpp:285
+#: launcher.cpp:287
 msgid "Chinese (simplified)"
 msgstr "Chino (simplificado)"
 
-#: launcher.cpp:285
+#: launcher.cpp:287
 msgid "Finnish"
 msgstr "Finés"
 
-#: launcher.cpp:285
+#: launcher.cpp:287
 msgid "Swedish"
 msgstr "Sueco"
 
-#: launcher.cpp:285
+#: launcher.cpp:287
 msgid "Danish"
 msgstr "Danés"
 
-#: launcher.cpp:285
+#: launcher.cpp:287
 msgid "Norwegian"
 msgstr "Noruego"
 
-#: launcher.cpp:286
+#: launcher.cpp:288
 msgid "Polish"
 msgstr "Polaco"
 
-#: launcher.cpp:286
+#: launcher.cpp:288
 msgid "Turkish"
 msgstr "Turco"
 
-#: launcher.cpp:286
+#: launcher.cpp:288
 msgid "The one a mod adds"
 msgstr "El que añade un mod"
 
-#: launcher.cpp:290
+#: launcher.cpp:292
 msgid "Auto: find players"
 msgstr "Auto: buscar jugadores"
 
-#: launcher.cpp:290
+#: launcher.cpp:292
 msgid "Host: this PC"
 msgstr "Anfitrión: este PC"
 
-#: launcher.cpp:290
+#: launcher.cpp:292
 msgid "Join a host"
 msgstr "Unirse a anfitrión"
 
-#: launcher.cpp:291
+#: launcher.cpp:293
 msgid "Host"
 msgstr "Anfitrión"
 
-#: launcher.cpp:291
+#: launcher.cpp:293
 msgid "Join"
 msgstr "Unirse"
 
-#: launcher.cpp:297
+#: launcher.cpp:299
 msgid "Borderless covers the whole screen."
 msgstr "Sin bordes ocupa toda la pantalla."
 
-#: launcher.cpp:298
+#: launcher.cpp:300
 msgid "Window size"
 msgstr "Tamaño de ventana"
 
-#: launcher.cpp:299
+#: launcher.cpp:301
 msgid "In windowed mode. The game draws 720p; the picture is scaled to the window."
 msgstr "En modo ventana. El juego dibuja a 720p; la imagen se escala a la ventana."
 
 #. text
-#: launcher.cpp:300 launcher.cpp:3708
+#: launcher.cpp:302 launcher.cpp:3714
 msgid "VSync"
 msgstr "VSync"
 
-#: launcher.cpp:301
+#: launcher.cpp:303
 msgid "Wait for the display's refresh: no tearing."
 msgstr "Espera al refresco de la pantalla: sin tearing."
 
-#: launcher.cpp:302
+#: launcher.cpp:304
 msgid "Frame rate cap"
 msgstr "Límite de FPS"
 
-#: launcher.cpp:303
+#: launcher.cpp:305
 msgid "20 and 30: an even pace instead of the highest rate the PC reaches. 120, 144 and Unlocked (experimental): the game runs past its 60 at its own speed, as far as the PC and, with VSync, the monitor take it; frame generation is off with them, and the game goes back to 60 once it goes online for multiplayer. With frame generation, off follows the monitor."
 msgstr "20 y 30: un ritmo constante en lugar de la tasa más alta que alcance el PC. 120, 144 e Ilimitado (experimental): el juego pasa de sus 60 a su propia velocidad, hasta donde lo permitan el PC y, con VSync, el monitor; la generación de fotogramas se desactiva con ellos, y el juego vuelve a 60 en cuanto se conecta para el multijugador. Con generación de fotogramas, en No el ritmo lo marca el monitor."
 
-#: launcher.cpp:307
+#: launcher.cpp:309
 msgid "Frame rate display"
 msgstr "Indicador de FPS"
 
-#: launcher.cpp:308
+#: launcher.cpp:310
 msgid "On screen shows FPS, frame time, the CPU's, GPU's, PPU's, SPU's and RSX's load and a graph of the last frames' times, in the top right corner."
 msgstr "En pantalla muestra los FPS, el tiempo de fotograma, la carga de CPU, GPU, PPU, SPU y RSX y una gráfica de los tiempos de los últimos fotogramas, en la esquina superior derecha."
 
-#: launcher.cpp:310
+#: launcher.cpp:312
 msgid "Ultrawide"
 msgstr "Ultrapanorámico"
 
-#: launcher.cpp:311
+#: launcher.cpp:313
 msgid "Draws the game to the full width of a wider screen. The HUD, menus and movies stay 16:9. Takes effect at the next start."
 msgstr "Dibuja el juego a todo el ancho de una pantalla más ancha. El HUD, los menús y los videos se quedan en 16:9. Se aplica en el próximo inicio."
 
-#: launcher.cpp:312
+#: launcher.cpp:314
 msgid "HUD: health, magic, orbs"
 msgstr "HUD: salud, magia, orbes"
 
-#: launcher.cpp:313
+#: launcher.cpp:315
 msgid "The bars and the count of red orbs in the top left corner. Hidden, they are never on screen in play: health and magic still run out, unless a cheat keeps them full."
 msgstr "Las barras y el número de orbes rojos de la esquina superior izquierda. Si se ocultan, no aparecen nunca al jugar: la salud y la magia se siguen agotando, salvo que un truco las mantenga llenas."
 
-#: launcher.cpp:315
+#: launcher.cpp:317
 msgid "HUD: rage meter"
 msgstr "HUD: medidor de ira"
 
-#: launcher.cpp:316
+#: launcher.cpp:318
 msgid "The meter in the bottom right corner, with its flames. Off, rage still fills and works as before: useful with the Infinite rage cheat, which keeps it burning."
 msgstr "El medidor de la esquina inferior derecha, con sus llamas. Desactivado, la ira se sigue llenando y funciona igual: útil con el truco «Ira infinita», que lo mantiene ardiendo."
 
-#: launcher.cpp:318
+#: launcher.cpp:320
 msgid "HUD: hit counter"
 msgstr "HUD: contador de golpes"
 
-#: launcher.cpp:319
+#: launcher.cpp:321
 msgid "The number of hits in a row, on the right, and the words that come with it."
 msgstr "El número de golpes seguidos, a la derecha, y las palabras que lo acompañan."
 
-#: launcher.cpp:320
+#: launcher.cpp:322
 msgid "Shader build indicator"
 msgstr "Indicador de compilación de shaders"
 
-#: launcher.cpp:321
+#: launcher.cpp:323
 msgid "A spinner in the bottom left corner while the game's new shaders are built, as RPCS3 shows."
 msgstr "Un icono giratorio en la esquina inferior izquierda mientras se compilan los shaders nuevos del juego, como el que muestra RPCS3."
 
-#: launcher.cpp:323
+#: launcher.cpp:325
 msgid "HDR10 on a display Windows has HDR on for (Settings, System, Display, Use HDR): the game's picture with its highlights raised toward the peak below, the rest at paper white. Not with frame generation. Takes effect at the next start."
 msgstr "HDR10 en una pantalla con el HDR activado en Windows (Configuración, Sistema, Pantalla, Usar HDR): la imagen del juego con sus luces intensas elevadas hacia el brillo máximo de abajo, y el resto al blanco de papel. No funciona con generación de fotogramas. Se aplica en el próximo inicio."
 
-#: launcher.cpp:326
+#: launcher.cpp:328
 msgid "HDR peak brightness"
 msgstr "Brillo máximo HDR"
 
-#: launcher.cpp:327
+#: launcher.cpp:329
 msgid "How bright the brightest highlights get: fire, the sky, lightning. Auto takes what the display reports."
 msgstr "Cuánto brillan las luces más intensas: el fuego, el cielo, los rayos. Auto usa lo que indica la pantalla."
 
-#: launcher.cpp:328
+#: launcher.cpp:330
 msgid "HDR paper white"
 msgstr "Blanco de papel HDR"
 
-#: launcher.cpp:329
+#: launcher.cpp:331
 msgid "How bright white is in the rest of the picture and the HUD. Auto takes Windows' SDR content brightness. Raise it in a bright room."
 msgstr "Cuánto brilla el blanco en el resto de la imagen y en el HUD. Auto usa el brillo del contenido SDR de Windows. Súbelo en una habitación luminosa."
 
-#: launcher.cpp:331
+#: launcher.cpp:333
 msgid "Window style"
 msgstr "Estilo de ventana"
 
-#: launcher.cpp:332
+#: launcher.cpp:334
 msgid "How this window looks: Clean, smooth at every Windows scale, or Retro, a pixel font and 8-bit bevels. The game is not changed."
 msgstr "El aspecto de esta ventana: Limpio, suave en cualquier escala de Windows, o Retro, con fuente pixelada y biseles de 8 bits. El juego no cambia."
 
-#: launcher.cpp:334
+#: launcher.cpp:336
 msgid "Retro effects"
 msgstr "Efectos retro"
 
-#: launcher.cpp:335
+#: launcher.cpp:337
 msgid "Scanlines and a neon glow in this window, with the Retro window style. The game is not changed."
 msgstr "Scanlines y un brillo de neón en esta ventana, con el estilo de ventana Retro. El juego no cambia."
 
-#: launcher.cpp:336
+#: launcher.cpp:338
 msgid "Graphics card"
 msgstr "Tarjeta gráfica"
 
-#: launcher.cpp:337
+#: launcher.cpp:339
 msgid "Internal resolution"
 msgstr "Resolución interna"
 
-#: launcher.cpp:338
+#: launcher.cpp:340
 msgid "What the scene is drawn at. Shadow resolution and Effects resolution below say how large shadows, bloom and blur are drawn. AMD FSR and frame generation go no higher than the window."
 msgstr "A qué resolución se dibuja la escena. Resolución de sombras y Resolución de efectos, más abajo, indican a qué tamaño se dibujan las sombras, el bloom y el desenfoque. AMD FSR y la generación de fotogramas no pasan del tamaño de la ventana."
 
-#: launcher.cpp:340
+#: launcher.cpp:342
 msgid "Shadow resolution"
 msgstr "Resolución de sombras"
 
-#: launcher.cpp:341
+#: launcher.cpp:343
 msgid "Shadow maps drawn larger: finer shadow edges and less stair-stepping, most of all at a high internal resolution; where the game's shadows are soft the change is small. 4x takes about 120 MB more video memory. Takes effect at the next start."
 msgstr "Mapas de sombras dibujados más grandes: bordes de sombra más finos y menos dientes de sierra, sobre todo con una resolución interna alta; donde las sombras del juego son suaves, el cambio es pequeño. 4x ocupa unos 120 MB más de memoria gráfica. Se aplica en el próximo inicio."
 
-#: launcher.cpp:344
+#: launcher.cpp:346
 msgid "Effects resolution"
 msgstr "Resolución de efectos"
 
-#: launcher.cpp:345
+#: launcher.cpp:347
 msgid "Bloom, blur and depth of field drawn at the internal resolution, not at the game's 640x360 and smaller: smoother blurred backgrounds and glow at 1440p and 4K, the game's brightness kept. Only with an internal resolution above 720p. Takes effect at the next start."
 msgstr "Bloom, desenfoque y profundidad de campo dibujados a la resolución interna, no a los 640x360 o menos del juego: fondos desenfocados y resplandores más suaves a 1440p y 4K, con el brillo del juego intacto. Solo con una resolución interna superior a 720p. Se aplica en el próximo inicio."
 
-#: launcher.cpp:348
+#: launcher.cpp:350
 msgid "Full-size textures at once"
 msgstr "Texturas completas de inmediato"
 
-#: launcher.cpp:349
+#: launcher.cpp:351
 msgid "After a level starts the game shows most textures at a quarter of their size for up to half a minute, until it has loaded the rest. On, the full-size ones are read from your game's files right away: sharper floors, walls and clothes from the start, most of all at 1440p and 4K. Takes more video memory. Takes effect at the next start."
 msgstr "Al empezar un nivel, el juego muestra la mayoría de las texturas a un cuarto de su tamaño durante hasta medio minuto, hasta que carga el resto. Activado, las de tamaño completo se leen enseguida de los archivos de tu juego: suelos, paredes y ropa más nítidos desde el principio, sobre todo a 1440p y 4K. Usa más memoria de vídeo. Se aplica en el próximo inicio."
 
-#: launcher.cpp:352
+#: launcher.cpp:354
+msgid "Cloth simulation"
+msgstr "Simulación de telas"
+
+#: launcher.cpp:355
+msgid "How finely the movement of clothes is worked out. The game does it on the processor in up to five steps a frame; Light takes two at most, Lightest one. A higher frame rate where the processor is the limit, most of all with several characters in view. Light looks the same; with Lightest clothes hang a little looser."
+msgstr "Con qué detalle se calcula el movimiento de la ropa. El juego lo hace en el procesador, con hasta cinco pasos por fotograma; Ligera usa dos como máximo y Mínima, uno. Más fotogramas por segundo cuando el límite es el procesador, sobre todo con varios personajes a la vista. Ligera se ve igual; con Mínima la ropa cuelga algo más suelta."
+
+#: launcher.cpp:358
 msgid "Field of view"
 msgstr "Campo de visión"
 
-#: launcher.cpp:353
+#: launcher.cpp:359
 msgid "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. The in-engine cinematics keep the game's own."
 msgstr "La amplitud de la vista al jugar, respecto a la del juego: más amplia muestra más alrededor de Kratos, más estrecha acerca la vista. Las cinemáticas con el motor del juego mantienen la del propio juego."
 
-#: launcher.cpp:355
+#: launcher.cpp:361
 msgid "Camera shake"
 msgstr "Temblor de la cámara"
 
-#: launcher.cpp:356
+#: launcher.cpp:362
 msgid "How much hits, blasts and heavy steps shake the camera in play, against the game's. Surroundings only leaves out the shakes of Kratos and his enemies, so fights are easier to follow. The in-engine cinematics keep the game's own."
 msgstr "Cuánto sacuden la cámara los golpes, las explosiones y los pasos pesados al jugar, respecto a lo propio del juego. Solo el entorno quita los temblores de Kratos y sus enemigos, y los combates se siguen mejor. Las cinemáticas con el motor del juego no cambian."
 
-#: launcher.cpp:358
+#: launcher.cpp:364
 msgid "Photo camera"
 msgstr "Cámara de fotos"
 
-#: launcher.cpp:359
+#: launcher.cpp:365
 msgid "Experimental. In play, F8 or R3 held stops the world and flies the camera: the sticks move and turn it, L2 and R2 lower and raise it, R1 is faster, the D-pad zooms and rolls. Circle goes back. F12 takes the picture."
 msgstr "Experimental. Al jugar, F8 o mantener R3 detiene el mundo y deja volar la cámara: los sticks la mueven y la giran, L2 y R2 la bajan y la suben, R1 la acelera, la cruceta acerca e inclina. Círculo vuelve al juego. F12 toma la captura."
 
-#: launcher.cpp:361
+#: launcher.cpp:367
 msgid "Ambient occlusion"
 msgstr "Oclusión ambiental"
 
-#: launcher.cpp:362
+#: launcher.cpp:368
 msgid "Soft shade in corners, gaps and where things meet the ground, for a deeper picture, worked out from the scene's depth before the HUD goes on. High draws it at the internal resolution, On at half of it. Off with an ultrawide picture. Takes effect at the next start."
 msgstr "Sombra suave en esquinas, huecos y donde los objetos tocan el suelo, para una imagen con más profundidad, calculada a partir de la profundidad de la escena antes de poner el HUD. Alto la dibuja a la resolución interna; Sí, a la mitad de esta. Desactivada con imagen ultrapanorámica. Se aplica en el próximo inicio."
 
-#: launcher.cpp:365
+#: launcher.cpp:371
 msgid "Scaling"
 msgstr "Escalado"
 
-#: launcher.cpp:366
+#: launcher.cpp:372
 msgid "How the picture is scaled to the window. AMD FSR builds the detail from past frames, in place of SMAA, and FSR 1 takes over where there is no scene. NVIDIA DLSS does the same with NVIDIA's model on RTX cards (beta), its mode set by the internal resolution against the window (DLAA when they match); its DLL comes from NVIDIA's own GitHub when you pick it."
 msgstr "Cómo se escala la imagen a la ventana. AMD FSR reconstruye el detalle a partir de fotogramas anteriores, en lugar de SMAA, y FSR 1 se encarga donde no hay escena. NVIDIA DLSS hace lo mismo con el modelo de NVIDIA en tarjetas RTX (beta), con su modo fijado por la resolución interna frente a la ventana (DLAA cuando coinciden); su DLL se descarga del propio GitHub de NVIDIA cuando lo eliges."
 
-#: launcher.cpp:370
+#: launcher.cpp:376
 msgid "FSR version"
 msgstr "Versión de FSR"
 
-#: launcher.cpp:371
+#: launcher.cpp:377
 msgid "Auto takes the newest the card and its driver have: FSR 4.1 on AMD Radeon RX 6000 and newer (RX 6000: driver 26.10.1 or later), else FSR 3.1. 4.1 gives cleaner edges and thin lines; 3.1 keeps textures a little sharper and is lighter on the GPU."
 msgstr "Auto usa la más reciente que tengan la tarjeta y su controlador: FSR 4.1 en AMD Radeon RX 6000 y posteriores (RX 6000: controlador 26.10.1 o posterior); si no, FSR 3.1. 4.1 da bordes y líneas finas más limpios; 3.1 mantiene las texturas un poco más nítidas y exige menos a la GPU."
 
-#: launcher.cpp:374
+#: launcher.cpp:380
 msgid "DLSS preset"
 msgstr "Preajuste de DLSS"
 
-#: launcher.cpp:375
+#: launcher.cpp:381
 msgid "Only with NVIDIA DLSS. Auto lets the DLL choose for each mode (K for DLAA, Quality and Balanced, M for Performance, L for Ultra Performance). L and M are sharper with less ghosting but cost more, best on RTX 40 and newer."
 msgstr "Solo con NVIDIA DLSS. Auto deja que la DLL elija para cada modo (K para DLAA, Calidad y Equilibrado, M para Rendimiento, L para Ultra rendimiento). L y M son más nítidos y con menos ghosting, pero exigen más; mejor en RTX 40 y posteriores."
 
-#: launcher.cpp:377
+#: launcher.cpp:383
 msgid "FSR sharpening"
 msgstr "Nitidez de FSR"
 
-#: launcher.cpp:378
+#: launcher.cpp:384
 msgid "The sharpening pass of FSR (RCAS). Only with FSR scaling."
 msgstr "La pasada de nitidez de FSR (RCAS). Solo con escalado FSR."
 
-#: launcher.cpp:379
+#: launcher.cpp:385
 msgid "CAS sharpening"
 msgstr "Nitidez de CAS"
 
-#: launcher.cpp:380
+#: launcher.cpp:386
 msgid "AMD's contrast adaptive sharpening on the picture with bilinear or sharp bilinear scaling, or NVIDIA DLSS: crisper detail, edges not overdone. AMD FSR has its own (FSR sharpening). Not with frame generation."
 msgstr "La nitidez adaptativa por contraste de AMD sobre la imagen con escalado Bilineal o Bilineal nítido, o con NVIDIA DLSS: detalle más definido, sin bordes exagerados. AMD FSR tiene la suya (Nitidez de FSR). No funciona con generación de fotogramas."
 
-#: launcher.cpp:382
+#: launcher.cpp:388
 msgid "Debanding"
 msgstr "Reducir bandas"
 
-#: launcher.cpp:383
+#: launcher.cpp:389
 msgid "Smooths the steps in dark gradients, fog and skies, with a fine grain; edges and texture stay as they are. Not with frame generation."
 msgstr "Suaviza los escalones en degradados oscuros, niebla y cielos, con un grano fino; los bordes y las texturas no cambian. No funciona con generación de fotogramas."
 
-#: launcher.cpp:385
+#: launcher.cpp:391
 msgid "Brightness"
 msgstr "Brillo"
 
-#: launcher.cpp:386
+#: launcher.cpp:392
 msgid "Dark and middle tones lighter above the game's, darker below it; black and white stay as they are. For a dark screen or a bright room. On the whole picture, the game's HUD and menus too."
 msgstr "Por encima del valor del juego, los tonos oscuros y medios se aclaran; por debajo, se oscurecen; el negro y el blanco no cambian. Para una pantalla oscura o una habitación luminosa. En toda la imagen, también en el HUD y los menús del juego."
 
-#: launcher.cpp:388
+#: launcher.cpp:394
 msgid "Colour vibrance"
 msgstr "Viveza del color"
 
-#: launcher.cpp:389
+#: launcher.cpp:395
 msgid "Livelier colours: the dull ones raised the most, skin and colours that are strong already far less. On the whole picture, the game's HUD and menus too."
 msgstr "Colores más vivos: los apagados se realzan más; la piel y los colores ya intensos, mucho menos. En toda la imagen, también el HUD y los menús del juego."
 
-#: launcher.cpp:391
+#: launcher.cpp:397
 msgid "Contrast"
 msgstr "Contraste"
 
-#: launcher.cpp:392
+#: launcher.cpp:398
 msgid "Lit surfaces and highlights stand out more; deep shadows keep their detail, black and white kept."
 msgstr "Las superficies iluminadas y las luces intensas destacan más; las sombras profundas conservan su detalle, y el negro y el blanco se mantienen."
 
-#: launcher.cpp:393 launcher.cpp:6203
+#: launcher.cpp:399 launcher.cpp:6209
 msgid "Frame generation"
 msgstr "Generación de fotogramas"
 
-#: launcher.cpp:394
+#: launcher.cpp:400
 msgid "Twice the frames on screen, with VSync on: the game is held at half the monitor's refresh rate (60 at 120 Hz), a frame is made between each two, about a frame later, and below 25 it stands aside. ANR FG (beta) keeps what moves whole where AMD FSR's can tear it; chosen, the launcher offers to download it from Apex Compute's releases."
 msgstr "El doble de fotogramas en pantalla, con VSync activado: el juego se mantiene a la mitad de la frecuencia del monitor (60 a 120 Hz), se genera un fotograma entre cada dos, con cerca de un fotograma de retraso, y por debajo de 25 se hace a un lado. ANR FG (beta) mantiene entero lo que se mueve donde la de AMD FSR puede romperlo; al elegirlo, el launcher ofrece descargarlo de las versiones publicadas por Apex Compute."
 
-#: launcher.cpp:397
+#: launcher.cpp:403
 msgid "NVIDIA Reflex"
 msgstr "NVIDIA Reflex"
 
-#: launcher.cpp:398
+#: launcher.cpp:404
 msgid "Less input lag on NVIDIA GeForce GTX 900 and newer (beta): each frame starts as late as the GPU allows, so fewer frames wait their turn when the GPU is the slower part. Boost keeps the GPU's clocks up too. Not with frame generation. Takes effect at the next start."
 msgstr "Menos latencia de entrada en NVIDIA GeForce GTX 900 y posteriores (beta): cada fotograma empieza lo más tarde que permite la GPU, así que esperan turno menos fotogramas cuando la GPU es la parte más lenta. Boost además mantiene altas las frecuencias de la GPU. No funciona con generación de fotogramas. Se aplica en el próximo inicio."
 
-#: launcher.cpp:401
+#: launcher.cpp:407
 msgid "AMD Anti-Lag 2"
 msgstr "AMD Anti-Lag 2"
 
-#: launcher.cpp:402
+#: launcher.cpp:408
 msgid "Less input lag on AMD Radeon RX 5000 and newer: each frame starts as late as the GPU allows, so fewer frames wait their turn when the GPU is the slower part. Works with AMD FSR frame generation. Takes effect at the next start."
 msgstr "Menos latencia de entrada en AMD Radeon RX 5000 y posteriores: cada fotograma empieza lo más tarde que permite la GPU, así que esperan turno menos fotogramas cuando la GPU es la parte más lenta. Funciona con la generación de fotogramas de AMD FSR. Se aplica en el próximo inicio."
 
-#: launcher.cpp:405
+#: launcher.cpp:411
 msgid "Anti-aliasing"
 msgstr "Antialiasing"
 
-#: launcher.cpp:406
+#: launcher.cpp:412
 msgid "Smooths jagged edges after the game has drawn the frame. Costs next to nothing. AMD FSR scaling does this itself in play."
 msgstr "Suaviza los bordes dentados después de que el juego dibuje el fotograma. Apenas cuesta rendimiento. El escalado AMD FSR ya lo hace por sí mismo al jugar."
 
-#: launcher.cpp:408
+#: launcher.cpp:414
 msgid "Anisotropic filtering"
 msgstr "Filtrado anisotrópico"
 
-#: launcher.cpp:409
+#: launcher.cpp:415
 msgid "Sharper textures seen at an angle. The game itself asks for none."
 msgstr "Texturas más nítidas vistas en ángulo. El propio juego no pide ninguno."
 
-#: launcher.cpp:410
+#: launcher.cpp:416
 msgid "Build shaders in the background"
 msgstr "Compilar shaders en segundo plano"
 
-#: launcher.cpp:411
+#: launcher.cpp:417
 msgid "A new shader is built while the game goes on, instead of a stall. Walls, floors and other solid things wait for theirs; an effect turns up a moment late."
 msgstr "Un shader nuevo se compila mientras el juego sigue, en vez de un parón. Paredes, suelos y otros objetos sólidos esperan al suyo; un efecto aparece un momento tarde."
 
-#: launcher.cpp:413
+#: launcher.cpp:419
 msgid "Wait for new shaders"
 msgstr "Esperar a los shaders nuevos"
 
-#: launcher.cpp:414
+#: launcher.cpp:420
 msgid "How long walls and floors wait for their new shaders. Short: 33 ms in all for a frame, no pause; past it a gap shows there until the shader is built. Full: up to two seconds each, no gap but a pause. Off: no wait, a gap for a moment."
 msgstr "Cuánto esperan paredes y suelos a sus shaders nuevos. Corta: 33 ms en total por fotograma, sin pausa; pasado ese tiempo se ve un hueco ahí hasta que se compila el shader. Completa: hasta dos segundos cada uno, sin huecos pero con una pausa. No: sin espera, un hueco por un momento."
 
-#: launcher.cpp:417
+#: launcher.cpp:423
 msgid "Render thread"
 msgstr "Hilo de renderizado"
 
-#: launcher.cpp:418
+#: launcher.cpp:424
 msgid "The GPU's work is recorded and shown on a thread of its own, beside the one that reads the game's commands: about 10% more frames where that one holds the game back."
 msgstr "El trabajo de la GPU se graba y se presenta en un hilo propio, junto al que lee los comandos del juego: alrededor de un 10% más de fotogramas donde ese hilo frena al juego."
 
-#: launcher.cpp:420
+#: launcher.cpp:426
 msgid "Next frame beside the GPU"
 msgstr "Siguiente fotograma junto a la GPU"
 
-#: launcher.cpp:421
+#: launcher.cpp:427
 msgid "The next frame is prepared while the GPU still draws the last one, instead of after it: 19% more frames in a fight held back by both. Costs more video memory and maybe a little input lag; gives nothing where the GPU alone is the limit. Not with frame generation. New: if the picture breaks, turn it off. Takes effect at the next start."
 msgstr "El siguiente fotograma se prepara mientras la GPU aún dibuja el último, en vez de después: un 19% más de fotogramas en un combate frenado por ambos. Usa más memoria de vídeo y quizá añade algo de retardo de entrada; no aporta nada donde solo la GPU es el límite. No con generación de fotogramas. Nuevo: si la imagen se estropea, desactívalo. Se aplica en el próximo inicio."
 
-#: launcher.cpp:425
+#: launcher.cpp:431
 msgid "Leave out hidden objects"
 msgstr "Omitir objetos ocultos"
 
-#: launcher.cpp:426
+#: launcher.cpp:432
 msgid "Objects behind others are not drawn, going by what was hidden a moment ago: 32 to 37 frames a second in the Grotto's cave, where most is hidden; little elsewhere. A piece of the level can be missing for a frame now and then. In play only, not in cinematics. Takes effect at the next start."
 msgstr "Los objetos detrás de otros no se dibujan, según lo que estaba oculto un momento antes: de 32 a 37 fotogramas por segundo en la cueva de la Gruta, donde casi todo está oculto; poco en otros lugares. De vez en cuando puede faltar un trozo del nivel durante un fotograma. Solo al jugar, no en las cinemáticas. Se aplica en el próximo inicio."
 
-#: launcher.cpp:429
+#: launcher.cpp:435
 msgid "Build pipelines first"
 msgstr "Compilar pipelines primero"
 
-#: launcher.cpp:430
+#: launcher.cpp:436
 msgid "At the start the game waits until the pipelines kept from earlier sessions are built, so none is built while you play: a moment, a few seconds after a GPU driver update."
 msgstr "Al iniciarse, el juego espera a que se compilen las pipelines guardadas de sesiones anteriores, para que no se compile ninguna mientras juegas: un momento; unos segundos tras actualizar el controlador de la GPU."
 
 #. check_line
-#: launcher.cpp:432 launcher.cpp:3596
+#: launcher.cpp:438 launcher.cpp:3602
 msgid "Pixel shaders built ahead"
 msgstr "Pixel shaders compilados de antemano"
 
-#: launcher.cpp:433
+#: launcher.cpp:439
 msgid "The pixel shaders of the game's files are built before play, after the vertex shaders on the first start (Enter or Start leaves them for the next), or by Build all shaders now below Clear shaders: some minutes, once. Places you reach later wait for fewer of them."
 msgstr "Los pixel shaders de los archivos del juego se compilan antes de jugar, tras los vertex shaders en el primer inicio (Enter o Start los deja para el siguiente), o con Compilar shaders ya, debajo de Borrar shaders: unos minutos, una sola vez. Los lugares a los que llegues después esperarán a menos de ellos."
 
-#: launcher.cpp:436
+#: launcher.cpp:442
 msgid "Prepare the graphics driver"
 msgstr "Preparar el controlador gráfico"
 
-#: launcher.cpp:437
+#: launcher.cpp:443
 msgid "The GPU's driver compiles each shader once more the first time it is used, and what needs it turns up late. Here it does so before play, at the first start and after each driver update; Enter or Start leaves the rest for the next. The times are a six-core processor's, the space is the driver's own cache on the system disk."
 msgstr "El controlador de la GPU compila cada shader una vez más la primera vez que se usa, y lo que lo necesita aparece tarde. Aquí lo hace antes de jugar, en el primer inicio y tras cada actualización del controlador; Enter o Start deja el resto para el siguiente. Los tiempos son de un procesador de seis núcleos; el espacio es la caché propia del controlador en el disco del sistema."
 
-#: launcher.cpp:440
+#: launcher.cpp:446
 msgid "Device"
 msgstr "Dispositivo"
 
-#: launcher.cpp:441
+#: launcher.cpp:447
 msgid "Auto reads a controller and the keyboard and mouse at the same time: either one plays."
 msgstr "Auto lee un mando y el teclado y mouse a la vez: se puede jugar con cualquiera."
 
-#: launcher.cpp:442
+#: launcher.cpp:448
 msgid "Controller API"
 msgstr "API de mando"
 
-#: launcher.cpp:443
+#: launcher.cpp:449
 msgid "Auto reads a controller through XInput when it has it (Xbox, most PC pads), else through SDL3 (DualShock 4, DualSense, Switch and others). With DS4Windows, XInput, or one controller counts twice."
 msgstr "Auto lee un mando por XInput si lo admite (Xbox, la mayoría de mandos de PC) y, si no, por SDL3 (DualShock 4, DualSense, Switch y otros). Con DS4Windows, usa XInput, o un mismo mando contará dos veces."
 
-#: launcher.cpp:445
+#: launcher.cpp:451
 msgid "Stick dead zone"
 msgstr "Zona muerta del stick"
 
-#: launcher.cpp:446
+#: launcher.cpp:452
 msgid "How far a stick moves before it counts."
 msgstr "Cuánto se mueve un stick antes de que cuente."
 
-#: launcher.cpp:447
+#: launcher.cpp:453
 msgid "Confirm button"
 msgstr "Botón de confirmar"
 
-#: launcher.cpp:448
+#: launcher.cpp:454
 msgid "The button that confirms in the menus."
 msgstr "El botón que confirma en los menús."
 
-#: launcher.cpp:449
+#: launcher.cpp:455
 msgid "Button icons"
 msgstr "Iconos de los botones"
 
-#: launcher.cpp:450
+#: launcher.cpp:456
 msgid "The buttons the game shows. Auto shows those of the controller, or the keys of the keyboard, you last used, and changes as you play. A PlayStation controller through DS4Windows or Steam reads as an Xbox one: choose PlayStation for it."
 msgstr "Los botones que muestra el juego. Auto muestra los del mando, o las teclas del teclado, que usaste por última vez, y cambia mientras juegas. Un mando de PlayStation a través de DS4Windows o Steam se lee como uno de Xbox: elige PlayStation para él."
 
-#: launcher.cpp:453
+#: launcher.cpp:459
 msgid "Vibration"
 msgstr "Vibración"
 
-#: launcher.cpp:453
+#: launcher.cpp:459
 msgid "Controller rumble."
 msgstr "Vibración del mando."
 
-#: launcher.cpp:454
+#: launcher.cpp:460
 msgid "Damage to Kratos"
 msgstr "Daño a Kratos"
 
-#: launcher.cpp:455
+#: launcher.cpp:461
 msgid "How much of a hit he takes. None: hits take no health from him."
 msgstr "Cuánto daño recibe de un golpe. Ninguno: los golpes no le quitan vida."
 
-#: launcher.cpp:456
+#: launcher.cpp:462
 msgid "Kratos's damage"
 msgstr "Daño de Kratos"
 
-#: launcher.cpp:457
+#: launcher.cpp:463
 msgid "How much his hits take from an enemy. One hit: all of its health."
 msgstr "Cuánta vida quitan sus golpes a un enemigo. Un golpe: toda su vida."
 
-#: launcher.cpp:458
+#: launcher.cpp:464
 msgid "Max red orbs"
 msgstr "Orbes rojos máximos"
 
-#: launcher.cpp:459
+#: launcher.cpp:465
 msgid "The red orbs are held at the most the game allows, 1,000,000. A save made with this on keeps them."
 msgstr "Los orbes rojos se mantienen en el máximo que permite el juego, 1 000 000. Una partida guardada con esto activado los conserva."
 
-#: launcher.cpp:460
+#: launcher.cpp:466
 msgid "Red orbs picked up"
 msgstr "Orbes rojos recogidos"
 
-#: launcher.cpp:461
+#: launcher.cpp:467
 msgid "Each red orb Kratos picks up counts this many times. What he spends and what a save holds stay as they are."
 msgstr "Cada orbe rojo que recoge Kratos cuenta tantas veces. Lo que gasta y lo que guarda una partida no cambia."
 
-#: launcher.cpp:462
+#: launcher.cpp:468
 msgid "Infinite magic and items"
 msgstr "Magia y objetos infinitos"
 
-#: launcher.cpp:463
+#: launcher.cpp:469
 msgid "The magic and item meters stay full."
 msgstr "Los medidores de magia y de objetos se mantienen llenos."
 
-#: launcher.cpp:464
+#: launcher.cpp:470
 msgid "Infinite rage"
 msgstr "Ira infinita"
 
-#: launcher.cpp:465
+#: launcher.cpp:471
 msgid "The rage meter stays full."
 msgstr "El medidor de ira se mantiene lleno."
 
-#: launcher.cpp:466
+#: launcher.cpp:472
 msgid "Infinite double jumps"
 msgstr "Saltos dobles infinitos"
 
-#: launcher.cpp:467
+#: launcher.cpp:473
 msgid "Kratos can jump again in the air, as often as he likes."
 msgstr "Kratos puede volver a saltar en el aire, tantas veces como quiera."
 
-#: launcher.cpp:468
+#: launcher.cpp:474
 msgid "Automatic QTEs"
 msgstr "QTE automáticos"
 
-#: launcher.cpp:469
+#: launcher.cpp:475
 msgid "Button prompts are won by themselves, as with Archimedes' Treatise, an item for beating the game."
 msgstr "Las secuencias de botones se superan solas, como con Archimedes' Treatise, un objeto que se consigue al completar el juego."
 
-#: launcher.cpp:470
+#: launcher.cpp:476
 msgid "Unlock all"
 msgstr "Desbloquear todo"
 
-#: launcher.cpp:471
+#: launcher.cpp:477
 msgid "Opens what beating the game opens, in single player: New Game+, Titan difficulty, the costumes and the artefacts, which the game lets you use in New Game+ only. Turned off, they lock again. New Game+ gives no trophies and writes over the profile you start it in."
 msgstr "Abre en un jugador lo que se consigue al completar el juego: New Game+, la dificultad Titán, los trajes y los artefactos, que el juego solo deja usar en New Game+. Al desactivarlo, se bloquean de nuevo. New Game+ no da trofeos y sobrescribe el perfil en el que lo empiezas."
 
-#: launcher.cpp:474
+#: launcher.cpp:480
 msgid "Harder than Titan"
 msgstr "Más difícil que Titán"
 
-#: launcher.cpp:475
+#: launcher.cpp:481
 msgid "For a game on Titan difficulty, which it makes harder still. Level 1: hits on Kratos take 1.5 times as much. Level 2: twice, and his own take less. Level 3: three times, his take a third less, and no health, magic or rage orbs. The enemies also attack in larger groups from Level 2. The other difficulties stay as they are."
 msgstr "Para una partida en dificultad Titán, que hace aún más difícil. Nivel 1: los golpes a Kratos quitan 1,5 veces lo normal. Nivel 2: el doble, y los suyos quitan menos. Nivel 3: el triple, los suyos quitan un tercio menos y no hay orbes de salud, magia ni ira. Desde el nivel 2, los enemigos también atacan en grupos mayores. Las demás dificultades no cambian."
 
-#: launcher.cpp:478
+#: launcher.cpp:484
 msgid "Trophy notices"
 msgstr "Avisos de trofeos"
 
-#: launcher.cpp:479
+#: launcher.cpp:485
 msgid "A notice over the game as a trophy is won. Off, trophies are still won, kept and listed here."
 msgstr "Un aviso sobre el juego al ganar un trofeo. Desactivado, los trofeos se siguen ganando, guardando y listando aquí."
 
-#: launcher.cpp:480
+#: launcher.cpp:486
 msgid "Use mods"
 msgstr "Usar mods"
 
-#: launcher.cpp:481
+#: launcher.cpp:487
 msgid "Off: the game as it is, every mod left out. Below, each one is switched on its own."
 msgstr "Desactivado: el juego tal cual, sin ningún mod. Abajo, cada uno se activa por separado."
 
-#: launcher.cpp:482
+#: launcher.cpp:488
 msgid "Write out the game's textures"
 msgstr "Exportar las texturas del juego"
 
-#: launcher.cpp:483
+#: launcher.cpp:489
 msgid "For making texture mods: each texture the game loads goes once into textures-dump beside the settings, named by the id a picture in its place takes. The game is slower while it is on."
 msgstr "Para crear mods de texturas: cada textura que carga el juego se guarda una vez en textures-dump, junto al archivo de ajustes, con el nombre del id que toma una imagen que la sustituya. El juego va más lento mientras está activado."
 
 #. text
-#: launcher.cpp:485 launcher.cpp:3182 launcher.cpp:3730
+#: launcher.cpp:491 launcher.cpp:3188 launcher.cpp:3736
 msgid "Multiplayer"
 msgstr "Multijugador"
 
-#: launcher.cpp:486
+#: launcher.cpp:492
 msgid "Auto: the game finds other players itself, as torrents find their peers: no host. Host: this PC runs the matchmaking, for its own game and the players who join it. Join: play through a host's PC. Then Multi-Player on the game's title screen, and Quick Play."
 msgstr "Auto: el juego encuentra a otros jugadores por sí mismo, como los torrents encuentran a sus pares: sin anfitrión. Anfitrión: este PC gestiona el emparejamiento, para su propia partida y los jugadores que se unan a ella. Unirse: juega a través del PC de un anfitrión. Después, Multijugador en la pantalla de título del juego, y Partida rápida."
 
-#: launcher.cpp:489
+#: launcher.cpp:495
 msgid "Online ID"
 msgstr "ID online"
 
-#: launcher.cpp:490
+#: launcher.cpp:496
 msgid "Your name in the game: 3 to 16 letters, digits, - and _, starting with a letter. Every player needs their own."
 msgstr "Tu nombre en el juego: de 3 a 16 letras, dígitos, - y _, empezando por una letra. Cada jugador necesita el suyo."
 
-#: launcher.cpp:492
+#: launcher.cpp:498
 msgid "Host's address"
 msgstr "Dirección del anfitrión"
 
-#: launcher.cpp:493
+#: launcher.cpp:499
 msgid "To join: the address the host's Multiplayer tab shows, or the host's name."
 msgstr "Para unirte: la dirección que muestra la pestaña Multijugador del anfitrión, o el nombre del anfitrión."
 
-#: launcher.cpp:494
+#: launcher.cpp:500
 msgid "Skip the multiplayer tutorial"
 msgstr "Omitir el tutorial multijugador"
 
-#: launcher.cpp:495
+#: launcher.cpp:501
 msgid "A new player goes straight to the multiplayer menu instead of playing the tutorial first. The game then keeps the tutorial as done."
 msgstr "Un jugador nuevo va directo al menú multijugador en lugar de jugar antes el tutorial. Después el juego guarda el tutorial como completado."
 
-#: launcher.cpp:497
+#: launcher.cpp:503
 msgid "Chat with other players"
 msgstr "Chat con otros jugadores"
 
-#: launcher.cpp:498
+#: launcher.cpp:504
 msgid "Auto: messages between all the players online, at the top of this tab. Off: you get none and send none."
 msgstr "Auto: mensajes entre todos los jugadores en línea, en la parte superior de esta pestaña. No: no recibes ni envías ninguno."
 
-#: launcher.cpp:499
+#: launcher.cpp:505
 msgid "Private messages"
 msgstr "Mensajes privados"
 
-#: launcher.cpp:500
+#: launcher.cpp:506
 msgid "In the chat, a player can write to you alone, and you to them. Only the two of you can read it. Off: only what is for everyone, or for your match."
 msgstr "En el chat, un jugador puede escribirte solo a ti, y tú a esa persona. Solo vosotros dos podéis leerlo. Desactivado: solo lo que es para todos o para tu partida."
 
-#: launcher.cpp:502
+#: launcher.cpp:508
 msgid "Chat in the game"
 msgstr "Chat en el juego"
 
-#: launcher.cpp:503
+#: launcher.cpp:509
 msgid "In multiplayer the last messages show at the left edge for some seconds. F2 writes one, and pressed again goes back to playing; Up and Down scroll, and a controller plays on meanwhile. On a controller, the Chat tab of the menu over the game has quick messages. During a match only its players get what you write there."
 msgstr "En el multijugador, los últimos mensajes se ven unos segundos en el borde izquierdo. F2 para escribir, y otra vez F2 para volver a jugar; las flechas arriba y abajo desplazan los mensajes, y el mando sigue funcionando mientras tanto. Con un mando, la pestaña Chat del menú sobre el juego tiene mensajes rápidos. Durante una partida solo sus jugadores reciben lo que escribes ahí."
 
-#: launcher.cpp:506
+#: launcher.cpp:512
 msgid "Chat size in the game"
 msgstr "Tamaño del chat en el juego"
 
-#: launcher.cpp:507
+#: launcher.cpp:513
 msgid "How large the messages and the box to write in are."
 msgstr "El tamaño de los mensajes y del cuadro para escribir."
 
-#: launcher.cpp:508
+#: launcher.cpp:514
 msgid "Keep the chat on screen"
 msgstr "Mantener el chat en pantalla"
 
-#: launcher.cpp:509
+#: launcher.cpp:515
 msgid "The last messages stay up in multiplayer instead of going after some seconds."
 msgstr "En el multijugador, los últimos mensajes se quedan en pantalla en lugar de desaparecer a los pocos segundos."
 
-#: launcher.cpp:510
+#: launcher.cpp:516
 msgid "Always relayed"
 msgstr "Siempre retransmitido"
 
-#: launcher.cpp:511
+#: launcher.cpp:517
 msgid "Your game's traffic goes by the host's PC (Host, Join) or the players' nodes (Auto) instead of straight to the other players: for a network where joining works and playing does not."
 msgstr "El tráfico de tu partida pasa por el PC del anfitrión (Anfitrión, Unirse) o por los nodos de los jugadores (Auto) en lugar de ir directo a los demás jugadores: para una red en la que unirse funciona pero jugar no."
 
-#: launcher.cpp:513
+#: launcher.cpp:519
 msgid "Open the port on the router"
 msgstr "Abrir el puerto en el router"
 
-#: launcher.cpp:514
+#: launcher.cpp:520
 msgid "Auto: asks the router (UPnP) to let other players reach this PC, as torrent clients do. Players who can be reached carry for the ones who cannot."
 msgstr "Auto: pide al router (UPnP) que deje a otros jugadores conectar con este PC, como hacen los clientes de torrent. Los jugadores accesibles hacen de puente para los que no lo son."
 
-#: launcher.cpp:516
+#: launcher.cpp:522
 msgid "Help others connect"
 msgstr "Ayudar a otros a conectarse"
 
-#: launcher.cpp:517
+#: launcher.cpp:523
 msgid "Auto: two players who cannot reach each other may talk through your PC (a few pairs at most)."
 msgstr "Auto: dos jugadores que no pueden conectarse entre sí pueden comunicarse a través de tu PC (unas pocas parejas como máximo)."
 
-#: launcher.cpp:518
+#: launcher.cpp:524
 msgid "Community nodes"
 msgstr "Nodos de la comunidad"
 
-#: launcher.cpp:519
+#: launcher.cpp:525
 msgid "Auto: nodes anyone can run on a reachable PC, which introduce players and carry for them: address:port, a comma between. They are found without this."
 msgstr "Auto: nodos que cualquiera puede ejecutar en un PC accesible, que presentan a los jugadores y transmiten por ellos: dirección:puerto, separados por comas. Se encuentran sin rellenar esto."
 
-#: launcher.cpp:521
+#: launcher.cpp:527
 msgid "Make this PC a community node"
 msgstr "Convertir este PC en nodo de la comunidad"
 
-#: launcher.cpp:522
+#: launcher.cpp:528
 msgid "Auto: while this window or the game is open, players who cannot reach each other play through your PC: about 6 KB/s each way for each pair of them, 24 pairs at most. It is only used once a check shows that the internet reaches it. Every player can then find your internet address."
 msgstr "Auto: mientras esta ventana o el juego estén abiertos, los jugadores que no pueden conectarse directamente juegan a través de tu PC: unos 6 KB/s en cada sentido por cada pareja, 24 parejas como máximo. Solo se usa cuando una comprobación demuestra que es accesible desde internet. Cualquier jugador puede entonces encontrar tu dirección de internet."
 
-#: launcher.cpp:525
+#: launcher.cpp:531
 msgid "Your node's name"
 msgstr "Nombre de tu nodo"
 
-#: launcher.cpp:526
+#: launcher.cpp:532
 msgid "What players see your node as in their list, such as Anna (Oslo): 24 characters at most."
 msgstr "Cómo ven los jugadores tu nodo en su lista, por ejemplo Anna (Oslo): 24 caracteres como máximo."
 
-#: launcher.cpp:527
+#: launcher.cpp:533
 msgid "Launcher language"
 msgstr "Idioma del launcher"
 
-#: launcher.cpp:528
+#: launcher.cpp:534
 msgid "The language of this window. Windows language follows Windows' display language, and English where this window has no translation. The game's own text and speech are the next row's."
 msgstr "El idioma de esta ventana. Idioma de Windows sigue el idioma de visualización de Windows, e inglés donde esta ventana no tiene traducción. El texto y las voces del propio juego se eligen en la fila siguiente."
 
-#: launcher.cpp:530
+#: launcher.cpp:536
 msgid "Language"
 msgstr "Idioma"
 
-#: launcher.cpp:531
+#: launcher.cpp:537
 msgid "The game's language: text and speech. The EU disc takes it at its first start, where it asks (Cross for this one, Triangle for Greek), and keeps it: later, Options in the game changes it (Game Text)."
 msgstr "El idioma del juego: texto y voces. El disco europeo lo fija en su primer inicio, cuando lo pregunta (Cruz para este, Triángulo para griego), y lo conserva: después se cambia en las opciones del juego (texto del juego)."
 
-#: launcher.cpp:533
+#: launcher.cpp:539
 msgid "Esc closes the game"
 msgstr "Esc cierra el juego"
 
-#: launcher.cpp:534
+#: launcher.cpp:540
 msgid "Esc is not a PS3 button; off leaves it free."
 msgstr "Esc no es un botón de PS3; desactivado, queda libre."
 
-#: launcher.cpp:535
+#: launcher.cpp:541
 msgid "Select + Start closes the game"
 msgstr "Select + Start cierra el juego"
 
-#: launcher.cpp:536
+#: launcher.cpp:542
 msgid "Held together for a second, the controller's Select and Start ask whether to close the game."
 msgstr "Al mantener Select y Start del mando a la vez durante un segundo, pregunta si cerrar el juego."
 
-#: launcher.cpp:537
+#: launcher.cpp:543
 msgid "Menu over the game"
 msgstr "Menú sobre el juego"
 
-#: launcher.cpp:538
+#: launcher.cpp:544
 msgid "F1, or the controller buttons below, opens the settings that can change while you play: cheats, the picture, the display and the controls. The world stands still meanwhile, but not in multiplayer."
 msgstr "F1, o los botones del mando de abajo, abren los ajustes que se pueden cambiar mientras juegas: trucos, imagen, pantalla y controles. Mientras tanto el mundo se detiene, salvo en el multijugador."
 
-#: launcher.cpp:540
+#: launcher.cpp:546
 msgid "Controller buttons for that menu"
 msgstr "Botones del mando para ese menú"
 
-#: launcher.cpp:541
+#: launcher.cpp:547
 msgid "L3 is held for half a second with the left stick at rest, so running in multiplayer does not open the menu. For L3 + Select, press L3 first: Select alone is the game's."
 msgstr "L3 se mantiene medio segundo con el stick izquierdo quieto, así que correr en el multijugador no abre el menú. Para L3 + Select, pulsa primero L3: Select solo sigue siendo del juego."
 
-#: launcher.cpp:543
+#: launcher.cpp:549
 msgid "Save backups"
 msgstr "Copias de seguridad"
 
-#: launcher.cpp:544
+#: launcher.cpp:550
 msgid "Copies kept of a save before the game writes over it."
 msgstr "Copias que se guardan de una partida antes de que el juego la sobrescriba."
 
-#: launcher.cpp:545
+#: launcher.cpp:551
 msgid "Steady audio"
 msgstr "Audio estable"
 
-#: launcher.cpp:546
+#: launcher.cpp:552
 msgid "Runs the game's sound on a thread of its own, so heavy fights do not break it up."
 msgstr "Ejecuta el sonido del juego en un hilo propio, para que los combates intensos no lo entrecorten."
 
-#: launcher.cpp:547
+#: launcher.cpp:553
 msgid "Speakers"
 msgstr "Altavoces"
 
-#: launcher.cpp:548
+#: launcher.cpp:554
 msgid "Auto follows the output device; 7.1 for Windows Sonic or Dolby Atmos for Headphones. Surround also needs the game's Sound Mode (Options, Audio) on 5.1 or 7.1."
 msgstr "Auto sigue al dispositivo de salida; 7.1 para Windows Sonic o Dolby Atmos for Headphones. El sonido envolvente también necesita el Modo de sonido del juego (Opciones, Audio) en 5.1 o 7.1."
 
-#: launcher.cpp:550
+#: launcher.cpp:556
 msgid "Mute in the background"
 msgstr "Silenciar en segundo plano"
 
-#: launcher.cpp:551
+#: launcher.cpp:557
 msgid "No sound while another program's window is in front. The game runs on."
 msgstr "Sin sonido mientras la ventana de otro programa está delante. El juego sigue en marcha."
 
-#: launcher.cpp:552
+#: launcher.cpp:558
 msgid "Bypass sound effects"
 msgstr "Omitir efectos de sonido"
 
-#: launcher.cpp:553
+#: launcher.cpp:559
 msgid "The game's sound skips Windows' and the sound card's effects (equalizers, loudness, virtual surround), where the device has a way past them."
 msgstr "El sonido del juego evita los efectos de Windows y de la tarjeta de sonido (ecualizadores, loudness, envolvente virtual), si el dispositivo permite saltárselos."
 
-#: launcher.cpp:555
+#: launcher.cpp:561
 msgid "Precompile music"
 msgstr "Música de precompilación"
 
-#: launcher.cpp:556
+#: launcher.cpp:562
 msgid "Music on the screen that builds the shaders at a version's first start, made by the program."
 msgstr "Música en la pantalla que compila los shaders en el primer inicio de cada versión, generada por el programa."
 
-#: launcher.cpp:557
+#: launcher.cpp:563
 msgid "Optimise for this PC"
 msgstr "Optimizar para este PC"
 
-#: launcher.cpp:558
+#: launcher.cpp:564
 msgid "When the game's code is built, a training copy first plays the opening by itself, muted, in a window of its own (leave it open), and the build then uses what it counted: 2-3% more frames on the test laptop. It adds about 15 minutes to each build; if anything goes wrong there, the build goes on without it. Turned on after a build, Play builds the game's code again with it."
 msgstr "Al compilar el código del juego, una copia de entrenamiento juega primero la introducción por sí sola, sin sonido, en su propia ventana (déjala abierta), y luego la compilación usa lo que midió: un 2-3% más de fotogramas en el PC portátil de pruebas. Añade unos 15 minutos a cada compilación; si algo falla ahí, la compilación sigue sin ella. Si la activas después de una compilación, Jugar vuelve a compilar el código del juego con ella."
 
-#: launcher.cpp:562
+#: launcher.cpp:568
 msgid "Show this window at start"
 msgstr "Mostrar esta ventana al iniciar"
 
-#: launcher.cpp:563
+#: launcher.cpp:569
 msgid "When off, hold Shift while the game starts to bring it back."
 msgstr "Si está desactivado, mantén Shift mientras se inicia el juego para que vuelva a aparecer."
 
-#: launcher.cpp:564
+#: launcher.cpp:570
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
 
-#: launcher.cpp:565
+#: launcher.cpp:571
 msgid "At most every six hours, asks GitHub whether a newer release is out, and says so here with a link to it."
 msgstr "Como mucho cada seis horas, pregunta a GitHub si hay una versión más nueva y lo indica aquí con un enlace."
 
-#: launcher.cpp:583
+#: launcher.cpp:589
 msgid "The PS3's SPU anti-aliasing, whose picture this port never shows, does no work: about 5% faster, and the bloom stays. AMD FSR and frame generation take the game's order without MLAA, which has no bloom or motion blur."
 msgstr "El antialiasing por SPU de PS3, cuya imagen este port nunca muestra, deja de trabajar: alrededor de un 5% más rápido, y el bloom se mantiene. AMD FSR y la generación de fotogramas usan el orden del juego sin MLAA, que no tiene bloom ni desenfoque de movimiento."
 
-#: launcher.cpp:586
+#: launcher.cpp:592
 msgid "The blur of what lies outside the camera's focus."
 msgstr "El desenfoque de lo que queda fuera del foco de la cámara."
 
-#: launcher.cpp:587
+#: launcher.cpp:593
 msgid "No blur of what moves fast. With AMD FSR or frame generation it never reaches the screen anyway, and they keep its draws, for what moves."
 msgstr "Sin desenfoque de lo que se mueve rápido. Con AMD FSR o la generación de fotogramas nunca llega a la pantalla de todos modos, y estos conservan sus pasadas de dibujo, por lo que se mueve."
 
-#: launcher.cpp:589
+#: launcher.cpp:595
 msgid "Keeps the triangles the game drops as too thin for its 720p grid. For Internal resolution above 720p: at 720p it only adds geometry (3% slower at the first level, 11% at the gate)."
 msgstr "Conserva los triángulos que el juego descarta por ser demasiado finos para su cuadrícula de 720p. Para una Resolución interna superior a 720p: a 720p solo añade geometría (un 3% más lento en el primer nivel, un 11% en la puerta)."
 
-#: launcher.cpp:592
+#: launcher.cpp:598
 msgid "No dynamic shadows: the biggest saving, about 25% faster in the Megaera fight."
 msgstr "Sin sombras dinámicas: el mayor ahorro, alrededor de un 25% más rápido en el combate contra Megaera."
 
-#: launcher.cpp:618
+#: launcher.cpp:624
 msgid "D-pad up"
 msgstr "Cruceta arriba"
 
-#: launcher.cpp:618
+#: launcher.cpp:624
 msgid "Left stick up"
 msgstr "Stick izq. arriba"
 
-#: launcher.cpp:619
+#: launcher.cpp:625
 msgid "D-pad down"
 msgstr "Cruceta abajo"
 
-#: launcher.cpp:619
+#: launcher.cpp:625
 msgid "Left stick down"
 msgstr "Stick izq. abajo"
 
-#: launcher.cpp:620
+#: launcher.cpp:626
 msgid "D-pad left"
 msgstr "Cruceta izquierda"
 
-#: launcher.cpp:620
+#: launcher.cpp:626
 msgid "Left stick left"
 msgstr "Stick izq. izquierda"
 
-#: launcher.cpp:621
+#: launcher.cpp:627
 msgid "D-pad right"
 msgstr "Cruceta derecha"
 
-#: launcher.cpp:621
+#: launcher.cpp:627
 msgid "Left stick right"
 msgstr "Stick izq. derecha"
 
-#: launcher.cpp:622
+#: launcher.cpp:628
 msgid "Right stick up"
 msgstr "Stick der. arriba"
 
-#: launcher.cpp:623
+#: launcher.cpp:629
 msgid "Right stick down"
 msgstr "Stick der. abajo"
 
-#: launcher.cpp:624
+#: launcher.cpp:630
 msgid "Square"
 msgstr "Cuadrado"
 
-#: launcher.cpp:624
+#: launcher.cpp:630
 msgid "Right stick left"
 msgstr "Stick der. izquierda"
 
-#: launcher.cpp:625
+#: launcher.cpp:631
 msgid "Triangle"
 msgstr "Triángulo"
 
-#: launcher.cpp:625
+#: launcher.cpp:631
 msgid "Right stick right"
 msgstr "Stick der. derecha"
 
-#: launcher.cpp:629
+#: launcher.cpp:635
 msgid "Start"
 msgstr "Start"
 
-#: launcher.cpp:629
+#: launcher.cpp:635
 msgid "Select"
 msgstr "Select"
 
-#: launcher.cpp:981
+#: launcher.cpp:987
 msgid "in the multiplayer menu"
 msgstr "en el menú multijugador"
 
-#: launcher.cpp:981
+#: launcher.cpp:987
 msgid "looking for a match"
 msgstr "buscando partida"
 
-#: launcher.cpp:982
+#: launcher.cpp:988
 msgid "in a match"
 msgstr "en una partida"
 
 #. snprintf
-#: launcher.cpp:1092
+#: launcher.cpp:1098
 msgid "Could not write %s."
 msgstr "No se pudo escribir %s."
 
-#: launcher.cpp:1245
+#: launcher.cpp:1251
 msgid "Stopping…"
 msgstr "Deteniendo…"
 
-#: launcher.cpp:1246
+#: launcher.cpp:1252
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#: launcher.cpp:1248
+#: launcher.cpp:1254
 msgid "%ls · about %ld min left"
 msgstr "%ls · quedan unos %ld min"
 
-#: launcher.cpp:1249
+#: launcher.cpp:1255
 msgid "%ls · about a minute left"
 msgstr "%ls · queda cerca de un minuto"
 
-#: launcher.cpp:1258
+#: launcher.cpp:1264
 msgid "Once, on this PC: about 25 minutes"
 msgstr "Una vez, en este PC: unos 25 minutos"
 
-#: launcher.cpp:1258
+#: launcher.cpp:1264
 msgid "Once, on this PC: about 10 minutes"
 msgstr "Una vez, en este PC: unos 10 minutos"
 
-#: launcher.cpp:1261
+#: launcher.cpp:1267
 msgid "Not built: %ls"
 msgstr "Sin compilar: %ls"
 
-#: launcher.cpp:1270
+#: launcher.cpp:1276
 msgid "The game's code is partly built"
 msgstr "El código del juego está compilado en parte"
 
-#: launcher.cpp:1271
+#: launcher.cpp:1277
 msgid "Build goes on where it stopped"
 msgstr "Compilar continúa donde se detuvo"
 
-#: launcher.cpp:1273
+#: launcher.cpp:1279
 msgid "The game's code is not built yet"
 msgstr "El código del juego aún no está compilado"
 
-#: launcher.cpp:1277
+#: launcher.cpp:1283
 msgid "The game's code is from another version"
 msgstr "El código del juego es de otra versión"
 
-#: launcher.cpp:1278 launcher.cpp:1286 launcher.cpp:1290
+#: launcher.cpp:1284 launcher.cpp:1292 launcher.cpp:1296
 msgid "Again, on this PC: about 25 minutes"
 msgstr "De nuevo, en este PC: unos 25 minutos"
 
-#: launcher.cpp:1278 launcher.cpp:1286 launcher.cpp:1290
+#: launcher.cpp:1284 launcher.cpp:1292 launcher.cpp:1296
 msgid "Again, on this PC: about 10 minutes"
 msgstr "De nuevo, en este PC: unos 10 minutos"
 
-#: launcher.cpp:1281
+#: launcher.cpp:1287
 msgid "The game's code is built without Optimise for this PC"
 msgstr "El código del juego está compilado sin Optimizar para este PC"
 
-#: launcher.cpp:1282
+#: launcher.cpp:1288
 msgid "Again with it: about 25 minutes"
 msgstr "De nuevo con esa opción: unos 25 minutos"
 
-#: launcher.cpp:1285
+#: launcher.cpp:1291
 msgid "The game's code is damaged"
 msgstr "El código del juego está dañado"
 
-#: launcher.cpp:1289
+#: launcher.cpp:1295
 msgid "The game's code is built for another CPU"
 msgstr "El código del juego está compilado para otra CPU"
 
-#: launcher.cpp:1293
+#: launcher.cpp:1299
 msgid "Windows does not load the game's code (error %lu)"
 msgstr "Windows no carga el código del juego (error %lu)"
 
-#: launcher.cpp:1294
+#: launcher.cpp:1300
 msgid "An antivirus may be holding it back"
 msgstr "Quizá lo bloquea un antivirus"
 
 #. toast_bad
-#: launcher.cpp:1297 launcher.cpp:7301
+#: launcher.cpp:1303 launcher.cpp:7307
 msgid "No Kit folder to build the game's code with"
 msgstr "No hay carpeta Kit para compilar el código del juego"
 
-#: launcher.cpp:1323
+#: launcher.cpp:1329
 msgid " Stopping…"
 msgstr " Deteniendo…"
 
-#: launcher.cpp:1332
+#: launcher.cpp:1338
 msgid "Downloading RPCS3: %.1f of %.1f MB, no data for %d s%ls"
 msgstr "Descargando RPCS3: %.1f de %.1f MB, sin datos desde hace %d s%ls"
 
-#: launcher.cpp:1335
+#: launcher.cpp:1341
 msgid "Downloading RPCS3: no answer from the server for %d s%ls"
 msgstr "Descargando RPCS3: el servidor no responde desde hace %d s%ls"
 
-#: launcher.cpp:1339
+#: launcher.cpp:1345
 msgid ", %ld reconnected"
 msgstr ", reconexiones: %ld"
 
-#: launcher.cpp:1340
+#: launcher.cpp:1346
 msgid "Downloading RPCS3: %.1f of %.1f MB, %.1f MB/s, about %d s left%ls%ls"
 msgstr "Descargando RPCS3: %.1f de %.1f MB, %.1f MB/s, quedan unos %d s%ls%ls"
 
-#: launcher.cpp:1343
+#: launcher.cpp:1349
 msgid "Downloading RPCS3: %.1f of %.1f MB%ls"
 msgstr "Descargando RPCS3: %.1f de %.1f MB%ls"
 
-#: launcher.cpp:1345
+#: launcher.cpp:1351
 msgid "Downloading RPCS3: connecting…%ls"
 msgstr "Descargando RPCS3: conectando…%ls"
 
-#: launcher.cpp:1349
+#: launcher.cpp:1355
 msgid "Checking the download…%ls"
 msgstr "Comprobando la descarga…%ls"
 
-#: launcher.cpp:1350
+#: launcher.cpp:1356
 msgid "Unpacking RPCS3… %d s%ls"
 msgstr "Descomprimiendo RPCS3… %d s%ls"
 
-#: launcher.cpp:1351
+#: launcher.cpp:1357
 msgid "Copying the game's files…%ls"
 msgstr "Copiando los archivos del juego…%ls"
 
-#: launcher.cpp:1352
+#: launcher.cpp:1358
 msgid "Decrypting the game… %d s%ls"
 msgstr "Descifrando el juego… %d s%ls"
 
-#: launcher.cpp:1353
+#: launcher.cpp:1359
 msgid "Checking the result…%ls"
 msgstr "Comprobando el resultado…%ls"
 
-#: launcher.cpp:1441
+#: launcher.cpp:1447
 msgid "Not the whole game: see the System tab"
 msgstr "El juego no está completo: mira la pestaña Sistema"
 
-#: launcher.cpp:1442
+#: launcher.cpp:1448
 msgid "Not version 1.12: see the System tab"
 msgstr "No es la versión 1.12: mira la pestaña Sistema"
 
-#: launcher.cpp:1443
+#: launcher.cpp:1449
 msgid "Set the game's folder first"
 msgstr "Primero elige la carpeta del juego"
 
-#: launcher.cpp:1448
+#: launcher.cpp:1454
 msgid "Not set"
 msgstr "Sin definir"
 
-#: launcher.cpp:1451
+#: launcher.cpp:1457
 msgid "%ls  ·  update: %ls"
 msgstr "%ls  ·  actualización: %ls"
 
-#: launcher.cpp:1474
+#: launcher.cpp:1480
 msgid "God of War: Ascension · %ls · %ls"
 msgstr "God of War: Ascension · %ls · %ls"
 
-#: launcher.cpp:1478
+#: launcher.cpp:1484
 msgid "That is %ls %ls. This port runs version 1.12: install the game's update first"
 msgstr "Es %ls %ls. Este port usa la versión 1.12: instala primero la actualización del juego"
 
-#: launcher.cpp:1482
+#: launcher.cpp:1488
 msgid "%ls %ls, but not the GOWA.elf this port was made from: it may not run"
 msgstr "%ls %ls, pero no el GOWA.elf a partir del que se hizo este port: puede que no funcione"
 
-#: launcher.cpp:1491
+#: launcher.cpp:1497
 msgid "The update's GOWA.SELF is encrypted: RPCS3 can decrypt it, or choose your own GOWA.elf"
 msgstr "El GOWA.SELF de la actualización está cifrado: RPCS3 puede descifrarlo, o elige tu GOWA.elf"
 
-#: launcher.cpp:1492
+#: launcher.cpp:1498
 msgid "GOWA.SELF is encrypted: this needs RPCS3 and the license file (.rap), or your own GOWA.elf"
 msgstr "GOWA.SELF está cifrado: hacen falta RPCS3 y la licencia (.rap), o tu propio GOWA.elf"
 
-#: launcher.cpp:1493
+#: launcher.cpp:1499
 msgid "GOWA.SELF is encrypted: this needs the license file (.rap), or your own GOWA.elf"
 msgstr "GOWA.SELF está cifrado: hace falta la licencia (.rap), o tu propio GOWA.elf"
 
-#: launcher.cpp:1494
+#: launcher.cpp:1500
 msgid "GOWA.SELF is encrypted: this needs RPCS3, or your own GOWA.elf"
 msgstr "GOWA.SELF está cifrado: hace falta RPCS3, o tu propio GOWA.elf"
 
-#: launcher.cpp:1497
+#: launcher.cpp:1503
 msgid "That is %ls %ls. This port runs %ls 1.12"
 msgstr "Es %ls %ls. Este port usa %ls 1.12"
 
-#: launcher.cpp:1500
+#: launcher.cpp:1506
 msgid "No game there. Auto detect looks on every disk, or Browse to its folder"
 msgstr "No hay ningún juego ahí. Autodetectar busca en todos los discos; o usa Examinar para ir a su carpeta"
 
-#: launcher.cpp:1538
+#: launcher.cpp:1544
 msgid "Discrete: %s. Integrated: %s, slower, but it uses less power and makes less heat."
 msgstr "Dedicada: %s. Integrada: %s, más lenta, pero consume menos energía y genera menos calor."
 
-#: launcher.cpp:1660 launcher.cpp:1663 launcher.cpp:1736
+#: launcher.cpp:1666 launcher.cpp:1669 launcher.cpp:1742
 msgid "graphics.anr_dll names no folder"
 msgstr "graphics.anr_dll no indica ninguna carpeta"
 
-#: launcher.cpp:1670
+#: launcher.cpp:1676
 msgid "the zip was not unpacked: "
 msgstr "no se descomprimió el zip: "
 
-#: launcher.cpp:1676
+#: launcher.cpp:1682
 msgid "it holds no nvngx_dlssg.dll: pick ANR FG's full or addon zip"
 msgstr "no contiene nvngx_dlssg.dll: elige el zip full o addon de ANR FG"
 
-#: launcher.cpp:1681
+#: launcher.cpp:1687
 msgid "the folder there could not be moved aside: is the game running?"
 msgstr "no se pudo apartar la carpeta que había: ¿se está ejecutando el juego?"
 
-#: launcher.cpp:1686
+#: launcher.cpp:1692
 msgid "its folder could not be put in place"
 msgstr "no se pudo colocar su carpeta"
 
 #. snprintf
-#: launcher.cpp:1706 launcher.cpp:6839
+#: launcher.cpp:1712 launcher.cpp:6845
 msgid "graphics.anr_dll is not a path"
 msgstr "graphics.anr_dll no es una ruta"
 
-#: launcher.cpp:1739
+#: launcher.cpp:1745
 msgid "no folder could be made for the download"
 msgstr "no se pudo crear una carpeta para la descarga"
 
-#: launcher.cpp:1748
+#: launcher.cpp:1754
 msgid "its DLL is not signed by Apex Compute, Inc., so it was taken out again"
 msgstr "su DLL no está firmada por Apex Compute, Inc., así que se volvió a quitar"
 
 #. toast
-#: launcher.cpp:1785 launcher.cpp:1834 launcher.cpp:5415 launcher.cpp:5679
+#: launcher.cpp:1791 launcher.cpp:1840 launcher.cpp:5421 launcher.cpp:5685
 msgid "Wait for the update to finish, or stop it first"
 msgstr "Espera a que termine la actualización o deténla primero"
 
 #. toast_bad
-#: launcher.cpp:1787
+#: launcher.cpp:1793
 msgid "ANR FG: graphics.anr_dll is not a path"
 msgstr "ANR FG: graphics.anr_dll no es una ruta"
 
 #. toast_bad
-#: launcher.cpp:1794
+#: launcher.cpp:1800
 msgid "ANR FG: the download could not start"
 msgstr "ANR FG: no se pudo iniciar la descarga"
 
 #. toast
-#: launcher.cpp:1795
+#: launcher.cpp:1801
 msgid "Downloading ANR FG: the Play tab shows how far"
 msgstr "Descargando ANR FG: la pestaña Jugar muestra el progreso"
 
-#: launcher.cpp:1804
+#: launcher.cpp:1810
 msgid "ANR FG %s is set up, signed by Apex Compute"
 msgstr "ANR FG %s está instalado, firmado por Apex Compute"
 
-#: launcher.cpp:1807
+#: launcher.cpp:1813
 msgid "ANR FG: %s"
 msgstr "ANR FG: %s"
 
 #. toast_bad
-#: launcher.cpp:1841
+#: launcher.cpp:1847
 msgid "NVIDIA DLSS: the download could not start"
 msgstr "NVIDIA DLSS: no se pudo iniciar la descarga"
 
 #. toast
-#: launcher.cpp:1842
+#: launcher.cpp:1848
 msgid "Downloading NVIDIA DLSS: the Play tab shows how far"
 msgstr "Descargando NVIDIA DLSS: la pestaña Jugar muestra el progreso"
 
-#: launcher.cpp:1850
+#: launcher.cpp:1856
 msgid "NVIDIA DLSS %s is set up, signed by NVIDIA"
 msgstr "NVIDIA DLSS %s está instalado, firmado por NVIDIA"
 
-#: launcher.cpp:1853
+#: launcher.cpp:1859
 msgid "NVIDIA DLSS: %s"
 msgstr "NVIDIA DLSS: %s"
 
-#: launcher.cpp:1936
+#: launcher.cpp:1942
 msgid "Smooth"
 msgstr "Fluido"
 
-#: launcher.cpp:1936
+#: launcher.cpp:1942
 msgid "The default and the fastest: 720p sharpened by AMD FSR 1, SMAA; no dynamic shadows or motion blur."
 msgstr "Predeterminado y el más rápido: 720p con AMD FSR 1, SMAA; sin sombras dinámicas ni desenfoque de movimiento."
 
-#: launcher.cpp:1944
+#: launcher.cpp:1950
 msgid "Balanced"
 msgstr "Equilibrado"
 
-#: launcher.cpp:1944
+#: launcher.cpp:1950
 msgid "1080p by AMD FSR 1, dynamic shadows at 2x, full-size bloom, ambient occlusion; no motion blur."
 msgstr "1080p con AMD FSR 1, sombras dinámicas a 2x, bloom a tamaño completo, oclusión ambiental; sin desenfoque de movimiento."
 
-#: launcher.cpp:1952
+#: launcher.cpp:1958
 msgid "Ultra"
 msgstr "Ultra"
 
-#: launcher.cpp:1952
+#: launcher.cpp:1958
 msgid "Every effect at its most: window resolution, SMAA, 4x shadows, ambient occlusion and bloom. The slowest."
 msgstr "Todos los efectos al máximo: resolución de la ventana, SMAA, sombras a 4x, oclusión ambiental y bloom. El más lento."
 
-#: launcher.cpp:3005
+#: launcher.cpp:3011
 msgid "Anna (Oslo)"
 msgstr "Anna (Oslo)"
 
-#: launcher.cpp:3148
+#: launcher.cpp:3154
 msgid "DLSS makes the picture cleaner here, but the game slower: the internal resolution is not below the window's (DLAA). For more frames a second set Internal resolution to %ls."
 msgstr "Aquí DLSS limpia la imagen, pero hace el juego más lento: la resolución interna no es menor que la de la ventana (DLAA). Para tener más fotogramas por segundo, pon Resolución interna en %ls."
 
-#: launcher.cpp:3181
+#: launcher.cpp:3187
 msgid "Play"
 msgstr "Jugar"
 
-#: launcher.cpp:3181 game_menu.cpp:48
+#: launcher.cpp:3187 game_menu.cpp:48
 msgid "Graphics"
 msgstr "Gráficos"
 
-#: launcher.cpp:3181 game_menu.cpp:48
+#: launcher.cpp:3187 game_menu.cpp:48
 msgid "Display"
 msgstr "Pantalla"
 
-#: launcher.cpp:3181 game_menu.cpp:48
+#: launcher.cpp:3187 game_menu.cpp:48
 msgid "Controls"
 msgstr "Controles"
 
-#: launcher.cpp:3181
+#: launcher.cpp:3187
 msgid "Game patches"
 msgstr "Parches del juego"
 
-#: launcher.cpp:3181 game_menu.cpp:48
+#: launcher.cpp:3187 game_menu.cpp:48
 msgid "Cheats"
 msgstr "Trucos"
 
-#: launcher.cpp:3182
+#: launcher.cpp:3188
 msgid "Mods"
 msgstr "Mods"
 
-#: launcher.cpp:3182
+#: launcher.cpp:3188
 msgid "Trophies"
 msgstr "Trofeos"
 
-#: launcher.cpp:3182
+#: launcher.cpp:3188
 msgid "System"
 msgstr "Sistema"
 
-#: launcher.cpp:3186
+#: launcher.cpp:3192
 msgid "How the picture is scaled, smoothed and filtered."
 msgstr "Cómo se escala, suaviza y filtra la imagen."
 
-#: launcher.cpp:3186
+#: launcher.cpp:3192
 msgid "The window, its pace and the frame rate display."
 msgstr "La ventana, su ritmo y el indicador de FPS."
 
-#: launcher.cpp:3187
+#: launcher.cpp:3193
 msgid "Controller and keyboard."
 msgstr "Mando y teclado."
 
-#: launcher.cpp:3187
+#: launcher.cpp:3193
 msgid "Switches that change what the game draws, for speed."
 msgstr "Opciones que cambian lo que dibuja el juego, para ganar velocidad."
 
-#: launcher.cpp:3188
+#: launcher.cpp:3194
 msgid "For an easier fight, or a harder one. The game reads these when it starts; multiplayer turns them off until the next start."
 msgstr "Para combates más fáciles, o más difíciles. El juego los lee al iniciarse; el multijugador los desactiva hasta el siguiente inicio."
 
-#: launcher.cpp:3189
+#: launcher.cpp:3195
 msgid "Files that change the game, from the mods folder. The game reads them when it starts."
 msgstr "Archivos que modifican el juego, desde la carpeta de mods. El juego los lee al iniciarse."
 
-#: launcher.cpp:3190
+#: launcher.cpp:3196
 msgid "What you have won, from the game's own trophy list."
 msgstr "Lo que has conseguido, según la lista de trofeos del propio juego."
 
-#: launcher.cpp:3191
+#: launcher.cpp:3197
 msgid "Play with other players: found by the game itself, or through a host."
 msgstr "Juega con otros jugadores: encontrados por el propio juego o a través de un anfitrión."
 
-#: launcher.cpp:3192
+#: launcher.cpp:3198
 msgid "The game's folder, language, saves and this window."
 msgstr "La carpeta del juego, el idioma, las partidas guardadas y esta ventana."
 
 #. toast
-#: launcher.cpp:3239
+#: launcher.cpp:3245
 msgid "Update stopped"
 msgstr "Actualización detenida"
 
-#: launcher.cpp:3242
+#: launcher.cpp:3248
 msgid "Update failed: %s"
 msgstr "Error en la actualización: %s"
 
 #. snprintf
-#: launcher.cpp:3242 launcher.cpp:8169
+#: launcher.cpp:3248 launcher.cpp:8175
 msgid "unknown error"
 msgstr "error desconocido"
 
 #. text
-#: launcher.cpp:3279
+#: launcher.cpp:3285
 msgid "Support"
 msgstr "Apoyar"
 
-#: launcher.cpp:3284
+#: launcher.cpp:3290
 msgid "%ls available ›"
 msgstr "%ls disponible ›"
 
-#: launcher.cpp:3297
+#: launcher.cpp:3303
 msgid "Built %ls"
 msgstr "Compilado el %ls"
 
 #. side_link
-#: launcher.cpp:3328 launcher.cpp:6130 launcher.cpp:6140 launcher.cpp:6163
+#: launcher.cpp:3334 launcher.cpp:6136 launcher.cpp:6146 launcher.cpp:6169
 msgid "Report a problem"
 msgstr "Reportar un problema"
 
 #. side_link
-#: launcher.cpp:3329 launcher.cpp:5586
+#: launcher.cpp:3335 launcher.cpp:5592
 msgid "Clear shaders"
 msgstr "Borrar shaders"
 
-#: launcher.cpp:3331
+#: launcher.cpp:3337
 msgid "Build all shaders now"
 msgstr "Compilar shaders ya"
 
-#: launcher.cpp:3332
+#: launcher.cpp:3338
 msgid "Building shaders %ld%%"
 msgstr "Compilando shaders %ld%%"
 
-#: launcher.cpp:3333
+#: launcher.cpp:3339
 msgid "Reading the game's files"
 msgstr "Leyendo archivos del juego"
 
 #. side_link
-#: launcher.cpp:3335
+#: launcher.cpp:3341
 msgid "Open save folder"
 msgstr "Carpeta de partidas"
 
-#: launcher.cpp:3419
+#: launcher.cpp:3425
 msgid "PS3 code recompiled to x86-64, drawn with Direct3D 12."
 msgstr "Código de PS3 recompilado a x86-64, dibujado con Direct3D 12."
 
 #. text
-#: launcher.cpp:3425
+#: launcher.cpp:3431
 msgid "NATIVE PC PORT · STATIC RECOMPILATION"
 msgstr "PORT NATIVO PARA PC · RECOMPILACIÓN ESTÁTICA"
 
 #. draw_chip
-#: launcher.cpp:3441
+#: launcher.cpp:3447
 msgid "DIRECT3D 12"
 msgstr "DIRECT3D 12"
 
-#: launcher.cpp:3443
+#: launcher.cpp:3449
 msgid "INTERNAL: WINDOW"
 msgstr "INTERNA: VENTANA"
 
-#: launcher.cpp:3444
+#: launcher.cpp:3450
 msgid "%ls INTERNAL"
 msgstr "%ls INTERNA"
 
 #. text
-#: launcher.cpp:3457
+#: launcher.cpp:3463
 msgid "NEW PRE-RELEASE"
 msgstr "NUEVA VERSIÓN PREVIA"
 
 #. text
-#: launcher.cpp:3457
+#: launcher.cpp:3463
 msgid "NEW RELEASE"
 msgstr "NUEVA VERSIÓN"
 
-#: launcher.cpp:3462
+#: launcher.cpp:3468
 msgid "Checking %ls…"
 msgstr "Comprobando %ls…"
 
-#: launcher.cpp:3464
+#: launcher.cpp:3470
 msgid "Unpacking %ls…"
 msgstr "Descomprimiendo %ls…"
 
-#: launcher.cpp:3467
+#: launcher.cpp:3473
 msgid "Downloading %ls: %lld%%"
 msgstr "Descargando %ls: %lld%%"
 
-#: launcher.cpp:3469
+#: launcher.cpp:3475
 msgid "Downloading %ls…"
 msgstr "Descargando %ls…"
 
 #. w_button
-#: launcher.cpp:3471 launcher.cpp:3516 launcher.cpp:3592 launcher.cpp:3635
+#: launcher.cpp:3477 launcher.cpp:3522 launcher.cpp:3598 launcher.cpp:3641
 msgid "Stop"
 msgstr "Detener"
 
-#: launcher.cpp:3477
+#: launcher.cpp:3483
 msgid "%ls is out"
 msgstr "Ya salió %ls"
 
-#: launcher.cpp:3479
+#: launcher.cpp:3485
 msgid "Update"
 msgstr "Actualizar"
 
-#: launcher.cpp:3479
+#: launcher.cpp:3485
 msgid "Download"
 msgstr "Descargar"
 
 #. w_card
-#: launcher.cpp:3495
+#: launcher.cpp:3501
 msgid "READY CHECK"
 msgstr "COMPROBACIÓN PREVIA"
 
 #. check_line
-#: launcher.cpp:3498
+#: launcher.cpp:3504
 msgid "Looking for the game…"
 msgstr "Buscando el juego…"
 
 #. w_button
-#: launcher.cpp:3521
+#: launcher.cpp:3527
 msgid "Log"
 msgstr "Registro"
 
 #. w_button
-#: launcher.cpp:3522 launcher.cpp:3785
+#: launcher.cpp:3528 launcher.cpp:3791
 msgid "Try again"
 msgstr "Reintentar"
 
 #. w_button
-#: launcher.cpp:3522 launcher.cpp:3599
+#: launcher.cpp:3528 launcher.cpp:3605
 msgid "Build"
 msgstr "Compilar"
 
 #. check_line
-#: launcher.cpp:3527
+#: launcher.cpp:3533
 msgid "Not decrypted yet (System tab)"
 msgstr "Aún sin descifrar (pestaña Sistema)"
 
-#: launcher.cpp:3528
+#: launcher.cpp:3534
 msgid "Game files missing (System tab)"
 msgstr "Faltan archivos del juego (pestaña Sistema)"
 
-#: launcher.cpp:3529
+#: launcher.cpp:3535
 msgid "Wrong game files (System tab)"
 msgstr "Archivos del juego incorrectos (pestaña Sistema)"
 
 #. check_line
-#: launcher.cpp:3530
+#: launcher.cpp:3536
 msgid "Not version 1.12 (System tab)"
 msgstr "No es la versión 1.12 (pestaña Sistema)"
 
 #. check_line, toast_bad
-#: launcher.cpp:3531 launcher.cpp:5541
+#: launcher.cpp:3537 launcher.cpp:5547
 msgid "Game not found"
 msgstr "Juego no encontrado"
 
 #. w_button
-#: launcher.cpp:3532
+#: launcher.cpp:3538
 msgid "Find game"
 msgstr "Buscar juego"
 
 #. check_line
-#: launcher.cpp:3534
+#: launcher.cpp:3540
 msgid "Game found, but not version 1.12"
 msgstr "Juego encontrado, pero no es la versión 1.12"
 
 #. check_line
-#: launcher.cpp:3535
+#: launcher.cpp:3541
 msgid "Game found, but another GOWA.elf"
 msgstr "Juego encontrado, pero con otro GOWA.elf"
 
 #. check_line
-#: launcher.cpp:3537
+#: launcher.cpp:3543
 msgid "A game file was changed (System tab)"
 msgstr "Un archivo del juego cambió (ver Sistema)"
 
 #. check_line
-#: launcher.cpp:3539
+#: launcher.cpp:3545
 msgid "Game found, without its extra films (System tab)"
 msgstr "Juego encontrado, sin vídeos extra (ver Sistema)"
 
-#: launcher.cpp:3542
+#: launcher.cpp:3548
 msgid "Game found: %ls %ls"
 msgstr "Juego encontrado: %ls %ls"
 
-#: launcher.cpp:3548
+#: launcher.cpp:3554
 msgid "Saves: %d profile"
 msgstr "Partidas: %d perfil"
 
-#: launcher.cpp:3548
+#: launcher.cpp:3554
 msgid "Saves: %d profiles"
 msgstr "Partidas: %d perfiles"
 
-#: launcher.cpp:3549
+#: launcher.cpp:3555
 msgid "No saves yet: a new game makes one"
 msgstr "Aún no hay partidas guardadas: una partida nueva crea una"
 
-#: launcher.cpp:3555
+#: launcher.cpp:3561
 msgid "Graphics: %ls"
 msgstr "Tarjeta gráfica: %ls"
 
-#: launcher.cpp:3555
+#: launcher.cpp:3561
 msgid "no Direct3D adapter found"
 msgstr "no se encontró ningún adaptador Direct3D"
 
-#: launcher.cpp:3563
+#: launcher.cpp:3569
 msgid "Game patches: %d of %d on"
 msgstr "Parches del juego: %d de %d activos"
 
 #. check_line
-#: launcher.cpp:3570
+#: launcher.cpp:3576
 msgid "Keyboard and mouse (Controls tab)"
 msgstr "Teclado y mouse (pestaña Controles)"
 
-#: launcher.cpp:3573
+#: launcher.cpp:3579
 msgid "Controller: %ls, and %d more"
 msgstr "Mando: %ls y %d más"
 
-#: launcher.cpp:3574
+#: launcher.cpp:3580
 msgid "Controller: %ls"
 msgstr "Mando: %ls"
 
 #. check_line
-#: launcher.cpp:3579
+#: launcher.cpp:3585
 msgid "No controller found (Controls: controller only)"
 msgstr "No se encontró ningún mando (Controles: Solo mando)"
 
 #. check_line
-#: launcher.cpp:3580
+#: launcher.cpp:3586
 msgid "No controller: keyboard and mouse"
 msgstr "Sin mando: teclado y mouse"
 
-#: launcher.cpp:3588
+#: launcher.cpp:3594
 msgid "Building pixel shaders: %ld%%"
 msgstr "Compilando pixel shaders: %ld%%"
 
-#: launcher.cpp:3590
+#: launcher.cpp:3596
 msgid "Building pixel shaders: reading the game"
 msgstr "Compilando pixel shaders: leyendo el juego"
 
 #. check_line
-#: launcher.cpp:3594
+#: launcher.cpp:3600
 msgid "Pixel shaders compiled as you play"
 msgstr "Pixel shaders compilados mientras juegas"
 
 #. check_line
-#: launcher.cpp:3598
+#: launcher.cpp:3604
 msgid "Pixel shaders partly built"
 msgstr "Pixel shaders compilados en parte"
 
 #. check_line
-#: launcher.cpp:3598
+#: launcher.cpp:3604
 msgid "Pixel shaders not built yet"
 msgstr "Pixel shaders aún sin compilar"
 
-#: launcher.cpp:3619
+#: launcher.cpp:3625
 msgid " + ANR FG%hs%hs"
 msgstr " + ANR FG%hs%hs"
 
-#: launcher.cpp:3624
+#: launcher.cpp:3630
 msgid " + FSR frames"
 msgstr " + fotogramas FSR"
 
-#: launcher.cpp:3624
+#: launcher.cpp:3630
 msgid " + DLSS frames"
 msgstr " + fotogramas DLSS"
 
-#: launcher.cpp:3624
+#: launcher.cpp:3630
 msgid " + Reflex"
 msgstr " + Reflex"
 
-#: launcher.cpp:3625
+#: launcher.cpp:3631
 msgid " + Anti-Lag 2"
 msgstr " + Anti-Lag 2"
 
-#: launcher.cpp:3630
+#: launcher.cpp:3636
 msgid "Downloading ANR FG %hs: %lld%%"
 msgstr "Descargando ANR FG %hs: %lld%%"
 
-#: launcher.cpp:3632
+#: launcher.cpp:3638
 msgid "Downloading ANR FG %hs"
 msgstr "Descargando ANR FG %hs"
 
 #. check_line
-#: launcher.cpp:3637
+#: launcher.cpp:3643
 msgid "ANR FG's files are not here yet"
 msgstr "Aún faltan los archivos de ANR FG"
 
 #. w_button
-#: launcher.cpp:3638
+#: launcher.cpp:3644
 msgid "Get ANR"
 msgstr "Obtener ANR"
 
 #. check_line
-#: launcher.cpp:3640
+#: launcher.cpp:3646
 msgid "DLSS needs an RTX card: AMD FSR instead"
 msgstr "DLSS necesita una tarjeta RTX: se usa AMD FSR"
 
 #. check_line
-#: launcher.cpp:3641
+#: launcher.cpp:3647
 msgid "DLSS frame generation needs an RTX 40 or newer: off"
 msgstr "La generación de fotogramas DLSS necesita una RTX 40 o posterior: desactivada"
 
-#: launcher.cpp:3645
+#: launcher.cpp:3651
 msgid "Downloading DLSS %hs: %lld%%"
 msgstr "Descargando DLSS %hs: %lld%%"
 
-#: launcher.cpp:3647
+#: launcher.cpp:3653
 msgid "Downloading DLSS %hs"
 msgstr "Descargando DLSS %hs"
 
 #. check_line
-#: launcher.cpp:3652
+#: launcher.cpp:3658
 msgid "DLSS frame generation's DLL is not here yet"
 msgstr "Aún falta la DLL de la generación de fotogramas DLSS"
 
 #. check_line
-#: launcher.cpp:3653
+#: launcher.cpp:3659
 msgid "DLSS's DLL is not here yet"
 msgstr "Aún falta la DLL de DLSS"
 
 #. w_button
-#: launcher.cpp:3654
+#: launcher.cpp:3660
 msgid "Get DLSS"
 msgstr "Obtener DLSS"
 
-#: launcher.cpp:3656
+#: launcher.cpp:3662
 msgid "Upscaling: NVIDIA DLSS (beta)%ls"
 msgstr "Reescalado: NVIDIA DLSS (beta)%ls"
 
-#: launcher.cpp:3659
+#: launcher.cpp:3665
 msgid "Scaling: %ls%ls"
 msgstr "Escalado: %ls%ls"
 
-#: launcher.cpp:3665 launcher.cpp:3666
+#: launcher.cpp:3671 launcher.cpp:3672
 msgid "Upscaling: AMD FSR %ls%ls"
 msgstr "Reescalado: AMD FSR %ls%ls"
 
-#: launcher.cpp:3667
+#: launcher.cpp:3673
 msgid "Upscaling: AMD FSR%ls"
 msgstr "Reescalado: AMD FSR%ls"
 
-#: launcher.cpp:3667
+#: launcher.cpp:3673
 msgid ", the newest the card has"
 msgstr ", la más reciente de la tarjeta"
 
 #. text
-#: launcher.cpp:3672
+#: launcher.cpp:3678
 msgid "GAME FOLDER"
 msgstr "CARPETA DEL JUEGO"
 
 #. text
-#: launcher.cpp:3674
+#: launcher.cpp:3680
 msgid "SETTINGS FILE"
 msgstr "ARCHIVO DE AJUSTES"
 
 #. w_card
-#: launcher.cpp:3680
+#: launcher.cpp:3686
 msgid "YOUR SETUP"
 msgstr "TUS AJUSTES"
 
 #. text
-#: launcher.cpp:3692
+#: launcher.cpp:3698
 msgid "Your own mix of game patches and graphics settings."
 msgstr "Tu propia combinación de parches del juego y ajustes gráficos."
 
 #. text
-#: launcher.cpp:3713
+#: launcher.cpp:3719
 msgid "Frame rate on screen"
 msgstr "FPS en pantalla"
 
-#: launcher.cpp:3720
+#: launcher.cpp:3726
 msgid "Auto · online ID also in use"
 msgstr "Auto · ID online repetido"
 
-#: launcher.cpp:3723
+#: launcher.cpp:3729
 msgid "Auto · looking for players"
 msgstr "Auto · buscando jugadores"
 
-#: launcher.cpp:3724
+#: launcher.cpp:3730
 msgid "Auto · %d online"
 msgstr "Auto · %d en línea"
 
-#: launcher.cpp:3724
+#: launcher.cpp:3730
 msgid "Auto · starting"
 msgstr "Auto · iniciando"
 
-#: launcher.cpp:3725
+#: launcher.cpp:3731
 msgid "Auto · did not start"
 msgstr "Auto · no se inició"
 
 #. text
-#: launcher.cpp:3752
+#: launcher.cpp:3758
 msgid "Game folder"
 msgstr "Carpeta del juego"
 
 #. w_button
-#: launcher.cpp:3753
+#: launcher.cpp:3759
 msgid "Browse…"
 msgstr "Examinar…"
 
 #. w_button
-#: launcher.cpp:3754
+#: launcher.cpp:3760
 msgid "Auto detect"
 msgstr "Autodetectar"
 
-#: launcher.cpp:3759
+#: launcher.cpp:3765
 msgid "Searching: %ls"
 msgstr "Buscando: %ls"
 
-#: launcher.cpp:3784
+#: launcher.cpp:3790
 msgid "Choose rpcs3.exe…"
 msgstr "Elegir rpcs3.exe…"
 
-#: launcher.cpp:3784
+#: launcher.cpp:3790
 msgid "Download RPCS3"
 msgstr "Descargar RPCS3"
 
-#: launcher.cpp:3784
+#: launcher.cpp:3790
 msgid "Choose .rap…"
 msgstr "Elegir .rap…"
 
-#: launcher.cpp:3784
+#: launcher.cpp:3790
 msgid "Choose GOWA.elf…"
 msgstr "Elegir GOWA.elf…"
 
-#: launcher.cpp:3801
+#: launcher.cpp:3807
 msgid "Open folder"
 msgstr "Abrir carpeta"
 
-#: launcher.cpp:3801
+#: launcher.cpp:3807
 msgid "Export zip…"
 msgstr "Exportar zip…"
 
-#: launcher.cpp:3801
+#: launcher.cpp:3807
 msgid "Import zip…"
 msgstr "Importar zip…"
 
 #. text
-#: launcher.cpp:3812
+#: launcher.cpp:3818
 msgid "Save files"
 msgstr "Archivos de guardado"
 
 #. text
-#: launcher.cpp:3818 launcher.cpp:4831
+#: launcher.cpp:3824 launcher.cpp:4837
 msgid "(none)"
 msgstr "(ninguna)"
 
 #. text
-#: launcher.cpp:3833
+#: launcher.cpp:3839
 msgid "Game cache"
 msgstr "Caché del juego"
 
 #. w_button
-#: launcher.cpp:3834
+#: launcher.cpp:3840
 msgid "Clear"
 msgstr "Vaciar"
 
-#: launcher.cpp:3837
+#: launcher.cpp:3843
 msgid "%.1f GB of the disc's files. Clear it if the sound is gone or a loading screen never ends."
 msgstr "%.1f GB de archivos del disco. Vacíala si no hay sonido o una pantalla de carga no termina nunca."
 
-#: launcher.cpp:3839
+#: launcher.cpp:3845
 msgid "Empty: the game fills it as you play."
 msgstr "Vacía: el juego la llena mientras juegas."
 
-#: launcher.cpp:3939
+#: launcher.cpp:3945
 msgid "Won %ls"
 msgstr "Obtenido el %ls"
 
-#: launcher.cpp:3940
+#: launcher.cpp:3946
 msgid "Won"
 msgstr "Obtenido"
 
 #. text
-#: launcher.cpp:3949
+#: launcher.cpp:3955
 msgid "The trophies come from the game's own files: once the game is found (System tab), they show here."
 msgstr "Los trofeos salen de los propios archivos del juego: cuando se encuentre el juego (pestaña Sistema), aparecerán aquí."
 
-#: launcher.cpp:3953
+#: launcher.cpp:3959
 msgid "Platinum"
 msgstr "Platino"
 
-#: launcher.cpp:3953
+#: launcher.cpp:3959
 msgid "Gold"
 msgstr "Oro"
 
-#: launcher.cpp:3953
+#: launcher.cpp:3959
 msgid "Silver"
 msgstr "Plata"
 
-#: launcher.cpp:3953
+#: launcher.cpp:3959
 msgid "Bronze"
 msgstr "Bronce"
 
-#: launcher.cpp:3967
+#: launcher.cpp:3973
 msgid "%d of %d won  ·  %d%%"
 msgstr "%d de %d obtenidos  ·  %d%%"
 
 #. text
-#: launcher.cpp:3995
+#: launcher.cpp:4001
 msgid "Hidden trophy"
 msgstr "Trofeo oculto"
 
 #. text
-#: launcher.cpp:3996
+#: launcher.cpp:4002
 msgid "What it is for shows once it is won."
 msgstr "Cómo se consigue se muestra cuando lo obtienes."
 
 #. text
-#: launcher.cpp:3997
+#: launcher.cpp:4003
 msgid "Won in the multiplayer, which this port does not have. The platinum does without it."
 msgstr "Se obtiene en el multijugador, que este port no tiene. El platino no lo necesita."
 
-#: launcher.cpp:4003
+#: launcher.cpp:4009
 msgid "Not in this port"
 msgstr "No está en este port"
 
-#: launcher.cpp:4003
+#: launcher.cpp:4009
 msgid "Not won yet"
 msgstr "Aún no obtenido"
 
 #. w_label
-#: launcher.cpp:4025 launcher.cpp:4111 launcher.cpp:6991 launcher.cpp:7019
+#: launcher.cpp:4031 launcher.cpp:4117 launcher.cpp:6997 launcher.cpp:7025
 msgid "HD textures"
 msgstr "Texturas HD"
 
-#: launcher.cpp:4085
+#: launcher.cpp:4091
 msgid "about %d minutes"
 msgstr "unos %d minutos"
 
-#: launcher.cpp:4085
+#: launcher.cpp:4091
 msgid "about %.1f hours"
 msgstr "unas %.1f horas"
 
-#: launcher.cpp:4097
+#: launcher.cpp:4103
 msgid "The game's own textures, made twice as big by your graphics card, as a mod for you alone. Clearest at 1440p and up, on what the camera sees close: cloth, leather, metal, the ground."
 msgstr "Las texturas del propio juego, hechas el doble de grandes por tu tarjeta gráfica, como un mod solo para ti. Se notan más a 1440p o más, en lo que la cámara ve de cerca: tela, cuero, metal, el suelo."
 
-#: launcher.cpp:4112
+#: launcher.cpp:4118
 msgid "Quick"
 msgstr "Rápido"
 
-#: launcher.cpp:4113
+#: launcher.cpp:4119
 msgid "Kratos, his weapons and chains"
 msgstr "Kratos, sus armas y cadenas"
 
-#: launcher.cpp:4114
+#: launcher.cpp:4120
 msgid "Every texture up to 512 a side: mostly the levels' small things, little to see in play"
 msgstr "Todas las texturas de hasta 512 por lado: sobre todo cosas pequeñas de los niveles, poco visible al jugar"
 
-#: launcher.cpp:4115
+#: launcher.cpp:4121
 msgid "Every texture up to 1024 a side"
 msgstr "Todas las texturas de hasta 1024 por lado"
 
 #. text
-#: launcher.cpp:4129
+#: launcher.cpp:4135
 msgid "Play, or closing this window, stops it: it goes on from there next time."
 msgstr "Jugar o cerrar esta ventana lo detiene: la próxima vez sigue desde ahí."
 
-#: launcher.cpp:4139
+#: launcher.cpp:4145
 msgid "Set up…"
 msgstr "Preparar…"
 
-#: launcher.cpp:4139
+#: launcher.cpp:4145
 msgid "Go on"
 msgstr "Seguir"
 
-#: launcher.cpp:4139
+#: launcher.cpp:4145
 msgid "Make"
 msgstr "Crear"
 
 #. w_button
-#: launcher.cpp:4141
+#: launcher.cpp:4147
 msgid "Delete…"
 msgstr "Eliminar…"
 
 #. toast_bad
-#: launcher.cpp:4144 launcher.cpp:6006
+#: launcher.cpp:4150 launcher.cpp:6012
 msgid "The HD textures could not be made"
 msgstr "No se pudieron crear las texturas HD"
 
-#: launcher.cpp:4145
+#: launcher.cpp:4151
 msgid "Made: it is in the list below"
 msgstr "Creadas: están en la lista de abajo"
 
-#: launcher.cpp:4146
+#: launcher.cpp:4152
 msgid "Needs a download of %d MB first, once"
 msgstr "Antes necesita una descarga de %d MB, una sola vez"
 
-#: launcher.cpp:4148
+#: launcher.cpp:4154
 msgid "Partly made: it goes on where it stopped"
 msgstr "Creadas en parte: sigue donde se detuvo"
 
-#: launcher.cpp:4149
+#: launcher.cpp:4155
 msgid "Takes %ls on this PC, and %.1f GB of disk"
 msgstr "Tarda %ls en este PC y ocupa %.1f GB de disco"
 
 #. text
-#: launcher.cpp:4156
+#: launcher.cpp:4162
 msgid "This graphics card's memory may be too small for it: a smaller choice is safer."
 msgstr "La memoria de esta tarjeta gráfica puede ser poca: una opción menor es más segura."
 
 #. toast_bad
-#: launcher.cpp:4222
+#: launcher.cpp:4228
 msgid "The mods folder could not be made"
 msgstr "No se pudo crear la carpeta de mods"
 
 #. text
-#: launcher.cpp:4269
+#: launcher.cpp:4275
 msgid "Mods folder"
 msgstr "Carpeta de mods"
 
 #. w_button
-#: launcher.cpp:4271
+#: launcher.cpp:4277
 msgid "Open folder…"
 msgstr "Abrir carpeta…"
 
 #. text
-#: launcher.cpp:4279
+#: launcher.cpp:4285
 msgid "No mods yet. Put a mod's folder or its .zip into the mods folder: it shows here, switched on."
 msgstr "Aún no hay mods. Pon la carpeta de un mod o su .zip en la carpeta de mods: aparecerá aquí, activado."
 
-#: launcher.cpp:4295
+#: launcher.cpp:4301
 msgid "by "
 msgstr "por "
 
-#: launcher.cpp:4295
+#: launcher.cpp:4301
 msgid "  ·  by "
 msgstr "  ·  por "
 
-#: launcher.cpp:4311
+#: launcher.cpp:4317
 msgid "Not read: %ls"
 msgstr "No leído: %ls"
 
-#: launcher.cpp:4314
+#: launcher.cpp:4320
 msgid "%d file"
 msgstr "%d archivo"
 
-#: launcher.cpp:4314
+#: launcher.cpp:4320
 msgid "%d files"
 msgstr "%d archivos"
 
-#: launcher.cpp:4318
+#: launcher.cpp:4324
 msgid "%d of them from %ls, above"
 msgstr "%d de ellos se toman de %ls, más arriba"
 
-#: launcher.cpp:4329
+#: launcher.cpp:4335
 msgid "archive: %d file"
 msgstr "archive: %d archivo"
 
-#: launcher.cpp:4329
+#: launcher.cpp:4335
 msgid "archive: %d files"
 msgstr "archive: %d archivos"
 
-#: launcher.cpp:4332
+#: launcher.cpp:4338
 msgid "text: %d file"
 msgstr "text: %d archivo"
 
-#: launcher.cpp:4332
+#: launcher.cpp:4338
 msgid "text: %d files"
 msgstr "text: %d archivos"
 
-#: launcher.cpp:4333
+#: launcher.cpp:4339
 msgid ", packed when the game starts"
 msgstr ", se empaquetan al iniciar el juego"
 
-#: launcher.cpp:4337
+#: launcher.cpp:4343
 msgid "textures: %d picture"
 msgstr "textures: %d imagen"
 
-#: launcher.cpp:4337
+#: launcher.cpp:4343
 msgid "textures: %d pictures"
 msgstr "textures: %d imágenes"
 
-#: launcher.cpp:4338
+#: launcher.cpp:4344
 msgid ", %d more by aliases.txt"
 msgstr ", %d más por aliases.txt"
 
-#: launcher.cpp:4340
+#: launcher.cpp:4346
 msgid "not read by this build yet:"
 msgstr "esta versión aún no lee:"
 
-#: launcher.cpp:4361
+#: launcher.cpp:4367
 msgid "At the last start the mods' archive and text were not packed: %ls"
 msgstr "En el último inicio no se empaquetaron archive y text de los mods: %ls"
 
 #. text
-#: launcher.cpp:4367
+#: launcher.cpp:4373
 msgid "The first one in the list wins where two mods have the same file. Mods are files alone: the game's folder is never changed."
 msgstr "Si dos mods tienen el mismo archivo, gana el primero de la lista. Los mods son solo archivos: la carpeta del juego nunca se modifica."
 
 #. text
-#: launcher.cpp:4369
+#: launcher.cpp:4375
 msgid "Use mods is off: the game starts without any of them."
 msgstr "Usar mods está desactivado: el juego se inicia sin ninguno."
 
-#: launcher.cpp:4390
+#: launcher.cpp:4396
 msgid "other players can reach it"
 msgstr "otros jugadores pueden conectarse a él"
 
-#: launcher.cpp:4391
+#: launcher.cpp:4397
 msgid "others reach it once introduced"
 msgstr "otros se conectan a él tras ser presentados"
 
-#: launcher.cpp:4392
+#: launcher.cpp:4398
 msgid "others reach it only through another node"
 msgstr "otros solo se conectan a él a través de otro nodo"
 
-#: launcher.cpp:4393
+#: launcher.cpp:4399
 msgid "how others reach it is not known yet"
 msgstr "aún no se sabe cómo se conectan a él los demás"
 
-#: launcher.cpp:4394
+#: launcher.cpp:4400
 msgid "Your node is on: %ls."
 msgstr "Tu nodo está activo: %ls."
 
-#: launcher.cpp:4395
+#: launcher.cpp:4401
 msgid "Your node is starting…"
 msgstr "Tu nodo se está iniciando…"
 
-#: launcher.cpp:4396
+#: launcher.cpp:4402
 msgid "Your node did not start: %ls"
 msgstr "Tu nodo no se inició: %ls"
 
-#: launcher.cpp:4397
+#: launcher.cpp:4403
 msgid "Your node starts once your online ID is set."
 msgstr "Tu nodo se inicia cuando configures tu ID online."
 
-#: launcher.cpp:4401
+#: launcher.cpp:4407
 msgid "Another player online has the same online ID as you. The game tells players apart by it, so the two of you never meet in a match: change yours."
 msgstr "Otro jugador conectado tiene el mismo ID online que tú. El juego distingue a los jugadores por él, así que nunca coincidiréis en una partida: cambia el tuyo."
 
-#: launcher.cpp:4408
+#: launcher.cpp:4414
 msgid "Your community node is on. Players on it: %d. Pairs that play through it now: %d."
 msgstr "Tu nodo de la comunidad está activo. Jugadores en él: %d. Parejas que juegan ahora a través de él: %d."
 
-#: launcher.cpp:4411
+#: launcher.cpp:4417
 msgid "Your PC is not a community node yet: nothing from the internet reaches it. Allow Python in Windows' firewall, and forward UDP port %d on your router to this PC. It is checked again every few minutes."
 msgstr "Tu PC aún no es un nodo de la comunidad: nada le llega desde internet. Permite Python en el firewall de Windows y redirige el puerto UDP %d del router a este PC. Se vuelve a comprobar cada pocos minutos."
 
-#: launcher.cpp:4415
+#: launcher.cpp:4421
 msgid "Your PC cannot be a community node on this connection: another router, or the address your provider shares between its customers (CGNAT), is in front of your router, and lets nothing in."
 msgstr "Tu PC no puede ser un nodo de la comunidad con esta conexión: delante de tu router hay otro router, o la dirección que tu proveedor comparte entre sus clientes (CGNAT), y no deja entrar nada."
 
-#: launcher.cpp:4418
+#: launcher.cpp:4424
 msgid "Your PC is not a community node: another program uses UDP port %d."
 msgstr "Tu PC no es un nodo de la comunidad: otro programa usa el puerto UDP %d."
 
-#: launcher.cpp:4420
+#: launcher.cpp:4426
 msgid "Your PC is not a community node yet: no server answered the check whether the internet reaches it. It is tried again every few minutes."
 msgstr "Tu PC aún no es un nodo de la comunidad: ningún servidor respondió a la comprobación de si es accesible desde internet. Se reintenta cada pocos minutos."
 
-#: launcher.cpp:4422
+#: launcher.cpp:4428
 msgid "Your community node: checking whether the internet reaches it…"
 msgstr "Tu nodo de la comunidad: comprobando si es accesible desde internet…"
 
-#: launcher.cpp:4426
+#: launcher.cpp:4432
 msgid "Auto finds the other players through the BitTorrent DHT and on this PC's network: anyone who looks for Ascension-R players there can see this PC's address while this window or the game is open on Auto. Windows may ask to let Python through: allow it."
 msgstr "Auto encuentra a los demás jugadores mediante la DHT de BitTorrent y en la red de este PC: cualquiera que busque jugadores de Ascension-R ahí puede ver la dirección de este PC mientras esta ventana o el juego estén abiertos en Auto. Puede que Windows pida dejar pasar a Python: permítelo."
 
-#: launcher.cpp:4436
+#: launcher.cpp:4442
 msgid "Players on this PC's network join at %ls. From the internet: forward TCP 10070 and 10012 and TCP and UDP 36101 to this PC on its router and give them its internet address, or have everyone join one virtual network (Tailscale, ZeroTier, Radmin VPN) and give its address. Windows may ask to let Python through: allow it."
 msgstr "Los jugadores de la red de este PC se unen en %ls. Desde internet: redirige TCP 10070 y 10012 y TCP y UDP 36101 a este PC en su router y dales su dirección de internet, o haz que todos se unan a una misma red virtual (Tailscale, ZeroTier, Radmin VPN) y da su dirección en ella. Puede que Windows pida dejar pasar a Python: permítelo."
 
-#: launcher.cpp:4439
+#: launcher.cpp:4445
 msgid "this PC's address"
 msgstr "la dirección de este PC"
 
-#: launcher.cpp:4443
+#: launcher.cpp:4449
 msgid "The players you play with see your PC's address. Nothing goes to Sony's servers."
 msgstr "Los jugadores con los que juegas ven la dirección de tu PC. No se envía nada a los servidores de Sony."
 
-#: launcher.cpp:4448
+#: launcher.cpp:4454
 msgid "Players who cannot reach each other go through a node. Click one to have your matches use it wherever it can carry them; when it cannot, the quickest is used. A node does not decide whom you meet. Each name is the one its owner gave it."
 msgstr "Los jugadores que no pueden conectarse entre sí pasan por un nodo. Haz clic en uno para que tus partidas lo usen siempre que pueda llevarlas; si no puede, se usa el más rápido. Un nodo no decide con quién te encuentras. Cada nombre lo puso su dueño."
 
 #. toast_bad
-#: launcher.cpp:4456 launcher.cpp:7244 launcher.cpp:7251
+#: launcher.cpp:4462 launcher.cpp:7250 launcher.cpp:7257
 msgid "The choice could not be saved"
 msgstr "No se pudo guardar la elección"
 
-#: launcher.cpp:4463
+#: launcher.cpp:4469
 msgid "Write with everyone who is online on Auto: to find a match, or a time to play."
 msgstr "Escribe a todos los que están en línea en Auto: para encontrar partida o quedar a una hora."
 
-#: launcher.cpp:4475
+#: launcher.cpp:4481
 msgid "Open the chat (%d new)"
 msgstr "Abrir el chat (%d nuevos)"
 
 #. w_label
-#: launcher.cpp:4476 game_menu.cpp:48
+#: launcher.cpp:4482 game_menu.cpp:48
 msgid "Chat"
 msgstr "Chat"
 
 #. w_button
-#: launcher.cpp:4477
+#: launcher.cpp:4483
 msgid "Open the chat"
 msgstr "Abrir el chat"
 
-#: launcher.cpp:4500
+#: launcher.cpp:4506
 msgid "COMMUNITY NODES: %d"
 msgstr "NODOS DE LA COMUNIDAD: %d"
 
 #. text
-#: launcher.cpp:4504
+#: launcher.cpp:4510
 msgid "Looking for nodes… This can take half a minute."
 msgstr "Buscando nodos… Puede tardar medio minuto."
 
 #. text
-#: launcher.cpp:4505
+#: launcher.cpp:4511
 msgid "None found yet. Players who reach each other themselves need none."
 msgstr "Aún no se ha encontrado ninguno. Los jugadores que se conectan directamente no lo necesitan."
 
 #. text
-#: launcher.cpp:4510
+#: launcher.cpp:4516
 msgid "Automatic: the quickest"
 msgstr "Automático: el más rápido"
 
-#: launcher.cpp:4521
+#: launcher.cpp:4527
 msgid "Node without a name"
 msgstr "Nodo sin nombre"
 
-#: launcher.cpp:4522
+#: launcher.cpp:4528
 msgid "%d ms · "
 msgstr "%d ms · "
 
-#: launcher.cpp:4523
+#: launcher.cpp:4529
 msgid "players: %d"
 msgstr "jugadores: %d"
 
-#: launcher.cpp:4524
+#: launcher.cpp:4530
 msgid " · in use"
 msgstr " · en uso"
 
-#: launcher.cpp:4525
+#: launcher.cpp:4531
 msgid "does not answer now: the quickest is used"
 msgstr "ahora no responde: se usa el más rápido"
 
-#: launcher.cpp:4529
+#: launcher.cpp:4535
 msgid "and %d more nodes"
 msgstr "y %d nodos más"
 
-#: launcher.cpp:4553
+#: launcher.cpp:4559
 msgid "ONLINE NOW: %d"
 msgstr "EN LÍNEA AHORA: %d"
 
 #. text
-#: launcher.cpp:4557
+#: launcher.cpp:4563
 msgid "Looking for players… This can take half a minute."
 msgstr "Buscando jugadores… Puede tardar medio minuto."
 
 #. text
-#: launcher.cpp:4558
+#: launcher.cpp:4564
 msgid "No other player yet. Players show up here while their launcher or game runs on Auto."
 msgstr "Aún no hay más jugadores. Los jugadores aparecen aquí mientras su launcher o su juego funcionan en Auto."
 
-#: launcher.cpp:4569
+#: launcher.cpp:4575
 msgid " · through %ls"
 msgstr " · a través de %ls"
 
-#: launcher.cpp:4569
+#: launcher.cpp:4575
 msgid " · through another node"
 msgstr " · a través de otro nodo"
 
-#: launcher.cpp:4571
+#: launcher.cpp:4577
 msgid " · other multiplayer data, no match together"
 msgstr " · otros datos multijugador, sin partidas juntos"
 
-#: launcher.cpp:4572
+#: launcher.cpp:4578
 msgid " · heard of from another node"
 msgstr " · anunciado por otro nodo"
 
-#: launcher.cpp:4577 game_menu.cpp:820
+#: launcher.cpp:4583 game_menu.cpp:822
 msgid "and %d more"
 msgstr "y %d más"
 
-#: launcher.cpp:4603
+#: launcher.cpp:4609
 msgid "Which key or mouse button plays each PS3 button."
 msgstr "Qué tecla o botón del mouse hace de cada botón de PS3."
 
 #. w_label
-#: launcher.cpp:4665
+#: launcher.cpp:4671
 msgid "Keyboard keys"
 msgstr "Asignación de teclas"
 
 #. w_button
-#: launcher.cpp:4666
+#: launcher.cpp:4672
 msgid "Edit keys…"
 msgstr "Editar teclas…"
 
 #. text
-#: launcher.cpp:4674
+#: launcher.cpp:4680
 msgid "Off: drawn as on the PS3. The game reads these when it starts."
 msgstr "Desactivados: se dibuja como en PS3. El juego los lee al iniciarse."
 
-#: launcher.cpp:4717
+#: launcher.cpp:4723
 msgid "no AA"
 msgstr "sin AA"
 
-#: launcher.cpp:4719
+#: launcher.cpp:4725
 msgid "frame generation"
 msgstr "generación de fotogramas"
 
-#: launcher.cpp:4719
+#: launcher.cpp:4725
 msgid "ANR FG"
 msgstr "ANR FG"
 
-#: launcher.cpp:4720
+#: launcher.cpp:4726
 msgid "no cap"
 msgstr "sin límite"
 
 #. w_button
-#: launcher.cpp:4730
+#: launcher.cpp:4736
 msgid "PLAY"
 msgstr "JUGAR"
 
-#: launcher.cpp:4731
+#: launcher.cpp:4737
 msgid "QUIT"
 msgstr "SALIR"
 
-#: launcher.cpp:4731
+#: launcher.cpp:4737
 msgid "SAVE"
 msgstr "GUARDAR"
 
 #. text_w, w_button
-#: launcher.cpp:4731 launcher.cpp:4837 launcher.cpp:4838
+#: launcher.cpp:4737 launcher.cpp:4843 launcher.cpp:4844
 msgid "DEFAULTS"
 msgstr "RESTABLECER"
 
-#: launcher.cpp:4756
+#: launcher.cpp:4762
 msgid "%ls preset"
 msgstr "Preajuste %ls"
 
-#: launcher.cpp:4757
+#: launcher.cpp:4763
 msgid "Custom setup"
 msgstr "Personalizado"
 
 #. text, glow_text
-#: launcher.cpp:4810 launcher.cpp:4811
+#: launcher.cpp:4816 launcher.cpp:4817
 msgid "KEYBOARD KEYS"
 msgstr "ASIGNACIÓN DE TECLAS"
 
 #. text
-#: launcher.cpp:4812
+#: launcher.cpp:4818
 msgid "Click an action, then press a key or a mouse button. Backspace clears it, Esc gives up. Edit ascension-r.ini to give an action more than one key."
 msgstr "Haz clic en una acción y pulsa una tecla o un botón del mouse. Retroceso la borra, Esc cancela. Edita ascension-r.ini para dar a una acción más de una tecla."
 
 #. text
-#: launcher.cpp:4831
+#: launcher.cpp:4837
 msgid "Press a key or button"
 msgstr "Pulsa una tecla o botón"
 
 #. text_w, w_button
-#: launcher.cpp:4837 launcher.cpp:4840
+#: launcher.cpp:4843 launcher.cpp:4846
 msgid "CANCEL"
 msgstr "CANCELAR"
 
 #. w_button
-#: launcher.cpp:4839
+#: launcher.cpp:4845
 msgid "OK"
 msgstr "ACEPTAR"
 
 #. text, glow_text
-#: launcher.cpp:4857 launcher.cpp:4858
+#: launcher.cpp:4863 launcher.cpp:4864
 msgid "CHAT"
 msgstr "CHAT"
 
-#: launcher.cpp:4862
+#: launcher.cpp:4868
 msgid "Players who can read it now: %d"
 msgstr "Jugadores que pueden leerlo ahora: %d"
 
-#: launcher.cpp:4863 game_menu.cpp:557
+#: launcher.cpp:4869 game_menu.cpp:559
 msgid "Only %ls can read it"
 msgstr "Solo puede leerlo %ls"
 
-#: launcher.cpp:4863
+#: launcher.cpp:4869
 msgid "%ls is not online"
 msgstr "%ls no está en línea"
 
-#: launcher.cpp:4865
+#: launcher.cpp:4871
 msgid "Your node is not on"
 msgstr "Tu nodo no está activo"
 
-#: launcher.cpp:4868
+#: launcher.cpp:4874
 msgid "Everyone online on Auto can read this, and so can the owner of a community node it goes through: write nothing private here. Nobody checks what is written. Click a player's name to write to them alone or to block them."
 msgstr "Todos los que están en línea en Automático pueden leer esto, y también el dueño de un nodo comunitario por el que pase: no escribas aquí nada privado. Nadie revisa lo que se escribe. Haz clic en el nombre de un jugador para escribirle solo a él o bloquearlo."
 
-#: launcher.cpp:4872
+#: launcher.cpp:4878
 msgid "Private: the owner of a node it goes through cannot read it either. To be sure who this is, ask for their code in another way, a call for example. Both of you must have the same: %ls"
 msgstr "Privado: tampoco puede leerlo el dueño de un nodo por el que pase. Para saber con seguridad quién es, pídele su código por otro medio, por ejemplo una llamada. Los dos debéis tener el mismo: %ls"
 
-#: launcher.cpp:4875
+#: launcher.cpp:4881
 msgid "What was written stays on both PCs. Nothing can be sent until this player is online again."
 msgstr "Lo escrito queda en los dos PC. No se puede enviar nada hasta que este jugador vuelva a estar en línea."
 
-#: launcher.cpp:4886
+#: launcher.cpp:4892
 msgid "Everyone"
 msgstr "Todos"
 
-#: launcher.cpp:4930
+#: launcher.cpp:4936
 msgid "This name was another player's before."
 msgstr "Este nombre era antes de otro jugador."
 
-#: launcher.cpp:4931
+#: launcher.cpp:4937
 msgid "Nobody got this message."
 msgstr "Nadie recibió este mensaje."
 
-#: launcher.cpp:4932
+#: launcher.cpp:4938
 msgid "In your match only."
 msgstr "Solo en tu partida."
 
 #. text
-#: launcher.cpp:4954 game_menu.cpp:657
+#: launcher.cpp:4960 game_menu.cpp:659
 msgid "Nothing was written yet. Say hello!"
 msgstr "Aún no se ha escrito nada. ¡Saluda!"
 
-#: launcher.cpp:4971
+#: launcher.cpp:4977
 msgid "You"
 msgstr "Tú"
 
 #. text_w, w_button
-#: launcher.cpp:4991 launcher.cpp:4998
+#: launcher.cpp:4997 launcher.cpp:5004
 msgid "Block"
 msgstr "Bloquear"
 
 #. text_w, w_button
-#: launcher.cpp:4991 launcher.cpp:4997 launcher.cpp:6782
+#: launcher.cpp:4997 launcher.cpp:5003 launcher.cpp:6788
 msgid "Cancel"
 msgstr "Cancelar"
 
 #. text_w, w_button
-#: launcher.cpp:4993 launcher.cpp:4994
+#: launcher.cpp:4999 launcher.cpp:5000
 msgid "Write to them alone"
 msgstr "Escribirle en privado"
 
-#: launcher.cpp:4996
+#: launcher.cpp:5002
 msgid "Block %ls? You will not see what they write."
 msgstr "¿Bloquear a %ls? No verás lo que escriba."
 
-#: launcher.cpp:5001
+#: launcher.cpp:5007
 msgid "Blocked, click to undo:"
 msgstr "Bloqueados, clic para deshacer:"
 
 #. text_w, w_button
-#: launcher.cpp:5017 launcher.cpp:5019
+#: launcher.cpp:5023 launcher.cpp:5025
 msgid "SEND"
 msgstr "ENVIAR"
 
 #. text_w, w_button
-#: launcher.cpp:5017 launcher.cpp:5018
+#: launcher.cpp:5023 launcher.cpp:5024
 msgid "CLOSE"
 msgstr "CERRAR"
 
 #. text
-#: launcher.cpp:5023 game_menu.cpp:640
+#: launcher.cpp:5029 game_menu.cpp:642
 msgid "Write a message"
 msgstr "Escribe un mensaje"
 
 #. toast
-#: launcher.cpp:5455
+#: launcher.cpp:5461
 msgid "Game ready"
 msgstr "Juego listo"
 
 #. toast_bad, toast
-#: launcher.cpp:5464 launcher.cpp:6001
+#: launcher.cpp:5470 launcher.cpp:6007
 msgid "Stopped"
 msgstr "Detenido"
 
 #. toast_bad
-#: launcher.cpp:5464 launcher.cpp:5486
+#: launcher.cpp:5470 launcher.cpp:5492
 msgid "The game could not be prepared"
 msgstr "No se pudo preparar el juego"
 
 #. pick_file
-#: launcher.cpp:5474
+#: launcher.cpp:5480
 msgid "Choose GOWA.elf"
 msgstr "Elegir GOWA.elf"
 
-#: launcher.cpp:5476
+#: launcher.cpp:5482
 msgid "Not GOWA.elf 1.12: decrypt GOWA.SELF of the update, not EBOOT.BIN"
 msgstr "No es GOWA.elf 1.12: descifra GOWA.SELF de la actualización, no EBOOT.BIN"
 
 #. toast_bad
-#: launcher.cpp:5477
+#: launcher.cpp:5483
 msgid "Not the game's GOWA.elf"
 msgstr "No es el GOWA.elf del juego"
 
-#: launcher.cpp:5485
+#: launcher.cpp:5491
 msgid "Could not keep GOWA.elf"
 msgstr "No se pudo guardar GOWA.elf"
 
-#: launcher.cpp:5502
+#: launcher.cpp:5508
 msgid "another release"
 msgstr "otra edición"
 
-#: launcher.cpp:5502
+#: launcher.cpp:5508
 msgid "not decrypted"
 msgstr "sin descifrar"
 
-#: launcher.cpp:5502
+#: launcher.cpp:5508
 msgid "another build"
 msgstr "otra compilación"
 
 #. toast
-#: launcher.cpp:5511 launcher.cpp:5538
+#: launcher.cpp:5517 launcher.cpp:5544
 msgid "No better copy found"
 msgstr "No se encontró una copia mejor"
 
 #. toast
-#: launcher.cpp:5515
+#: launcher.cpp:5521
 msgid "Game found"
 msgstr "Juego encontrado"
 
 #. toast
-#: launcher.cpp:5515
+#: launcher.cpp:5521
 msgid "Game folder set"
 msgstr "Carpeta del juego elegida"
 
 #. toast_bad
-#: launcher.cpp:5518 launcher.cpp:5533 launcher.cpp:7316
+#: launcher.cpp:5524 launcher.cpp:5539 launcher.cpp:7322
 msgid "The game's folder could not be set"
 msgstr "No se pudo establecer la carpeta del juego"
 
-#: launcher.cpp:5520
+#: launcher.cpp:5526
 msgid "Found %ls in %ls. This port runs %ls 1.12"
 msgstr "Se encontró %ls en %ls. Este port usa %ls 1.12"
 
 #. toast_bad
-#: launcher.cpp:5521
+#: launcher.cpp:5527
 msgid "Another release of the game"
 msgstr "Otra edición del juego"
 
 #. toast_bad
-#: launcher.cpp:5526
+#: launcher.cpp:5532
 msgid "The disc is an ISO"
 msgstr "El disco es una ISO"
 
 #. toast_bad
-#: launcher.cpp:5526
+#: launcher.cpp:5532
 msgid "Found the update, not the disc"
 msgstr "Se encontró la actualización, no el disco"
 
 #. toast_bad
-#: launcher.cpp:5530
+#: launcher.cpp:5536
 msgid "Found the disc, not its update"
 msgstr "Se encontró el disco, no su actualización"
 
 #. toast_bad
-#: launcher.cpp:5531
+#: launcher.cpp:5537
 msgid "The disc's files are encrypted"
 msgstr "Los archivos del disco están cifrados"
 
 #. toast_bad
-#: launcher.cpp:5532
+#: launcher.cpp:5538
 msgid "Found the game, but not all of it"
 msgstr "Se encontró el juego, pero no completo"
 
 #. toast_bad
-#: launcher.cpp:5532
+#: launcher.cpp:5538
 msgid "Found the game, but not 1.12's files"
 msgstr "Se encontró el juego, pero no los archivos de 1.12"
 
-#: launcher.cpp:5535
+#: launcher.cpp:5541
 msgid "No game in %ls"
 msgstr "No hay juego en %ls"
 
 #. toast_bad
-#: launcher.cpp:5536
+#: launcher.cpp:5542
 msgid "No game in that folder"
 msgstr "No hay juego en esa carpeta"
 
-#: launcher.cpp:5540
+#: launcher.cpp:5546
 msgid "Not found on this PC. Browse to its folder (%ls)"
 msgstr "No se encontró en este PC. Usa Examinar para ir a su carpeta (%ls)"
 
 #. toast_bad
-#: launcher.cpp:5551 launcher.cpp:5681
+#: launcher.cpp:5557 launcher.cpp:5687
 msgid "No shader cache in the settings"
 msgstr "No hay caché de shaders en los ajustes"
 
 #. toast
-#: launcher.cpp:5579
+#: launcher.cpp:5585
 msgid "No compiled shaders to clear"
 msgstr "No hay shaders compilados que borrar"
 
-#: launcher.cpp:5583
+#: launcher.cpp:5589
 msgid "Move %.0f MB of compiled shaders to the Recycle Bin?\n\nThe next start builds the vertex shaders first; the rest come as the game reaches them."
 msgstr "¿Mover %.0f MB de shaders compilados a la Papelera de reciclaje?\n\nEl próximo inicio compila primero los vertex shaders; el resto llegan a medida que el juego los necesita."
 
 #. toast_bad
-#: launcher.cpp:5592 launcher.cpp:5609
+#: launcher.cpp:5598 launcher.cpp:5615
 msgid "Not cleared: is the game running?"
 msgstr "No se borraron: ¿se está ejecutando el juego?"
 
 #. toast
-#: launcher.cpp:5593
+#: launcher.cpp:5599
 msgid "Shaders cleared"
 msgstr "Shaders borrados"
 
 #. toast
-#: launcher.cpp:5601
+#: launcher.cpp:5607
 msgid "The game cache is empty"
 msgstr "La caché del juego está vacía"
 
-#: launcher.cpp:5605
+#: launcher.cpp:5611
 msgid "Delete the game cache (%.1f GB)?\n\nYour saves and settings are not in it. The game makes it again as you play."
 msgstr "¿Eliminar la caché del juego (%.1f GB)?\n\nTus partidas guardadas y ajustes no están en ella. El juego la vuelve a crear mientras juegas."
 
-#: launcher.cpp:5608
+#: launcher.cpp:5614
 msgid "Clear the game cache"
 msgstr "Vaciar la caché del juego"
 
 #. toast
-#: launcher.cpp:5610
+#: launcher.cpp:5616
 msgid "Game cache cleared"
 msgstr "Caché del juego vaciada"
 
-#: launcher.cpp:5662
+#: launcher.cpp:5668
 msgid "Pixel shaders built: %u new, %u kept from before%s"
 msgstr "Pixel shaders compilados: %u nuevos, %u ya existentes%s"
 
-#: launcher.cpp:5662
+#: launcher.cpp:5668
 msgid ", some failed"
 msgstr ", algunos fallaron"
 
-#: launcher.cpp:5666
+#: launcher.cpp:5672
 msgid "Shaders not built: %s"
 msgstr "Shaders sin compilar: %s"
 
 #. toast
-#: launcher.cpp:5669
+#: launcher.cpp:5675
 msgid "Building shaders stopped"
 msgstr "Compilación de shaders detenida"
 
 #. toast_bad
-#: launcher.cpp:5710 launcher.cpp:5733
+#: launcher.cpp:5716 launcher.cpp:5739
 msgid "Could not start building shaders"
 msgstr "No se pudo iniciar la compilación de shaders"
 
-#: launcher.cpp:5812
+#: launcher.cpp:5818
 msgid "it stopped (%lu)%ls"
 msgstr "se detuvo (%lu)%ls"
 
-#: launcher.cpp:5932
+#: launcher.cpp:5938
 msgid "No Kit folder beside the program"
 msgstr "No hay carpeta Kit junto al programa"
 
-#: launcher.cpp:5946
+#: launcher.cpp:5952
 msgid "Could not start the build"
 msgstr "No se pudo iniciar la compilación"
 
 #. toast
-#: launcher.cpp:5954 launcher.cpp:7052
+#: launcher.cpp:5960 launcher.cpp:7058
 msgid "Wait for the HD textures to finish, or stop them first (Mods tab)"
 msgstr "Espera a que terminen las texturas HD, o detenlas primero (pestaña Mods)"
 
 #. toast
-#: launcher.cpp:5957
+#: launcher.cpp:5963
 msgid "Building the game's code: about 25 minutes"
 msgstr "Compilando el código del juego: unos 25 minutos"
 
 #. toast
-#: launcher.cpp:5957
+#: launcher.cpp:5963
 msgid "Building the game's code: about 10 minutes"
 msgstr "Compilando el código del juego: unos 10 minutos"
 
 #. toast
-#: launcher.cpp:5965 launcher.cpp:7051
+#: launcher.cpp:5971 launcher.cpp:7057
 msgid "Wait for the game's code build to finish first"
 msgstr "Espera primero a que termine la compilación del código del juego"
 
 #. toast_bad
-#: launcher.cpp:5983
+#: launcher.cpp:5989
 msgid "The HD textures could not be started"
 msgstr "No se pudo iniciar la creación de las texturas HD"
 
 #. toast
-#: launcher.cpp:6000
+#: launcher.cpp:6006
 msgid "HD textures: ready to make"
 msgstr "Texturas HD: listas para crear"
 
 #. toast
-#: launcher.cpp:6000
+#: launcher.cpp:6006
 msgid "The HD textures are made"
 msgstr "Las texturas HD están creadas"
 
 #. toast
-#: launcher.cpp:6001
+#: launcher.cpp:6007
 msgid "Stopped: Go on makes the rest"
 msgstr "Detenido: Seguir crea el resto"
 
 #. toast_bad
-#: launcher.cpp:6005
+#: launcher.cpp:6011
 msgid "HD textures: something they need is missing, set them up again"
 msgstr "Texturas HD: falta algo que necesitan, prepáralas otra vez"
 
 #. toast
-#: launcher.cpp:6057
+#: launcher.cpp:6063
 msgid "The game's code is built"
 msgstr "Código del juego compilado"
 
 #. toast
-#: launcher.cpp:6058
+#: launcher.cpp:6064
 msgid "Stopped: Build goes on from there"
 msgstr "Detenido: Compilar continuará desde ahí"
 
 #. toast_bad
-#: launcher.cpp:6059
+#: launcher.cpp:6065
 msgid "The game's code could not be built"
 msgstr "No se pudo compilar el código del juego"
 
 #. toast_bad
-#: launcher.cpp:6072
+#: launcher.cpp:6078
 msgid "The game's code was damaged: building it again"
 msgstr "El código del juego estaba dañado: se compila de nuevo"
 
 #. toast_bad
-#: launcher.cpp:6074
+#: launcher.cpp:6080
 msgid "The game's code could not be loaded"
 msgstr "No se pudo cargar el código del juego"
 
 #. toast_bad
-#: launcher.cpp:6083
+#: launcher.cpp:6089
 msgid "No build log yet"
 msgstr "Sin registro de compilación"
 
-#: launcher.cpp:6109
+#: launcher.cpp:6115
 msgid "The report is a zip file for you to attach to an issue on GitHub. The game sends nothing by itself.\n\nIt holds the logs of your last sessions, your button presses and the files the game opened in them, your settings, the log of building the game's code, this PC's hardware and driver versions, and Windows' records of crashes of this game.\n\nFolder paths and your Windows name are hidden. No game files are in it."
 msgstr "El informe es un archivo zip para que lo adjuntes a un issue en GitHub. El juego no envía nada por sí solo.\n\nContiene los registros de tus últimas sesiones, los botones que pulsaste y los archivos que abrió el juego en ellas, tus ajustes, el registro de la compilación del código del juego, el hardware y las versiones de controladores de este PC, y los registros de Windows de los cierres inesperados de este juego.\n\nLas rutas de carpetas y tu nombre de Windows se ocultan. No incluye archivos del juego."
 
-#: launcher.cpp:6116
+#: launcher.cpp:6122
 msgid "The report is a zip file for you to attach to an issue on GitHub. The game sends nothing by itself.\n\nIt holds the logs of your last sessions, your button presses and the files the game opened in them, your settings, this PC's hardware and driver versions, and Windows' records of crashes of this game.\n\nFolder paths and your Windows name are hidden. No game files are in it."
 msgstr "El informe es un archivo zip para que lo adjuntes a un issue en GitHub. El juego no envía nada por sí solo.\n\nContiene los registros de tus últimas sesiones, los botones que pulsaste y los archivos que abrió el juego en ellas, tus ajustes, el hardware y las versiones de controladores de este PC, y los registros de Windows de los cierres inesperados de este juego.\n\nLas rutas de carpetas y tu nombre de Windows se ocultan. No incluye archivos del juego."
 
-#: launcher.cpp:6124
+#: launcher.cpp:6130
 msgid "Make the report"
 msgstr "Crear el informe"
 
-#: launcher.cpp:6132
+#: launcher.cpp:6138
 msgid "Make a problem report?"
 msgstr "¿Crear un informe del problema?"
 
-#: launcher.cpp:6134
+#: launcher.cpp:6140
 msgid "Include my saves, so the problem can be loaded where it happened"
 msgstr "Incluir mis partidas guardadas, para poder cargar el problema donde ocurrió"
 
 #. toast_bad
-#: launcher.cpp:6148
+#: launcher.cpp:6154
 msgid "Could not make the report"
 msgstr "No se pudo crear el informe"
 
-#: launcher.cpp:6154
+#: launcher.cpp:6160
 msgid "%ls\n\nAttach it to a new issue and say what happened and where you were in the game."
 msgstr "%ls\n\nAdjúntalo a un nuevo issue y cuenta qué pasó y en qué parte del juego estabas."
 
-#: launcher.cpp:6157
+#: launcher.cpp:6163
 msgid "Open GitHub"
 msgstr "Abrir GitHub"
 
-#: launcher.cpp:6157
+#: launcher.cpp:6163
 msgid "Show the file"
 msgstr "Mostrar el archivo"
 
-#: launcher.cpp:6165
+#: launcher.cpp:6171
 msgid "The report is ready"
 msgstr "El informe está listo"
 
-#: launcher.cpp:6192
+#: launcher.cpp:6198
 msgid "The GPU stopped behind frame generation's swap chain (AMD FSR), which has happened at the start of the game on some PCs. Turning it off keeps everything else, FSR's scaling too. You can turn it on again in the Graphics tab."
 msgstr "La GPU se detuvo tras la swap chain de la generación de fotogramas (AMD FSR), algo que ha ocurrido al iniciar el juego en algunos PC. Desactivarla mantiene todo lo demás, también el escalado de FSR. Puedes volver a activarla en la pestaña Gráficos."
 
-#: launcher.cpp:6198
+#: launcher.cpp:6204
 msgid "Turn frame generation off"
 msgstr "Desactivar generación de fotogramas"
 
-#: launcher.cpp:6198
+#: launcher.cpp:6204
 msgid "Keep it on"
 msgstr "Dejarla activada"
 
-#: launcher.cpp:6205
+#: launcher.cpp:6211
 msgid "The game froze in the last session, with frame generation on"
 msgstr "El juego se congeló en la última sesión, con la generación de fotogramas activada"
 
-#: launcher.cpp:6212
+#: launcher.cpp:6218
 msgid "The game froze with frame generation on"
 msgstr "El juego se congeló con la generación de fotogramas activada"
 
 #. toast
-#: launcher.cpp:6218
+#: launcher.cpp:6224
 msgid "Frame generation is off"
 msgstr "Generación de fotogramas desactivada"
 
 #. toast_bad
-#: launcher.cpp:6219
+#: launcher.cpp:6225
 msgid "Could not save the settings"
 msgstr "No se pudieron guardar los ajustes"
 
-#: launcher.cpp:6231
+#: launcher.cpp:6237
 msgid "The last session crashed. Make a report of it?"
 msgstr "La última sesión se cerró por un error. ¿Crear un informe?"
 
-#: launcher.cpp:6232
+#: launcher.cpp:6238
 msgid "The last session lost the graphics device. Make a report of it?"
 msgstr "La última sesión perdió el dispositivo gráfico. ¿Crear un informe?"
 
-#: launcher.cpp:6233
+#: launcher.cpp:6239
 msgid "The game froze in the last session. Make a report of it?"
 msgstr "El juego se congeló en la última sesión. ¿Crear un informe?"
 
-#: launcher.cpp:6234
+#: launcher.cpp:6240
 msgid "The game did not start in the last session. Make a report of it?"
 msgstr "El juego no se inició en la última sesión. ¿Crear un informe?"
 
-#: launcher.cpp:6235
+#: launcher.cpp:6241
 msgid "The last session stopped without saying why. Make a report of it?"
 msgstr "La última sesión se detuvo sin indicar el motivo. ¿Crear un informe?"
 
-#: launcher.cpp:6254
+#: launcher.cpp:6260
 msgid "The game's folder: %ls, or a folder it is under"
 msgstr "La carpeta del juego: %ls, o una carpeta que la contenga"
 
 #. snprintf
-#: launcher.cpp:6536
+#: launcher.cpp:6542
 msgid "no save files to export"
 msgstr "no hay archivos de guardado para exportar"
 
 #. snprintf
-#: launcher.cpp:6540
+#: launcher.cpp:6546
 msgid "export failed"
 msgstr "error al exportar"
 
 #. snprintf
-#: launcher.cpp:6545
+#: launcher.cpp:6551
 msgid "could not save destination zip file"
 msgstr "no se pudo guardar el archivo zip de destino"
 
 #. snprintf
-#: launcher.cpp:6561 launcher.cpp:6648
+#: launcher.cpp:6567 launcher.cpp:6654
 msgid "could not create backup folder"
 msgstr "no se pudo crear la carpeta de copia de seguridad"
 
 #. snprintf
-#: launcher.cpp:6576
+#: launcher.cpp:6582
 msgid "no save folders found (missing PARAM.SFO)"
 msgstr "no se encontraron carpetas de guardado (falta PARAM.SFO)"
 
 #. snprintf
-#: launcher.cpp:6579
+#: launcher.cpp:6585
 msgid "the zip holds duplicate save folders"
 msgstr "el zip contiene carpetas de guardado duplicadas"
 
 #. snprintf
-#: launcher.cpp:6582
+#: launcher.cpp:6588
 msgid "the game is online: close it first"
 msgstr "el juego está en línea: ciérralo primero"
 
 #. snprintf
-#: launcher.cpp:6597
+#: launcher.cpp:6603
 msgid "could not back up existing saves"
 msgstr "no se pudo hacer copia de las partidas actuales"
 
 #. snprintf
-#: launcher.cpp:6603
+#: launcher.cpp:6609
 msgid "could not create saves folder"
 msgstr "no se pudo crear la carpeta de partidas"
 
-#: launcher.cpp:6615
+#: launcher.cpp:6621
 msgid "could not replace save folder"
 msgstr "no se pudo reemplazar la carpeta de guardado"
 
-#: launcher.cpp:6624 launcher.cpp:6635
+#: launcher.cpp:6630 launcher.cpp:6641
 msgid "could not copy the multiplayer profile"
 msgstr "no se pudo copiar el perfil multijugador"
 
-#: launcher.cpp:6643
+#: launcher.cpp:6649
 msgid "save target is not a folder"
 msgstr "el destino de guardado no es una carpeta"
 
-#: launcher.cpp:6653
+#: launcher.cpp:6659
 msgid "could not replace existing save folder"
 msgstr "no se pudo reemplazar la carpeta de guardado existente"
 
-#: launcher.cpp:6661
+#: launcher.cpp:6667
 msgid "could not move imported save folder"
 msgstr "no se pudo mover la carpeta de guardado importada"
 
 #. toast
-#: launcher.cpp:6707
+#: launcher.cpp:6713
 msgid "Saves exported to zip"
 msgstr "Partidas exportadas a zip"
 
 #. toast
-#: launcher.cpp:6707
+#: launcher.cpp:6713
 msgid "Saves imported"
 msgstr "Partidas importadas"
 
-#: launcher.cpp:6715
+#: launcher.cpp:6721
 msgid "The multiplayer profile in this zip belongs to the Online ID \"%ls\". To play with it, set that Online ID in the Multiplayer tab."
 msgstr "El perfil multijugador de este zip pertenece al ID online \"%ls\". Para jugar con él, pon ese ID online en la pestaña Multijugador."
 
 #. pick_file
-#: launcher.cpp:6717 launcher.cpp:6730 launcher.cpp:6787 launcher.cpp:6798
+#: launcher.cpp:6723 launcher.cpp:6736 launcher.cpp:6793 launcher.cpp:6804
 msgid "Import save backup"
 msgstr "Importar copia de partidas"
 
-#: launcher.cpp:6722
+#: launcher.cpp:6728
 msgid "Save export: %s"
 msgstr "Exportación de partidas: %s"
 
-#: launcher.cpp:6722
+#: launcher.cpp:6728
 msgid "Save import: %s"
 msgstr "Importación de partidas: %s"
 
-#: launcher.cpp:6728
+#: launcher.cpp:6734
 msgid "%ls\n\nA backup of your previous saves was kept at:\n%ls"
 msgstr "%ls\n\nSe guardó una copia de seguridad de tus partidas anteriores en:\n%ls"
 
 #. toast
-#: launcher.cpp:6738 launcher.cpp:6804 launcher.cpp:7305
+#: launcher.cpp:6744 launcher.cpp:6810 launcher.cpp:7311
 msgid "Save operation in progress"
 msgstr "Operación de partidas en curso"
 
 #. toast_bad
-#: launcher.cpp:6740 launcher.cpp:6806
+#: launcher.cpp:6746 launcher.cpp:6812
 msgid "No saves folder configured"
 msgstr "No hay carpeta de partidas configurada"
 
 #. toast_bad
-#: launcher.cpp:6742
+#: launcher.cpp:6748
 msgid "No save files to export"
 msgstr "No hay archivos de guardado para exportar"
 
 #. pick_save_file
-#: launcher.cpp:6749
+#: launcher.cpp:6755
 msgid "Export save backup"
 msgstr "Exportar copia de partidas"
 
 #. pick_save_file, pick_file
-#: launcher.cpp:6749 launcher.cpp:6808 launcher.cpp:6877
+#: launcher.cpp:6755 launcher.cpp:6814 launcher.cpp:6883
 msgid "Zip files"
 msgstr "Archivos zip"
 
 #. toast_bad
-#: launcher.cpp:6752
+#: launcher.cpp:6758
 msgid "Cannot export into the saves folder"
 msgstr "No se puede exportar dentro de la carpeta de partidas"
 
 #. toast_bad
-#: launcher.cpp:6768
+#: launcher.cpp:6774
 msgid "Could not start export"
 msgstr "No se pudo iniciar la exportación"
 
 #. toast
-#: launcher.cpp:6771
+#: launcher.cpp:6777
 msgid "Exporting saves…"
 msgstr "Exportando partidas…"
 
-#: launcher.cpp:6777
+#: launcher.cpp:6783
 msgid "Importing replaces each matching save folder, and the multiplayer profile of the same Online ID, with the version from this backup. A safety copy of your current saves will be saved first in save-backups\\."
 msgstr "La importación reemplaza cada carpeta de guardado coincidente, y el perfil multijugador del mismo ID online, por la versión de esta copia. Primero se guardará una copia de seguridad de tus partidas actuales en save-backups\\."
 
-#: launcher.cpp:6782
+#: launcher.cpp:6788
 msgid "Import saves"
 msgstr "Importar partidas"
 
-#: launcher.cpp:6789
+#: launcher.cpp:6795
 msgid "Import saves from this zip?"
 msgstr "¿Importar partidas desde este zip?"
 
 #. toast_bad
-#: launcher.cpp:6828
+#: launcher.cpp:6834
 msgid "Could not start import"
 msgstr "No se pudo iniciar la importación"
 
 #. toast
-#: launcher.cpp:6831
+#: launcher.cpp:6837
 msgid "Importing saves…"
 msgstr "Importando partidas…"
 
 #. snprintf
-#: launcher.cpp:6863
+#: launcher.cpp:6869
 msgid "no zip named"
 msgstr "no se indicó un zip"
 
 #. pick_file
-#: launcher.cpp:6877
+#: launcher.cpp:6883
 msgid "ANR FG's zip (anr-fg-...-addon.zip, or -full.zip)"
 msgstr "Zip de ANR FG (anr-fg-...-addon.zip, o -full.zip)"
 
 #. toast
-#: launcher.cpp:6879
+#: launcher.cpp:6885
 msgid "ANR FG is in place: the game uses it from the next start"
 msgstr "ANR FG está instalado: el juego lo usará desde el próximo inicio"
 
-#: launcher.cpp:6880
+#: launcher.cpp:6886
 msgid "ANR FG: "
 msgstr "ANR FG: "
 
-#: launcher.cpp:6890
+#: launcher.cpp:6896
 msgid "ANR FG is Apex Neural Rendering's frame generation, by Apex Compute, in beta. It is not part of Ascension-R and has no licence of its own, so it is not in the download.\n\nAscension-R can download the newest release's addon zip (about 4 MB) from Apex Compute's own releases on GitHub (github.com/apex-compute/ANR), check it against the SHA-256 GitHub lists and Apex Compute's signature, and set it up in the anr folder beside the program. Nothing else is sent or installed."
 msgstr "ANR FG es la generación de fotogramas de Apex Neural Rendering, de Apex Compute, en beta. No forma parte de Ascension-R y no tiene licencia propia, así que no está incluida en la descarga.\n\nAscension-R puede descargar el zip addon de la versión más reciente (unos 4 MB) desde las propias versiones publicadas por Apex Compute en GitHub (github.com/apex-compute/ANR), comprobarlo con el SHA-256 que indica GitHub y la firma de Apex Compute, e instalarlo en la carpeta anr junto al programa. No se envía ni se instala nada más."
 
-#: launcher.cpp:6898 launcher.cpp:6950 launcher.cpp:6986
+#: launcher.cpp:6904 launcher.cpp:6956 launcher.cpp:6992
 msgid "Download and set up"
 msgstr "Descargar e instalar"
 
-#: launcher.cpp:6898
+#: launcher.cpp:6904
 msgid "Choose a zip I have"
 msgstr "Elegir un zip que tengo"
 
-#: launcher.cpp:6898 launcher.cpp:6950 launcher.cpp:6986 launcher.cpp:7080
+#: launcher.cpp:6904 launcher.cpp:6956 launcher.cpp:6992 launcher.cpp:7086
 msgid "Not now"
 msgstr "Ahora no"
 
-#: launcher.cpp:6905 launcher.cpp:6912
+#: launcher.cpp:6911 launcher.cpp:6918
 msgid "Download ANR FG?"
 msgstr "¿Descargar ANR FG?"
 
-#: launcher.cpp:6934
+#: launcher.cpp:6940
 msgid "%ls%ls%ls %hs (%d MB)"
 msgstr "%ls%ls%ls %hs (%d MB)"
 
-#: launcher.cpp:6935
+#: launcher.cpp:6941
 msgid " and "
 msgstr " y "
 
-#: launcher.cpp:6938
+#: launcher.cpp:6944
 msgid "%ls Its DLL is NVIDIA's, under NVIDIA's RTX SDK license, so it is not in the download.\n\nAscension-R can download %ls from NVIDIA's own DLSS repository on GitHub (github.com/NVIDIA/DLSS), check it against the SHA-256 Ascension-R keeps and NVIDIA's signature, and put it in the dlss folder beside the program. Nothing else is sent or installed."
 msgstr "%ls Su DLL es de NVIDIA, bajo la licencia RTX SDK de NVIDIA, así que no está incluida en la descarga.\n\nAscension-R puede descargar %ls desde el propio repositorio DLSS de NVIDIA en GitHub (github.com/NVIDIA/DLSS), comprobarlo con el SHA-256 que guarda Ascension-R y la firma de NVIDIA, y ponerlo en la carpeta dlss junto al programa. No se envía ni se instala nada más."
 
-#: launcher.cpp:6942
+#: launcher.cpp:6948
 msgid "NVIDIA DLSS frame generation makes a frame between each two with NVIDIA's own model, on GeForce RTX 40 and newer cards."
 msgstr "La generación de fotogramas NVIDIA DLSS crea un fotograma entre cada dos con el propio modelo de NVIDIA, en tarjetas GeForce RTX 40 y posteriores."
 
-#: launcher.cpp:6944
+#: launcher.cpp:6950
 msgid "NVIDIA DLSS builds the picture with NVIDIA's own model on GeForce RTX and other NVIDIA RTX cards."
 msgstr "NVIDIA DLSS reconstruye la imagen con el propio modelo de NVIDIA en tarjetas GeForce RTX y otras NVIDIA RTX."
 
-#: launcher.cpp:6955
+#: launcher.cpp:6961
 msgid "NVIDIA DLSS (beta)"
 msgstr "NVIDIA DLSS (beta)"
 
-#: launcher.cpp:6957 launcher.cpp:6964
+#: launcher.cpp:6963 launcher.cpp:6970
 msgid "Download NVIDIA DLSS?"
 msgstr "¿Descargar NVIDIA DLSS?"
 
-#: launcher.cpp:6976
+#: launcher.cpp:6982
 msgid "Making HD textures needs three things that are not in the release (%d MB):\n\n• Pillow and NumPy, from the Python Package Index (pypi.org)\n• Real-ESRGAN, the upscaler with its model, from GitHub (github.com/xinntao/Real-ESRGAN)\n\nAscension-R downloads them, checks each against the SHA-256 it keeps, and puts them in the hd-tools folder beside your settings. Then it times your graphics card for a few seconds, to say how long each choice takes. Nothing is installed in Windows, and nothing of your game is sent."
 msgstr "Crear texturas HD necesita tres cosas que no vienen en la versión publicada (%d MB):\n\n• Pillow y NumPy, del Python Package Index (pypi.org)\n• Real-ESRGAN, el escalador con su modelo, de GitHub (github.com/xinntao/Real-ESRGAN)\n\nAscension-R las descarga, comprueba cada una con el SHA-256 que guarda y las pone en la carpeta hd-tools junto a tu configuración. Después mide tu tarjeta gráfica unos segundos para decir cuánto tarda cada opción. No se instala nada en Windows y no se envía nada de tu juego."
 
-#: launcher.cpp:6993 launcher.cpp:7000
+#: launcher.cpp:6999 launcher.cpp:7006
 msgid "Download what HD textures need?"
 msgstr "¿Descargar lo que necesitan las texturas HD?"
 
-#: launcher.cpp:7008
+#: launcher.cpp:7014
 msgid "The textures made on this PC are deleted, and what a stopped run left. The game's own are not touched. To have them again they have to be made again."
 msgstr "Se eliminan las texturas creadas en este PC y lo que dejó un proceso detenido. Las del juego no se tocan. Para tenerlas otra vez hay que volver a crearlas."
 
-#: launcher.cpp:7014
+#: launcher.cpp:7020
 msgid "Delete"
 msgstr "Eliminar"
 
-#: launcher.cpp:7014
+#: launcher.cpp:7020
 msgid "Keep them"
 msgstr "Conservarlas"
 
-#: launcher.cpp:7021 launcher.cpp:7029
+#: launcher.cpp:7027 launcher.cpp:7035
 msgid "Delete the HD textures?"
 msgstr "¿Eliminar las texturas HD?"
 
-#: launcher.cpp:7023
+#: launcher.cpp:7029
 msgid "Also delete the tools that were downloaded for them"
 msgstr "Eliminar también las herramientas descargadas para ellas"
 
 #. toast
-#: launcher.cpp:7036
+#: launcher.cpp:7042
 msgid "The HD textures are deleted"
 msgstr "Las texturas HD se han eliminado"
 
 #. toast_bad
-#: launcher.cpp:7037
+#: launcher.cpp:7043
 msgid "Some files in the HD textures folder were left there"
 msgstr "Algunos archivos de la carpeta de texturas HD se dejaron ahí"
 
 #. toast
-#: launcher.cpp:7054
+#: launcher.cpp:7060
 msgid "Wait for the game setup to finish first"
 msgstr "Espera primero a que termine la preparación del juego"
 
 #. toast
-#: launcher.cpp:7055
+#: launcher.cpp:7061
 msgid "Wait for the shader build to finish first"
 msgstr "Espera primero a que termine la compilación de shaders"
 
 #. toast
-#: launcher.cpp:7056
+#: launcher.cpp:7062
 msgid "Wait for the save export or import to finish first"
 msgstr "Espera primero a que termine la exportación o importación de partidas"
 
 #. toast
-#: launcher.cpp:7057
+#: launcher.cpp:7063
 msgid "Wait for the current download to finish first"
 msgstr "Espera primero a que termine la descarga actual"
 
-#: launcher.cpp:7060
+#: launcher.cpp:7066
 msgid "Update to %ls?"
 msgstr "¿Actualizar a %ls?"
 
-#: launcher.cpp:7063
+#: launcher.cpp:7069
 msgid "Ascension-R will download version %ls (%llu MB) from GitHub, check its SHA-256 against the release, and restart to install it.\n\nAfterwards the launcher rebuilds the game's code (about 10 minutes, or about 25 with Optimise for this PC). Your settings, saves, and mods are kept."
 msgstr "Ascension-R descargará la versión %ls (%llu MB) desde GitHub, comprobará su SHA-256 con la versión publicada y se reiniciará para instalarla.\n\nDespués, el lanzador recompilará el código del juego (unos 10 minutos, o unos 25 con Optimizar para este PC). Tus ajustes, partidas y mods se conservan."
 
-#: launcher.cpp:7070
+#: launcher.cpp:7076
 msgid "Ascension-R will download version %ls from GitHub, check its SHA-256 against the release, and restart to install it.\n\nAfterwards the launcher rebuilds the game's code (about 10 minutes, or about 25 with Optimise for this PC). Your settings, saves, and mods are kept."
 msgstr "Ascension-R descargará la versión %ls desde GitHub, comprobará su SHA-256 con la versión publicada y se reiniciará para instalarla.\n\nDespués, el lanzador recompilará el código del juego (unos 10 minutos, o unos 25 con Optimizar para este PC). Tus ajustes, partidas y mods se conservan."
 
-#: launcher.cpp:7078
+#: launcher.cpp:7084
 msgid "Update now"
 msgstr "Actualizar ahora"
 
-#: launcher.cpp:7079
+#: launcher.cpp:7085
 msgid "Open release page"
 msgstr "Abrir página de la versión"
 
 #. toast_bad
-#: launcher.cpp:7104
+#: launcher.cpp:7110
 msgid "Could not start the update"
 msgstr "No se pudo iniciar la actualización"
 
-#: launcher.cpp:7108
+#: launcher.cpp:7114
 msgid "Downloading update %s"
 msgstr "Descargando actualización %s"
 
 #. toast_bad
-#: launcher.cpp:7151
+#: launcher.cpp:7157
 msgid "Your node is not on: the message was not sent"
 msgstr "Tu nodo no está activo: el mensaje no se envió"
 
 #. toast_bad
-#: launcher.cpp:7153
+#: launcher.cpp:7159
 msgid "This player is not online: the message was not sent"
 msgstr "Este jugador no está en línea: el mensaje no se envió"
 
 #. toast_bad
-#: launcher.cpp:7155
+#: launcher.cpp:7161
 msgid "The message could not be sent"
 msgstr "No se pudo enviar el mensaje"
 
 #. toast_bad
-#: launcher.cpp:7218
+#: launcher.cpp:7224
 msgid "The chat opens once your node is on"
 msgstr "El chat se abre cuando tu nodo está activo"
 
 #. toast
-#: launcher.cpp:7300
+#: launcher.cpp:7306
 msgid "The game's code is still being built"
 msgstr "El código del juego aún se está compilando"
 
 #. toast_bad
-#: launcher.cpp:7332
+#: launcher.cpp:7338
 msgid "Multiplayer could not start"
 msgstr "No se pudo iniciar el multijugador"
 
 #. toast
-#: launcher.cpp:7338 launcher.cpp:7797
+#: launcher.cpp:7344 launcher.cpp:7803
 msgid "Saved"
 msgstr "Guardado"
 
 #. pick_file
-#: launcher.cpp:7366
+#: launcher.cpp:7372
 msgid "Choose rpcs3.exe"
 msgstr "Elegir rpcs3.exe"
 
 #. toast
-#: launcher.cpp:7371
+#: launcher.cpp:7377
 msgid "Now choose the game's license file (.rap)"
 msgstr "Ahora elige el archivo de licencia del juego (.rap)"
 
 #. pick_file
-#: launcher.cpp:7374
+#: launcher.cpp:7380
 msgid "The game's license file"
 msgstr "Archivo de licencia del juego"
 
 #. pick_file
-#: launcher.cpp:7374
+#: launcher.cpp:7380
 msgid "License file (*.rap)"
 msgstr "Archivo de licencia (*.rap)"
 
 #. toast
-#: launcher.cpp:7399
+#: launcher.cpp:7405
 msgid "Defaults back: Save or Play keeps them"
 msgstr "Predeterminados restaurados: Guardar o Jugar los conserva"
 
-#: launcher.cpp:7900
+#: launcher.cpp:7906
 msgid "Multiplayer: cannot find gowa-host: is the address right?"
 msgstr "Multijugador: no se encuentra gowa-host: ¿es correcta la dirección?"
 
-#: launcher.cpp:7919
+#: launcher.cpp:7925
 msgid "Compiling the game's code"
 msgstr "Compilando el código del juego"
 
 #. swprintf
-#: launcher.cpp:7936
+#: launcher.cpp:7942
 msgid "Making the textures"
 msgstr "Creando las texturas"
 
-#: launcher.cpp:8169
+#: launcher.cpp:8175
 msgid "Could not start the updater: %ls"
 msgstr "No se pudo iniciar el actualizador: %ls"
 
 #. snprintf
-#: launcher.cpp:8183 launcher.cpp:8184
+#: launcher.cpp:8189 launcher.cpp:8190
 msgid "ANR FG is Windows only"
 msgstr "ANR FG solo funciona en Windows"
 
@@ -3751,99 +3767,99 @@ msgstr "No se puede crear el enlace"
 msgid "Cannot replace the link"
 msgstr "No se puede reemplazar el enlace"
 
-#: game_menu.cpp:557
+#: game_menu.cpp:559
 msgid "This player is not online"
 msgstr "Este jugador no está en línea"
 
-#: game_menu.cpp:558
+#: game_menu.cpp:560
 msgid "Only for your match: %d can read it"
 msgstr "Solo para tu partida: %d pueden leerlo"
 
-#: game_menu.cpp:559
+#: game_menu.cpp:561
 msgid "For everyone online: %d can read it"
 msgstr "Para todos en línea: %d pueden leerlo"
 
-#: game_menu.cpp:721
+#: game_menu.cpp:723
 msgid "Cheats are off since the game went online for multiplayer. They come back at the next start."
 msgstr "Los trucos están desactivados desde que el juego se conectó para el multijugador. Vuelven en el próximo inicio."
 
-#: game_menu.cpp:725
+#: game_menu.cpp:727
 msgid "Changes are kept. F1, Esc or L3 held goes back to the game."
 msgstr "Los cambios se guardan. F1, Esc o L3 mantenido vuelve al juego."
 
-#: game_menu.cpp:726
+#: game_menu.cpp:728
 msgid "Changes are kept. F1 or Esc goes back to the game."
 msgstr "Los cambios se guardan. F1 o Esc vuelve al juego."
 
-#: game_menu.cpp:727
+#: game_menu.cpp:729
 msgid "Changes are kept. F1, Esc or L3 + Select goes back to the game."
 msgstr "Los cambios se guardan. F1, Esc o L3 + Select vuelve al juego."
 
-#: game_menu.cpp:758
+#: game_menu.cpp:760
 msgid "Quick Play, any mode"
 msgstr "Partida rápida, cualquier modo"
 
-#: game_menu.cpp:759
+#: game_menu.cpp:761
 msgid "Teams"
 msgstr "Equipos"
 
-#: game_menu.cpp:759
+#: game_menu.cpp:761
 msgid "Free for all"
 msgstr "Todos contra todos"
 
-#: game_menu.cpp:760
+#: game_menu.cpp:762
 msgid "Capture the flag"
 msgstr "Captura la bandera"
 
-#: game_menu.cpp:760
+#: game_menu.cpp:762
 msgid "Two against the gods"
 msgstr "Dos contra los dioses"
 
-#: game_menu.cpp:761
+#: game_menu.cpp:763
 msgid "One on one"
 msgstr "Uno contra uno"
 
-#: game_menu.cpp:761
+#: game_menu.cpp:763
 msgid "Another mode"
 msgstr "Otro modo"
 
-#: game_menu.cpp:765
+#: game_menu.cpp:767
 msgid "%s, %s players"
 msgstr "%s, %s jugadores"
 
-#: game_menu.cpp:814
+#: game_menu.cpp:816
 msgid "Looking for players"
 msgstr "Buscando jugadores"
 
-#: game_menu.cpp:816
+#: game_menu.cpp:818
 msgid "Players online: %d, with you"
 msgstr "Jugadores en línea: %d, contigo"
 
-#: game_menu.cpp:817
+#: game_menu.cpp:819
 msgid "Looking for a match: %d"
 msgstr "Buscando partida: %d"
 
-#: game_menu.cpp:821
+#: game_menu.cpp:823
 msgid "With other multiplayer data: %d"
 msgstr "Con otros datos multijugador: %d"
 
-#: game_menu.cpp:938
+#: game_menu.cpp:940
 msgid "F2 to write"
 msgstr "F2 para escribir"
 
-#: game_menu.cpp:951
+#: game_menu.cpp:953
 msgid "Enter sends, Tab: to one player"
 msgstr "Enter envía, Tab: a un jugador"
 
-#: game_menu.cpp:951
+#: game_menu.cpp:953
 msgid "Enter sends, Esc closes"
 msgstr "Enter envía, Esc cierra"
 
-#: game_menu.cpp:978
+#: game_menu.cpp:980
 msgid "To %s alone"
 msgstr "Solo para %s"
 
-#: game_menu.cpp:978
+#: game_menu.cpp:980
 msgid "%s, to you alone"
 msgstr "%s, solo para ti"
 

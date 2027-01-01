@@ -213,6 +213,8 @@ static const char* const k_hud[] = { "on", "no_orbs", "off" };
 static const char* const k_hud_n[] = { "Shown", "Without the red orbs", "Hidden" };
 static const char* const k_chat[] = { "small", "large" };
 static const char* const k_chat_n[] = { "Small", "Large" };
+static const char* const k_cloth[] = { "full", "light", "lightest" };
+static const char* const k_cloth_n[] = { "The game's", "Light", "Lightest" };
 static const char* const k_shake[] = { "0", "scenery", "25", "50", "75", "100" };
 static const char* const k_shake_n[] = { "Off", "Surroundings only", "25%", "50%", "75%", "100%" };
 static const char* const k_fov[] = { "0.8", "0.9", "1", "1.1", "1.2", "1.3", "1.4" };
@@ -349,6 +351,10 @@ static Opt s_opt[] = {
       "After a level starts the game shows most textures at a quarter of their size for up to half a minute, until it has "
       "loaded the rest. On, the full-size ones are read from your game's files right away: sharper floors, walls and "
       "clothes from the start, most of all at 1440p and 4K. Takes more video memory. Takes effect at the next start." },
+    { T_GRAPHICS, "graphics", "cloth", "full", "Cloth simulation", 0, LIST(k_cloth, k_cloth_n), NULL,
+      "How finely the movement of clothes is worked out. The game does it on the processor in up to five steps a frame; Light "
+      "takes two at most, Lightest one. A higher frame rate where the processor is the limit, most of all with several "
+      "characters in view. Light looks the same; with Lightest clothes hang a little looser." },
     { T_GRAPHICS, "graphics", "fov", "1", "Field of view", 0, LIST(k_fov, k_fov_n), NULL,
       "How wide the view is in play, against the game's: wider shows more around Kratos, narrower brings the view in. "
       "The in-engine cinematics keep the game's own." },

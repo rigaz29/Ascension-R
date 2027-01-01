@@ -350,6 +350,16 @@
       "defaults": { "graphics/deband": "off" }
     },
     {
+      "id": "cloth", "label": "Cloth simulation", "group": "Picture",
+      "help": "How finely the movement of clothes is worked out on the processor. Light takes two steps a frame at most, Lightest one, the game up to five. A higher frame rate where the processor is the limit.",
+      "choices": [
+        { "label": "The game's", "set": { "graphics/cloth": "full" } },
+        { "label": "Light", "set": { "graphics/cloth": "light" } },
+        { "label": "Lightest", "set": { "graphics/cloth": "lightest" } }
+      ],
+      "defaults": { "graphics/cloth": "full" }
+    },
+    {
       "id": "brightness", "label": "Brightness", "group": "Picture",
       "help": "Dark and middle tones lighter above the game's, darker below it; black and white stay as they are.",
       "choices": [

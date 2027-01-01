@@ -308,6 +308,7 @@ add_executable(${PROJECT_NAME}
     port/ultrawide.cpp
     port/photo_camera.cpp
     port/camera_shake.cpp
+    port/cloth.cpp
     port/hud.cpp
     port/god_rays.cpp
     port/game_menu.cpp
