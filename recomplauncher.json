@@ -350,6 +350,26 @@
       "defaults": { "graphics/deband": "off" }
     },
     {
+      "id": "brightness", "label": "Brightness", "group": "Picture",
+      "help": "Dark and middle tones lighter above the game's, darker below it; black and white stay as they are.",
+      "choices": [
+        { "label": "80%", "set": { "graphics/brightness": "80" } },
+        { "label": "85%", "set": { "graphics/brightness": "85" } },
+        { "label": "90%", "set": { "graphics/brightness": "90" } },
+        { "label": "95%", "set": { "graphics/brightness": "95" } },
+        { "label": "The game's", "set": { "graphics/brightness": "100" } },
+        { "label": "105%", "set": { "graphics/brightness": "105" } },
+        { "label": "110%", "set": { "graphics/brightness": "110" } },
+        { "label": "115%", "set": { "graphics/brightness": "115" } },
+        { "label": "120%", "set": { "graphics/brightness": "120" } },
+        { "label": "125%", "set": { "graphics/brightness": "125" } },
+        { "label": "130%", "set": { "graphics/brightness": "130" } },
+        { "label": "140%", "set": { "graphics/brightness": "140" } },
+        { "label": "150%", "set": { "graphics/brightness": "150" } }
+      ],
+      "defaults": { "graphics/brightness": "100" }
+    },
+    {
       "id": "vibrance", "label": "Colour vibrance", "group": "Picture",
       "help": "Livelier colours: the dull ones raised the most. On the whole picture, the HUD and menus too.",
       "choices": [

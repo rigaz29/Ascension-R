@@ -160,7 +160,7 @@ takes **L3 + Select** (`l3_select`, L3 first) or none (`off`, only F1) instead. 
 | Tab | |
 |---|---|
 | Cheats | all of them but Unlock all |
-| Graphics | field of view, photo camera, camera shake, scaling (bilinear, sharp bilinear, FSR 1), FSR sharpening, CAS, SMAA, anisotropic filtering, vibrance, contrast, debanding |
+| Graphics | field of view, photo camera, camera shake, scaling (bilinear, sharp bilinear, FSR 1), FSR sharpening, CAS, SMAA, anisotropic filtering, brightness, vibrance, contrast, debanding |
 | Display | frame rate display, frame rate cap (off, 20, 30), the parts of the HUD, VSync, shader build indicator, trophy notices, mute in the background |
 | Controls | vibration, stick dead zone |
 
@@ -337,12 +337,15 @@ the peak if they are too bright. Not with frame generation. Screenshots stay SDR
 Windows has HDR on for the display and the peak it reports. The [note](notes/2026-11-25-hdr-output.md) has how it is
 made and what was checked.
 
-## Colour vibrance and contrast
+## Brightness, colour vibrance and contrast
 
-Two rows in the launcher's Graphics tab (#26), Off to Max, both off by default: the game's own muted, golden look stays
-the default. They grade the picture at the end of the presentation pass, after the scaling and before the port's
-overlay, so the game's HUD and menus are graded with it and the frame rate panel is not.
+Three rows in the launcher's Graphics tab and the in-game menu, all at the game's own look by default. Vibrance and
+contrast (#26) go from Off to Max. They grade the picture at the end of the presentation pass, after the scaling and
+before the port's overlay, so the game's HUD and menus are graded with it and the frame rate panel is not.
 
+- **Brightness** (`graphics.brightness`, in percent, 100 by default; the launcher has 80 to 150, the file takes 50 to
+  200) is a gamma: each channel to the power 100 / brightness. Dark and middle tones move, black and white stay, and no
+  highlight is cut off.
 - **Colour vibrance** (`graphics.vibrance`) moves each colour away from its grey by 1 + V x (1 - its saturation): dull
   colours the most, strong ones (and skin) little. V is 0.2, 0.4, 0.6 and 0.9 from Low to Max.
 - **Contrast** (`graphics.contrast`) puts the luminance on an S-curve (smoothstep, by 0.15, 0.3, 0.45 and 0.65) and

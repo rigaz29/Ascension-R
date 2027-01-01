@@ -240,6 +240,11 @@ static const char* const k_cas_n[] = { "Off", "Low", "Medium", "High", "Max" };
 static const char* const k_sharp_s[] = { "Off", "Low", "Medium", "High", "Max" };
 static const char* const k_grade[] = { "off", "low", "medium", "high", "max" };       /* vibrance, contrast */
 static const char* const k_grade_n[] = { "Off", "Low", "Medium", "High", "Max" };
+/* graphics.brightness, in percent: a gamma (ps3recomp's grade). */
+static const char* const k_bright[] = { "80", "85", "90", "95", "100", "105", "110", "115", "120", "125",
+                                        "130", "140", "150" };
+static const char* const k_bright_n[] = { "80%", "85%", "90%", "95%", "The game's", "105%", "110%", "115%", "120%", "125%",
+                                          "130%", "140%", "150%" };
 static const char* const k_taken[] = { "1", "0.5", "0.25", "0" };
 static const char* const k_taken_n[] = { "Normal", "Half", "Quarter", "None" };
 static const char* const k_dealt[] = { "1", "2", "5", "kill" };
@@ -377,6 +382,9 @@ static Opt s_opt[] = {
     { T_GRAPHICS, "graphics", "deband", "off", "Debanding", 1, SW,
       "Smooths the steps in dark gradients, fog and skies, with a fine grain; edges and texture stay as they are. "
       "Not with frame generation." },
+    { T_GRAPHICS, "graphics", "brightness", "100", "Brightness", 0, LIST(k_bright, k_bright_n), NULL,
+      "Dark and middle tones lighter above the game's, darker below it; black and white stay as they are. For a dark "
+      "screen or a bright room. On the whole picture, the game's HUD and menus too." },
     { T_GRAPHICS, "graphics", "vibrance", "off", "Colour vibrance", 0, LIST(k_grade, k_grade_n), k_grade_n,
       "Livelier colours: the dull ones raised the most, skin and colours that are strong already far less. "
       "On the whole picture, the game's HUD and menus too." },
