@@ -54,6 +54,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 #ifdef _WIN32
 /* timeBeginPeriod: <windows.h> arrives with WIN32_LEAN_AND_MEAN set, which
@@ -2064,9 +2065,9 @@ int main(int argc, char** argv)
     const char* elf = NULL;
     const char* settings = NULL;
     char settings_buf[1100];
-    const char* sets[32];
+    std::vector<const char*> sets;
     const char* list = NULL;
-    int nsets = 0, no_launcher = 0, precompile = 0, report = 0, report_saves = 0, prebuild = 0, warm = 0, anr_get = 0, dlss_get = 0;
+    int no_launcher = 0, precompile = 0, report = 0, report_saves = 0, prebuild = 0, warm = 0, anr_get = 0, dlss_get = 0;
     const char* prepare = NULL, *prep_rpcs3 = NULL, *prep_rap = NULL, *find_under = NULL, *anr_zip = NULL;
     /* --setup [--game=<folder>] [--update=<folder>] [--rap=<file>] [--rpcs3=<folder>] [--fetch-rpcs3]: the first set-up
      * with no window, for RecompLauncher's Easy Setup. One argument each: it leaves out those the player gave no file. */
@@ -2075,7 +2076,7 @@ int main(int argc, char** argv)
     int find_game = 0;   /* --find-game [folder]: what Auto detect, or Browse to the folder, finds (game_find.cpp) */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--settings") && i + 1 < argc)            settings = argv[++i];
-        else if (!strcmp(argv[i], "--set") && i + 1 < argc)            { if (nsets < 32) sets[nsets++] = argv[++i]; else ++i; }
+        else if (!strcmp(argv[i], "--set") && i + 1 < argc)            sets.push_back(argv[++i]);
         else if (!strcmp(argv[i], "--no-launcher"))                    no_launcher = 1;
         else if (!strcmp(argv[i], "--precompile-shaders"))             precompile = 1;
         else if (!strcmp(argv[i], "--prebuild-pixel-shaders"))         prebuild = precompile = 1;
@@ -2139,7 +2140,7 @@ int main(int argc, char** argv)
 #ifdef _WIN32
     if (src == 0 && !no_launcher && !elf && !precompile && !report) saved_defaults();   /* before --set: the file's own */
 #endif
-    for (int i = 0; i < nsets; i++) {
+    for (size_t i = 0; i < sets.size(); i++) {
         char sk[256];
         snprintf(sk, sizeof sk, "%s", sets[i]);
         char* dot = strchr(sk, '.');
