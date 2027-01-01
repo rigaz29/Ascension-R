@@ -1923,7 +1923,7 @@ static void ready_check(void)
  *     sharpened the fine texture of the game's fog into a white grain (the doorway at the top of the stairs past the
  *     first fight).
  * -----------------------------------------------------------------------*/
-struct Preset { const char* name; const char* desc; const char* on[6]; const char* set[12][3]; };
+struct Preset { const char* name; const char* desc; const char* on[6]; const char* set[14][3]; };
 static const Preset k_presets[] = {
     { "Smooth", "The default and the fastest: 720p sharpened by AMD FSR 1, SMAA; no dynamic shadows or motion blur.",
       { "disable_mlaa", "disable_motion_blur", "disable_shadows", NULL },
@@ -1931,14 +1931,16 @@ static const Preset k_presets[] = {
         { "graphics", "frame_generation", "off" }, { "graphics", "antialiasing", "smaa" },
         { "graphics", "anisotropy", "16" }, { "graphics", "shadow_resolution", "1" },
         { "graphics", "effects_resolution", "game" }, { "graphics", "ambient_occlusion", "off" },
-        { "graphics", "deband", "off" }, { "graphics", "cas", "off" }, { NULL } } },
+        { "graphics", "deband", "off" }, { "graphics", "cas", "off" }, { "graphics", "whole_textures", "off" },
+        { NULL } } },
     { "Balanced", "1080p by AMD FSR 1, dynamic shadows at 2x, full-size bloom, ambient occlusion; no motion blur.",
       { "disable_mlaa", "disable_motion_blur", NULL },
       { { "graphics", "render_scale", "1.5" }, { "graphics", "scaling", "fsr1" }, { "graphics", "sharpening", "medium" },
         { "graphics", "frame_generation", "off" }, { "graphics", "antialiasing", "smaa" },
         { "graphics", "anisotropy", "16" }, { "graphics", "shadow_resolution", "2" },
         { "graphics", "effects_resolution", "internal" }, { "graphics", "ambient_occlusion", "on" },
-        { "graphics", "deband", "on" }, { "graphics", "cas", "off" }, { NULL } } },
+        { "graphics", "deband", "on" }, { "graphics", "cas", "off" }, { "graphics", "whole_textures", "off" },
+        { NULL } } },
     { "Ultra", "Every effect at its most: window resolution, SMAA, 4x shadows, ambient occlusion and bloom. The "
                "slowest.",
       { "disable_mlaa", "disable_mesh_trimming", NULL },
@@ -1946,7 +1948,8 @@ static const Preset k_presets[] = {
         { "graphics", "frame_generation", "off" }, { "graphics", "antialiasing", "smaa" },
         { "graphics", "anisotropy", "16" }, { "graphics", "shadow_resolution", "4" },
         { "graphics", "effects_resolution", "internal" }, { "graphics", "ambient_occlusion", "high" },
-        { "graphics", "deband", "on" }, { "graphics", "cas", "off" }, { NULL } } },
+        { "graphics", "deband", "on" }, { "graphics", "cas", "off" }, { "graphics", "whole_textures", "on" },
+        { NULL } } },
 };
 enum { N_PRESET = sizeof k_presets / sizeof k_presets[0] };
 
