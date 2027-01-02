@@ -147,7 +147,7 @@ To build it from source:
 - The game, installed in RPCS3 with its license, and its updates 1.04 to 1.12, installed in that order.
 - Python 3.10 or later, Git, CMake, Ninja, Visual Studio with "C++ Clang Compiler for Windows", a Windows SDK, and about 20 GB free.
 - For the game's movies: an LGPL shared build of FFmpeg with its headers, unpacked under `..\ffmpeg`, for example
-  `win64-lgpl-shared` from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases).
+  `win64-lgpl-shared` from [BtbN/FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases).
 - Optional, for AMD FSR 4.1 and 3.1: [FSR SDK 2.4.0](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK), unpacked under
   `..\fsr-sdk`.
 
