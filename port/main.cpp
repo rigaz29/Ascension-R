@@ -1949,6 +1949,7 @@ static void pgo_writer_start(void)
  * a message unless a script started the game, say which file, and it stops.
  * -----------------------------------------------------------------------*/
 extern "C" void (*g_ps3_open_failed_hook)(const char* guest_path, const char* host_path);   /* ppu_fs.cpp */
+extern "C" int g_ps3_no_syscache;                                                          /* cellSysutil.c */
 extern "C" void (*g_ps3_open_hook)(const char* guest_path, int opened);                    /* ppu_fs.cpp */
 extern "C" void vram_guard_file_opened(const char* guest_path, int opened);                /* vram_guard.cpp */
 extern "C" void gowa_vram_tell(uint32_t addr, uint32_t bytes);                                /* vram_guard.cpp */
@@ -2197,6 +2198,7 @@ int main(int argc, char** argv)
 #ifdef _WIN32
     s_open_failed_says = !no_launcher;
     g_ps3_open_failed_hook = game_open_failed;
+    g_ps3_no_syscache = !getenv("GOWA_DISC_CACHE");   /* the archives are read from the disc's folder each time */
     g_ps3_open_hook = vram_guard_file_opened;   /* the VRAM pool through each level's load (issue #39) */
     rsx_d3d12_backend_tex_check_hook(gowa_vram_tell);   /* F9: where a texture's wrong bytes came from (issue #131) */
 #endif

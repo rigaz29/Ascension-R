@@ -3830,25 +3830,27 @@ static void draw_saves_row(float x, float y, float w)
     text(saves_dir(path, sizeof path) ? W(path) : L"(none)", s_tf_path, R(x, y + 50, w, 20), C_TEXT2);
 }
 
-/* The game's cache of its disc (game_disc_cache): its size, looked at every other second, and Clear. */
-static const float CACHE_ROW_H = 78.0f;
+/* The cache of the disc that the game kept up to 0.7.6 (game_disc_cache): its size, looked at every other second, and
+ * Clear. No row without one. */
 static ULONGLONG s_cache_next;
-static void draw_cache_row(float x, float y, float w)
+static unsigned long long s_cache_bytes;
+static float cache_row_h(void)
 {
-    static unsigned long long bytes;
     static int files;
     if (GetTickCount64() >= s_cache_next) {
-        files = game_disc_cache(s_game.vfs, 0, &bytes);
+        files = game_disc_cache(s_game.vfs, 0, &s_cache_bytes);
         s_cache_next = GetTickCount64() + 2000;
     }
+    return files > 0 ? 78.0f : 0.0f;
+}
+static void draw_cache_row(float x, float y, float w)
+{
     const float bw = 96.0f;
     text(L"Game cache", s_tf_ui_b, R(x, y + 16, w - bw - 12.0f, 22), C_TEXT);
     w_button(L"Clear", R(x + w - bw, y + 10, bw, SEG_H), H_DISC_CACHE, B_PLAIN);
     wchar_t b[300];
-    if (files > 0)
-        swprintf(b, 300, TW(L"%.1f GB of the disc's files. Clear it if the sound is gone or a loading screen never ends."),
-                 (double)bytes / 1073741824.0);
-    else swprintf(b, 300, TW(L"Empty: the game fills it as you play."));
+    swprintf(b, 300, TW(L"%.1f GB left from an older version. It is no longer used: clear it to free the space."),
+             (double)s_cache_bytes / 1073741824.0);
     text(b, s_tf_small, R(x, y + 50, w, 20), C_TEXT2);
 }
 
@@ -4618,7 +4620,7 @@ static void draw_settings(int tab)
     for (int r = 0; r < nr; r++) ch += opt_row_h(*rows[r], rw);
     if (tab == T_CONTROLS) { klh = label_h(keys_desc, rw - 212, &kdh); ch += row_h(klh); }
     if (tab == T_PATCHES) ch += 34.0f;
-    if (tab == T_SYSTEM) ch += game_row_h() + SAVES_ROW_H + CACHE_ROW_H;
+    if (tab == T_SYSTEM) ch += game_row_h() + SAVES_ROW_H + cache_row_h();
     if (tab == T_TROPHIES) {
         tro_refresh();
         ch += tro_h();
@@ -4652,8 +4654,9 @@ static void draw_settings(int tab)
         draw_saves_row(rx, y, rw);
         y += SAVES_ROW_H;
         w_rule(rx, y, rw);
-        draw_cache_row(rx, y, rw);
-        y += CACHE_ROW_H;
+        const float cache_h = cache_row_h();
+        if (cache_h > 0) draw_cache_row(rx, y, rw);
+        y += cache_h;
         w_rule(rx, y, rw);
     }
     if (tab == T_ONLINE && chat_there()) {
@@ -5605,7 +5608,7 @@ static void clear_shaders(void)
     else toast("Shaders cleared");
 }
 
-/* The game's cache of its disc, deleted for good: up to 2 GB that the game makes again. */
+/* The old cache of the disc, deleted for good: up to 2 GB. */
 static void clear_disc_cache(void)
 {
     unsigned long long bytes;
@@ -5615,7 +5618,7 @@ static void clear_disc_cache(void)
     }
     wchar_t m[300];
     swprintf(m, 300, TW(L"Delete the game cache (%.1f GB)?\n\n"
-                        L"Your saves and settings are not in it. The game makes it again as you play."),
+                        L"Your saves and settings are not in it, and the game does not use it any more."),
              (double)bytes / 1073741824.0);
     if (MessageBoxW(s_main, m, TW(L"Clear the game cache"), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES) return;
     if (game_disc_cache(s_game.vfs, 1, &bytes) < 0) toast_bad("Not cleared: is the game running?");
