@@ -261,9 +261,24 @@ static struct {
     uint32_t not_grown, grown_over;   /* the same of the textures that grow (gowa_vram_pack) */
 } s_pack;
 
+/* What was done to the pool, the last EVENTS of it, for the textures F9 finds wrong (gowa_vram_tell). Offsets in the
+ * pool. Written by the thread that runs the manager and by the one that runs the RSX's copies, read by the one that
+ * draws: an event half written is at worst one bad line. */
+static uint32_t s_passes;
+enum { EV_ALLOC, EV_MOVE, EV_GROW, EV_TRIM };
+struct PoolEvent { uint32_t kind, pass, ms, from, to, size, who; };   /* who: the texture, or an allocation's caller */
+static const uint32_t EVENTS = 16384;
+static PoolEvent s_events[EVENTS];
+static volatile LONG s_event_n;
+
+static void event(uint32_t kind, uint32_t from, uint32_t to, uint32_t size, uint32_t who)
+{
+    s_events[(uint32_t)(InterlockedIncrement(&s_event_n) - 1) % EVENTS] =
+        { kind, s_passes, (uint32_t)GetTickCount64(), from, to, size, who };
+}
+
 /* The moves sent to the RSX, by the manager's pass they came after: the lowest source of each pass's, as an offset in the
  * pool. Pass N+1 waits for the label sent just before pass N's moves, pass N+2 for one sent after them: they are done. */
-static uint32_t s_passes;
 static struct { uint32_t pass, low; } s_sent[4];   /* low is odd, 0 = none: offsets are of 128 bytes */
 
 static void move_sent(uint32_t src)
@@ -875,6 +890,8 @@ extern "C" void gowa_vram_alloc(ppu_context* ctx, uint32_t)
 {
     const uint32_t size = (uint32_t)ctx->gpr[4];
     if (size < 0x10000000u) {
+        const uint32_t top = pool_there() ? vm_read32(POOL_TOP) : 0, room = (size + 0x7Fu) & ~0x7Fu;
+        if (size && top >= room) event(EV_ALLOC, 0, top - room, size, (uint32_t)ctx->lr);
         vram_alloc_short(ctx, size);
         return;
     }
@@ -899,6 +916,9 @@ extern "C" void gowa_vram_stream(ppu_context* ctx, uint32_t)
     if (size < 0x10000000u) {
         s_tot.grows++;
         s_tot.grow_bytes += size;
+        const uint32_t lead = (uint32_t)ctx->gpr[26];
+        event(EV_GROW, vm_read32((uint32_t)ctx->gpr[30] + 8), vm_read32((uint32_t)ctx->gpr[31] + 8), lead + size,
+              (uint32_t)ctx->gpr[28]);
         return;
     }
     static int on = -1;
@@ -965,6 +985,7 @@ extern "C" void gowa_vram_cut(ppu_context* ctx, uint32_t)
 {
     const uint32_t cut = (uint32_t)ctx->gpr[29], size = (uint32_t)ctx->gpr[4];
     s_tot.trims++;
+    event(EV_TRIM, vm_read32((uint32_t)ctx->gpr[30] + 8), cut <= size ? cut : 0, size, (uint32_t)ctx->gpr[31]);
     if (cut <= size) {
         s_tot.trim_bytes += cut;
         return;
@@ -1001,7 +1022,11 @@ extern "C" void gowa_vram_move(ppu_context* ctx, uint32_t)
     const uint64_t dst = (uint32_t)ctx->gpr[3], src = (uint32_t)ctx->gpr[4], size = (uint32_t)ctx->gpr[5];
     const uint64_t local = vm_read32(GCM_STATE + 0x8);
     if (size < 0x20000000u && src + size <= local && dst + size <= local) {
-        if (size && pool_there()) move_sent((uint32_t)src);
+        if (size && pool_there()) {
+            const uint32_t to_pool = vm_read32(0x00A23500) - vm_read32(0x0083CD30);
+            move_sent((uint32_t)src);
+            event(EV_MOVE, (uint32_t)src + to_pool, (uint32_t)dst + to_pool, (uint32_t)size, 0);
+        }
         return;
     }
     static volatile LONG said;
@@ -1012,4 +1037,58 @@ extern "C" void gowa_vram_move(ppu_context* ctx, uint32_t)
         fflush(stderr);
     }
     ctx->gpr[5] = 0;
+}
+
+/* F9 found a texture's bytes wrong in the game's memory, `bytes` of them at addr (rsx_d3d12_backend_tex_check_hook):
+ * the block they lie in, and where they came from as the pool's events have it, the newest first. A move into them is
+ * followed to the place it read from; an allocation over that place in the passes around the move is said too, as what
+ * it is given for is written by the CPU while the copy may still be waiting (issue #131). */
+extern "C" void gowa_vram_tell(uint32_t addr, uint32_t bytes)
+{
+    if (!pool_there()) return;
+    const uint32_t base = vm_read32(0x0083CD30), size = vm_read32(POOL_SIZE);
+    if (addr < base || addr - base >= size) {
+        fprintf(stderr, "[vram]   not in the textures' pool\n");
+        return;
+    }
+    uint32_t at = addr - base;
+    for (uint32_t i = 0, n = vm_read32(BLOCK_COUNT); i < n && i < 4096; i++) {
+        const uint32_t d = vm_read32(BLOCKS + 4 * i);
+        if (!d || !is_there(d, 0x20) || at - vm_read32(d + 8) >= vm_read32(d + 0xC)) continue;
+        fprintf(stderr, "[vram]   pool 0x%07X in block %u 0x%08X: offset 0x%07X, size 0x%X; the room ends at 0x%07X, "
+                        "pass %u\n", at, i, d, vm_read32(d + 8), vm_read32(d + 0xC), vm_read32(POOL_TOP), s_passes);
+    }
+    static const char* const kind[] = { "allocated", "moved", "grown", "trimmed" };
+    const uint32_t count = (uint32_t)s_event_n, now = (uint32_t)GetTickCount64();
+    const uint32_t oldest = count > EVENTS ? count - EVENTS : 0;
+    int said = 0;
+    for (uint32_t k = count; k-- > oldest && said < 14;) {
+        const PoolEvent e = s_events[k % EVENTS];
+        if (e.kind == EV_TRIM) {
+            if (at - e.from >= e.size) continue;
+            fprintf(stderr, "[vram]   %.2f s ago, pass %u: texture 0x%08X trimmed by 0x%X at 0x%07X, size 0x%X\n",
+                    (now - e.ms) / 1000.0, e.pass, e.who, e.to, e.from, e.size);
+            said++;
+            continue;
+        }
+        if (e.to >= at + bytes || at >= e.to + e.size) continue;
+        fprintf(stderr, "[vram]   %.2f s ago, pass %u: %s 0x%07X, size 0x%X", (now - e.ms) / 1000.0, e.pass,
+                kind[e.kind], e.to, e.size);
+        said++;
+        if (e.kind != EV_MOVE) {
+            fprintf(stderr, e.kind == EV_GROW ? ", texture 0x%08X\n" : ", for 0x%08X\n", e.who);
+            continue;
+        }
+        fprintf(stderr, " from 0x%07X\n", e.from);
+        at = e.from + (at > e.to ? at - e.to : 0);
+        for (uint32_t j = k > oldest + 64 ? k - 64 : oldest; j < count && said < 14; j++) {
+            const PoolEvent& a = s_events[j % EVENTS];
+            if (a.pass > e.pass + 8) break;
+            if (a.kind != EV_ALLOC || a.pass + 1 < e.pass || a.to >= at + bytes || at >= a.to + a.size) continue;
+            fprintf(stderr, "[vram]     and where it read from was allocated in pass %u: 0x%07X, size 0x%X, for 0x%08X\n",
+                    a.pass, a.to, a.size, a.who);
+            said++;
+        }
+    }
+    if (!said) fprintf(stderr, "[vram]   nothing was done to that place in the last %u events\n", count - oldest);
 }

@@ -133,6 +133,7 @@ extern "C" int  rsx_d3d12_backend_init(uint32_t w, uint32_t h, const char* title
 extern "C" void rsx_d3d12_backend_present(void);
 extern "C" int  rsx_d3d12_backend_pump_messages(void);
 extern "C" void rsx_d3d12_backend_record_ahead(void);
+extern "C" void rsx_d3d12_backend_tex_check_hook(void (*fn)(uint32_t addr, uint32_t bytes));
 extern "C" int  rsx_d3d12_backend_generating(void);
 extern "C" double rsx_d3d12_backend_refresh_hz(void);
 extern "C" void gowa_camera_registers(void);   /* precompile.cpp */
@@ -1950,6 +1951,7 @@ static void pgo_writer_start(void)
 extern "C" void (*g_ps3_open_failed_hook)(const char* guest_path, const char* host_path);   /* ppu_fs.cpp */
 extern "C" void (*g_ps3_open_hook)(const char* guest_path, int opened);                    /* ppu_fs.cpp */
 extern "C" void vram_guard_file_opened(const char* guest_path, int opened);                /* vram_guard.cpp */
+extern "C" void gowa_vram_tell(uint32_t addr, uint32_t bytes);                                /* vram_guard.cpp */
 static int s_open_failed_says;
 
 static void game_open_failed(const char* gpath, const char* hpath)
@@ -2196,6 +2198,7 @@ int main(int argc, char** argv)
     s_open_failed_says = !no_launcher;
     g_ps3_open_failed_hook = game_open_failed;
     g_ps3_open_hook = vram_guard_file_opened;   /* the VRAM pool through each level's load (issue #39) */
+    rsx_d3d12_backend_tex_check_hook(gowa_vram_tell);   /* F9: where a texture's wrong bytes came from (issue #131) */
 #endif
     /* The settings window, unless a script asked for none, or the player
      * turned it off and is not holding Shift. */
