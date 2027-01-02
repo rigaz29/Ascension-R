@@ -88,6 +88,7 @@ int      spu_job_replay_main(const char* dir);           /* runtime/spu/spu_jobc
 void     ps3_load_prx_modules(void);
 
 extern const char* ppu_vfs_root;              /* host dir the PS3 mount points map into */
+extern "C" int g_ps3_no_syscache;              /* cellSysutil.c: the game gets no cache partition */
 
 /* The status the guest handed to sys_process_exit. A title that exits that way
  * never returns through ppu_run, so this is only read on the path where the
@@ -615,6 +616,20 @@ static void derive_vfs_root(const char* eboot)
     if (!s_vfs_root[0]) strcpy(s_vfs_root, ".");
     ppu_vfs_root = s_vfs_root;
 }
+
+#ifdef _WIN32
+/* The copy of the disc that versions up to 0.7.6 left, up to 2 GB that nothing reads any more: deleted. Another game that
+ * has it open keeps it, until the next start. */
+static void drop_old_disc_cache(void)
+{
+    wchar_t root[1024];
+    unsigned long long bytes;
+    if (!g_ps3_no_syscache || !MultiByteToWideChar(CP_ACP, 0, ppu_vfs_root, -1, root, 1024)) return;
+    const int n = game_disc_cache(root, 1, &bytes);
+    if (n > 0) printf("[boot] the old copy of the disc deleted: %.1f GB\n", (double)bytes / 1073741824.0);
+    else if (n < 0) printf("[boot] the old copy of the disc is in use: deleted at a later start\n");
+}
+#endif
 
 /* ---------------------------------------------------------------------------
  * Guest VM
@@ -1949,7 +1964,6 @@ static void pgo_writer_start(void)
  * a message unless a script started the game, say which file, and it stops.
  * -----------------------------------------------------------------------*/
 extern "C" void (*g_ps3_open_failed_hook)(const char* guest_path, const char* host_path);   /* ppu_fs.cpp */
-extern "C" int g_ps3_no_syscache;                                                          /* cellSysutil.c */
 extern "C" void (*g_ps3_open_hook)(const char* guest_path, int opened);                    /* ppu_fs.cpp */
 extern "C" void vram_guard_file_opened(const char* guest_path, int opened);                /* vram_guard.cpp */
 extern "C" void gowa_vram_tell(uint32_t addr, uint32_t bytes);                                /* vram_guard.cpp */
@@ -2319,6 +2333,9 @@ int main(int argc, char** argv)
 
     derive_vfs_root(elf);
     printf("[boot] VFS root: %s\n", ppu_vfs_root);
+#ifdef _WIN32
+    drop_old_disc_cache();
+#endif
 
     /* Title id and CATEGORY come from PARAM.SFO. Without it cellGame keeps its
      * placeholder BLES00000 and reports a disc game, and a PSN title (HG) then

@@ -99,8 +99,8 @@ Clear shaders, in the launcher's sidebar, moves both to the Recycle Bin.
 
 On the PS3 the game copies up to 2 GB of its disc to the hard drive. Here the disc is a folder on the PC's drive already,
 and a copy that went wrong stayed wrong (loading screens that never ended, no sound), so since 0.7.7 there is none
-([note](notes/2027-01-02-no-disc-cache.md)). **Game cache** in the System tab is there as long as an older version's copy
-is, with its size and Clear; saves are not in it.
+([note](notes/2027-01-02-no-disc-cache.md)). The copy an older version left is deleted when the game starts; until then
+**Game cache** in the System tab shows its size and has Clear. Saves are not in it.
 
 Each session started from the launcher (not from a script) writes its output to `logs\session-<date>-<time>.log` beside
 the settings file; the five newest are kept, and a command prompt it was started from gives the path. Opened from

@@ -47,6 +47,7 @@ With the cache whose one piece was wrong the new build goes on (1 of 1) and the 
 of 4 go on.
 
 - `GOWA_DISC_CACHE=1` has the cache as before.
-- The old files are left where they are. **Game cache** in the System tab shows while they are there, and Clear deletes
-  them.
+- The old files are deleted when the game starts: `cache.idx` and `cache.dat` in `<vfs>\cache\<id>\fios`, nothing else. A
+  game of an older version that has them open keeps them, until the next start. **Game cache** in the System tab shows
+  while they are there, and Clear deletes them before.
 - The log now says what `spu_printf` was to print, so the next message of this kind names itself.
