@@ -2657,7 +2657,12 @@ def kit_build(out, jobs, args, t0):
             "what it compiles:\n  %s" % (len(extra), "\n  ".join(extra[:20]) + ("\n  ..." if len(extra) > 20 else "")))
     made = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(WORK) for f in fs) if os.path.isdir(WORK) else 0
     # The training copy of "Optimise for this PC" makes a second build folder, as large as the first.
-    need = (3072 << 20) if getattr(args, "pgo", False) else (1536 << 20)
+    pgo_want = bool(getattr(args, "pgo", False))
+    profile, pgo_note, reused_pgo = None, "off", False
+    if pgo_want and not getattr(args, "fresh_pgo", False):
+        profile, pgo_note = kit_pgo_cached(out, args.cpu, module_abi())
+        reused_pgo = profile is not None
+    need = (3072 << 20) if (pgo_want and not reused_pgo) else (1536 << 20)
     need, free = max(256 << 20, need - made), shutil.disk_usage(out).free
     if free < need:
         die("needs %.1f GB free on %s, has %.1f GB" % (need / 2.0**30, os.path.splitdrive(out)[0] or out, free / 2.0**30))
@@ -2674,10 +2679,22 @@ def kit_build(out, jobs, args, t0):
         with open(stamp, "w", encoding="ascii") as f:
             f.write(lifted)
     mod = os.path.join(WORK, "build-module")
-    profile, pgo_note = None, "off"
-    if getattr(args, "pgo", False):
-        profile, pgo_note = kit_pgo_profile(out, jobs, args.cpu)
+    if pgo_want:
+        if reused_pgo:
+            say("[pgo] reusing cached profile %s (%s)" % (profile, pgo_note))
+        else:
+            profile, pgo_note = kit_pgo_profile(out, jobs, args.cpu)
     pgo_note = kit_module(mod, jobs, profile, pgo_note, args.cpu)
+    if profile and pgo_note.startswith("on ("):
+        if not reused_pgo:
+            kit_pgo_save(out, profile, args.cpu, abi)
+    elif reused_pgo:
+        # Cached profile failed to build the DLL (kit_module fell back without it): drop it so the next build retrains.
+        for name in (PGO_CACHE, PGO_CACHE_META):
+            try:
+                os.remove(os.path.join(out, name))
+            except OSError:
+                pass
     # The DLL first, then what it was made from: the launcher takes the DLL only with that.
     dll = os.path.join(out, MODULE_DLL)
     size, digest = put_on_disk(os.path.join(mod, MODULE_DLL), dll)
@@ -2807,6 +2824,62 @@ def junction_off(link):
         except OSError:
             pass
     return not os.path.lexists(link)
+
+
+PGO_CACHE = "game.profdata"
+PGO_CACHE_META = "game.profdata.json"
+
+
+def kit_pgo_key(cpu, abi=None, llvm=None):
+    """What a cached PGO profile is tied to: the game ELF, CPU target, module ABI and clang version."""
+    try:
+        clang = llvm_version(llvm or kit_llvm())[0]
+    except (SystemExit, Exception):
+        return None
+    return {"elf": GAME_ELF_SHA256, "cpu": cpu, "abi": module_abi() if abi is None else abi, "clang": clang}
+
+
+def kit_pgo_cached(out, cpu, abi=None, llvm=None):
+    """(profile path, ini note) of a valid cached PGO profile in `out`, or (None, None)."""
+    prof = os.path.join(out, PGO_CACHE)
+    meta_path = os.path.join(out, PGO_CACHE_META)
+    if not os.path.isfile(prof) or os.path.getsize(prof) < 4096 or not os.path.isfile(meta_path):
+        return None, None
+    want = kit_pgo_key(cpu, abi, llvm)
+    if want is None:
+        return None, None
+    try:
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        if not isinstance(meta, dict) or any(meta.get(k) != v for k, v in want.items()):
+            return None, None
+        digest = sha256(prof)
+        if meta.get("sha256") != digest:
+            return None, None
+    except (OSError, ValueError):
+        return None, None
+    return prof, "on (reused profile %s)" % digest[:12]
+
+
+def kit_pgo_save(out, src, cpu, abi=None, llvm=None):
+    """Save a verified PGO profile beside ascension_game.dll so future updates with the same key can reuse it."""
+    want = kit_pgo_key(cpu, abi, llvm)
+    if want is None or not os.path.isfile(src) or os.path.getsize(src) < 4096:
+        return False
+    prof = os.path.join(out, PGO_CACHE)
+    meta_path = os.path.join(out, PGO_CACHE_META)
+    try:
+        _, digest = put_on_disk(src, prof)
+        meta = dict(want, sha256=digest)
+        with open(meta_path + ".new", "w", encoding="utf-8", newline="\n") as f:
+            json.dump(meta, f, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(meta_path + ".new", meta_path)
+        return True
+    except OSError:
+        return False
 
 
 def kit_pgo_profile(out, jobs, cpu="avx2"):
@@ -3641,6 +3714,8 @@ def main():
                    help="Optimise for this PC: build a training copy, let it play the opening by itself, then build with "
                         "what it counted (GOWA_TRAIN_EXE and GOWA_TRAIN_SETTINGS stand in for the Kit's program and the "
                         "player's settings, for a run outside a Kit)")
+    p.add_argument("--fresh-pgo", action="store_true",
+                   help="with --pgo: train a new profile instead of reusing a cached game.profdata")
     p = sub.add_parser("ffmpeg", help="build the small FFmpeg a release carries, from its source tarball in ../ffmpeg-release")
     p.add_argument("--jobs", default="6", help="parallel compile jobs (default 6)")
     p = sub.add_parser("package", help="build and zip a release into dist/<version>/<release>/; nothing is uploaded")

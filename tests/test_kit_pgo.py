@@ -11,9 +11,14 @@ player plays with is built as before.
 Usage:
     python tests/test_kit_pgo.py
 """
+import argparse
 import io
+import json
+import os
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -127,6 +132,127 @@ class Bar(unittest.TestCase):
             self.assertIn(name, on.ORDER)
         self.assertLess(on.ORDER.index("merge"), on.ORDER.index("compile"))
         self.assertEqual(set(on.w), set(on.ORDER))
+
+
+class ProfileCache(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="kit-pgo-cache-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.out = os.path.join(self.dir, "game-code")
+        self.work = os.path.join(self.out, "work")
+        os.makedirs(self.work)
+        self.src = os.path.join(self.dir, "trained.profdata")
+        Path(self.src).write_bytes(b"PROF" * 2048)
+        self.elf = os.path.join(self.dir, "GOWA.elf")
+        Path(self.elf).write_bytes(b"ELF")
+        self.orig = (gowa.WORK, gowa.GAME_ELF_SHA256, gowa.kit_llvm, gowa.llvm_version, gowa.module_abi, gowa.game_elf,
+                     gowa.kit_id, gowa.kit_extras, gowa.kit_pgo_profile, gowa.kit_module, gowa.put_on_disk,
+                     gowa.sha256, gowa.PROGRESS, gowa.say, gowa.shutil.disk_usage)
+        self.clang = "23.1.3"
+        self.abi = 7
+        self.elf_sha = "e" * 64
+        gowa.WORK = self.work
+        gowa.GAME_ELF_SHA256 = self.elf_sha
+        gowa.kit_llvm = lambda: "unused"
+        gowa.llvm_version = lambda llvm: (self.clang, "0" * 40)
+        gowa.module_abi = lambda: self.abi
+        gowa.game_elf = lambda: self.elf
+        gowa.kit_id = lambda: "kit123"
+        gowa.kit_extras = lambda: []
+        gowa.say = lambda *a: None
+        gowa.PROGRESS = type("P", (gowa.NoProgress,), {"say": lambda self, *a: None})()
+
+    def tearDown(self):
+        (gowa.WORK, gowa.GAME_ELF_SHA256, gowa.kit_llvm, gowa.llvm_version, gowa.module_abi, gowa.game_elf,
+         gowa.kit_id, gowa.kit_extras, gowa.kit_pgo_profile, gowa.kit_module, gowa.put_on_disk,
+         gowa.sha256, gowa.PROGRESS, gowa.say, gowa.shutil.disk_usage) = self.orig
+
+    def test_save_and_reuse_profile(self):
+        self.assertTrue(gowa.kit_pgo_save(self.out, self.src, "avx2", abi=7, llvm="unused"))
+        prof, note = gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused")
+        self.assertEqual(prof, os.path.join(self.out, gowa.PGO_CACHE))
+        self.assertTrue(note.startswith("on (reused profile "))
+        # Changes to cpu, abi, elf or clang version invalidate the cache.
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx", abi=7, llvm="unused"), (None, None))
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=8, llvm="unused"), (None, None))
+        self.clang = "24.0.0"
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
+        self.clang = "23.1.3"
+        gowa.GAME_ELF_SHA256 = "f" * 64
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
+        gowa.GAME_ELF_SHA256 = self.elf_sha
+        # Corrupted profile bytes fail the SHA-256 check.
+        Path(prof).write_bytes(b"BAD!" * 2048)
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
+        # Malformed metadata JSON or missing clang version fall back cleanly.
+        self.assertTrue(gowa.kit_pgo_save(self.out, self.src, "avx2", abi=7, llvm="unused"))
+        Path(self.out, gowa.PGO_CACHE_META).write_text("{bad json", encoding="utf-8")
+        self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
+        gowa.llvm_version = lambda llvm: (_ for _ in ()).throw(OSError("no clang"))
+        self.assertIsNone(gowa.kit_pgo_key("avx2", abi=7, llvm="unused"))
+
+    def test_kit_build_reuses_saves_and_drops_bad_cached_profile(self):
+        # Pre-populate lifted.txt so kit_build skips analyze/lift.
+        Path(self.work, "lifted.txt").write_text("elf %s\nkit kit123\n" % self.elf_sha, encoding="ascii")
+        Path(self.work, "build-module").mkdir()
+        dll_src = Path(self.work, "build-module", gowa.MODULE_DLL)
+        dll_src.write_bytes(b"DLL")
+        real_sha = gowa.sha256
+        gowa.sha256 = lambda p: self.elf_sha if p == self.elf else real_sha(p)
+        free_bytes = [2048 << 20]  # 2 GB: enough for cached PGO (1.5 GB), too small for fresh training (3 GB)
+        gowa.shutil.disk_usage = lambda p: type("U", (), {"free": free_bytes[0]})()
+
+        trained = []
+        used = []
+        fail_with_profile = [False]
+
+        def fake_train(out, jobs, cpu):
+            trained.append(cpu)
+            return self.src, "on (trained in 10 s, profile abc)"
+
+        def fake_module(mod, jobs, profile, note, cpu):
+            used.append((profile, note))
+            if fail_with_profile[0] and profile:
+                return "none (with the profile: lld-link failed)"
+            return note
+
+        gowa.kit_pgo_profile = fake_train
+        gowa.kit_module = fake_module
+        args = argparse.Namespace(pgo=True, fresh_pgo=False, cpu="avx2", keep_work=True)
+
+        # 1. With 4 GB free and no cache: trains and saves profile.
+        free_bytes[0] = 4096 << 20
+        self.assertEqual(gowa.kit_build(self.out, 4, args, 0.0), 0)
+        self.assertEqual(trained, ["avx2"])
+        self.assertTrue(Path(self.out, gowa.PGO_CACHE).is_file())
+        self.assertTrue(Path(self.out, gowa.PGO_CACHE_META).is_file())
+
+        # 2. Next build with only 2 GB free: reuses cached profile and skips training.
+        free_bytes[0] = 2048 << 20
+        self.assertEqual(gowa.kit_build(self.out, 4, args, 0.0), 0)
+        self.assertEqual(len(trained), 1)
+        self.assertEqual(used[-1][0], os.path.join(self.out, gowa.PGO_CACHE))
+        self.assertIn("reused profile", used[-1][1])
+
+        # 3. If a cached profile fails to build the DLL, it is removed so the next build retrains.
+        fail_with_profile[0] = True
+        self.assertEqual(gowa.kit_build(self.out, 4, args, 0.0), 0)
+        self.assertFalse(Path(self.out, gowa.PGO_CACHE).exists())
+        self.assertFalse(Path(self.out, gowa.PGO_CACHE_META).exists())
+
+        # 4. If a newly trained profile fails in kit_module, it is not saved to cache.
+        free_bytes[0] = 4096 << 20
+        self.assertEqual(gowa.kit_build(self.out, 4, args, 0.0), 0)
+        self.assertEqual(len(trained), 2)
+        self.assertFalse(Path(self.out, gowa.PGO_CACHE).exists())
+        self.assertFalse(Path(self.out, gowa.PGO_CACHE_META).exists())
+
+        # 5. --fresh-pgo bypasses a valid cached profile.
+        fail_with_profile[0] = False
+        self.assertTrue(gowa.kit_pgo_save(self.out, self.src, "avx2", abi=7, llvm="unused"))
+        args.fresh_pgo = True
+        self.assertEqual(gowa.kit_build(self.out, 4, args, 0.0), 0)
+        self.assertEqual(len(trained), 3)
 
 
 class Settings(unittest.TestCase):
