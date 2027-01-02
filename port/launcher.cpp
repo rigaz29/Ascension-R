@@ -49,6 +49,7 @@
 #include "game_title.h"
 #include "report.h"
 #include "version.h"
+#include "game_module.h"            /* GAME_MODULE_ABI */
 #include "update_check.h"
 #include "loading_screen.h"   /* the header's scene and the pixel font */
 #include "trophies.h"         /* the Trophies tab */
@@ -1212,6 +1213,7 @@ static struct : KitRun {
     unsigned long load_error;          /* with 6: Windows's error */
     int pgo;                           /* game_module_pgo(): built with Optimise for this PC (kit_state: 4 when not) */
     int partly;                        /* a build that stopped left its work: Build goes on from there */
+    int trained;                       /* the profile of an earlier build is there for this one (kit_trains) */
 } s_kit;
 
 static void kit_start(void);
@@ -1223,6 +1225,15 @@ static void kit_refresh(void)
     s_kit.pgo = game_module_pgo();
     game_module_built(p, GAME_PATH_MAX, L"work");
     s_kit.partly = GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES;
+    /* gowa.py's kit_pgo_key, as far as it is known here: with another clang or lifter the build trains all the same. */
+    game_module_built(p, GAME_PATH_MAX, L"game.profdata.json");
+    char json[600] = "";
+    if (FILE* f = _wfopen(p, L"rb")) {
+        json[fread(json, 1, sizeof json - 1, f)] = 0;
+        fclose(f);
+    }
+    const char* abi = strstr(json, "\"abi\": ");
+    s_kit.trained = abi && atoi(abi + 7) == GAME_MODULE_ABI && strstr(json, gowa_cpu_kind() < 2 ? "\"cpu\": \"avx\"" : "\"cpu\": \"avx2\"");
 }
 
 /* launcher.optimise, as the System tab has it now (saved or not): the build makes a training copy first, which plays
@@ -1233,6 +1244,9 @@ static int kit_optimise(void)
     const Opt* o = opt_find("launcher", "optimise");
     return ps3_settings_ieq(o ? o->cur : ps3_settings_str("launcher", "optimise", NULL, "off"), "on");
 }
+
+/* The next build trains, 15 minutes more, and does not go by an earlier one's profile. */
+static int kit_trains(void) { return kit_optimise() && !s_kit.trained; }
 
 /* s_kit.state, and 4: built, but without Optimise for this PC, which is on now. Build makes it again with it; turning
  * it off plays what is there. */
@@ -1267,7 +1281,7 @@ static int kit_line(KitRun& r, wchar_t* b, size_t n)
 /* What the ready check says when the game's code is not there to play, and the line under it. */
 static int kit_need(wchar_t* b, size_t n, const wchar_t** hint)
 {
-    *hint = kit_optimise() ? L"Once, on this PC: about 25 minutes" : L"Once, on this PC: about 10 minutes";
+    *hint = kit_trains() ? L"Once, on this PC: about 25 minutes" : L"Once, on this PC: about 10 minutes";
     AcquireSRWLockShared(&s_kit.lock);
     const int failed = s_kit.err[0] != 0;
     if (failed) swprintf(b, n, TW(L"Not built: %ls"), s_kit.err);
@@ -1287,19 +1301,19 @@ static int kit_need(wchar_t* b, size_t n, const wchar_t** hint)
         return 0;
     case 2:
         swprintf(b, n, TW(L"The game's code is from another version"));
-        *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
+        *hint = kit_trains() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
         return 0;
     case 4:
         swprintf(b, n, TW(L"The game's code is built without Optimise for this PC"));
-        *hint = L"Again with it: about 25 minutes";   /* or Optimise off again, which plays what is there */
+        *hint = kit_trains() ? L"Again with it: about 25 minutes" : L"Again, on this PC: about 10 minutes";   /* or Optimise off again, which plays what is there */
         return 0;
     case 5:
         swprintf(b, n, TW(L"The game's code is damaged"));
-        *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
+        *hint = kit_trains() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
         return 0;
     case 7:
         swprintf(b, n, TW(L"The game's code is built for another CPU"));
-        *hint = kit_optimise() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
+        *hint = kit_trains() ? L"Again, on this PC: about 25 minutes" : L"Again, on this PC: about 10 minutes";
         return 0;
     case 6:
         swprintf(b, n, TW(L"Windows does not load the game's code (error %lu)"), s_kit.load_error);
@@ -5969,7 +5983,7 @@ static void kit_start(void)
     if (s_hd.running) { toast("Wait for the HD textures to finish, or stop them first (Mods tab)"); return; }
     const int pgo = kit_optimise();
     if (const char* why = kit_build_start(pgo)) { toast_bad(why); return; }
-    toast(pgo ? "Building the game's code: about 25 minutes" : "Building the game's code: about 10 minutes");
+    toast(kit_trains() ? "Building the game's code: about 25 minutes" : "Building the game's code: about 10 minutes");
 }
 
 /* The HD textures (modtools.py hd): set_up fetches what it needs and times the card, else the chosen scope is made. */

@@ -136,6 +136,9 @@ class NoProgress:
     def tool_line(self, line):
         pass
 
+    def no_training(self):
+        pass
+
 
 PROGRESS = NoProgress()
 
@@ -2502,6 +2505,14 @@ class KitProgress(NoProgress):
         self.lock = threading.RLock()
         threading.Thread(target=self.tick, daemon=True).start()
 
+    def no_training(self):
+        """"Optimise for this PC" with the profile of an earlier build: its phases are not on the bar."""
+        with self.lock:
+            self.ORDER = KitProgress.ORDER
+            self.w = {n: self.w[n] for n in self.ORDER}
+            self.total = sum(self.w.values())
+            self.base = sum(self.w[n] for n in self.ORDER[:self.ORDER.index(self.cur)])
+
     def tick(self):
         import time
         while not self.closed:
@@ -2662,6 +2673,8 @@ def kit_build(out, jobs, args, t0):
     if pgo_want and not getattr(args, "fresh_pgo", False):
         profile, pgo_note = kit_pgo_cached(out, args.cpu, module_abi())
         reused_pgo = profile is not None
+        if reused_pgo:
+            PROGRESS.no_training()
     need = (3072 << 20) if (pgo_want and not reused_pgo) else (1536 << 20)
     need, free = max(256 << 20, need - made), shutil.disk_usage(out).free
     if free < need:
@@ -2830,13 +2843,24 @@ PGO_CACHE = "game.profdata"
 PGO_CACHE_META = "game.profdata.json"
 
 
+def kit_lifter():
+    """The tools that write the lifted code, as one digest: with other tools its functions can have another shape, and
+    clang leaves out a profile that does not fit without a word (pgo_flags)."""
+    h = hashlib.sha256()
+    for p in sorted(py_closure([os.path.join(TOOLS, t) for t in KIT_TOOLS], TOOLS), key=os.path.basename):
+        with open(p, "rb") as f:
+            h.update(os.path.basename(p).encode() + b"\0" + f.read().replace(b"\r\n", b"\n") + b"\0")
+    return h.hexdigest()[:16]
+
+
 def kit_pgo_key(cpu, abi=None, llvm=None):
-    """What a cached PGO profile is tied to: the game ELF, CPU target, module ABI and clang version."""
+    """What a cached PGO profile is tied to: the game ELF, CPU target, module ABI, clang version and the lifter. The
+    launcher reads the CPU and the ABI, to say how long a build takes (kit_trains)."""
     try:
-        clang = llvm_version(llvm or kit_llvm())[0]
+        clang, lifter = llvm_version(llvm or kit_llvm())[0], kit_lifter()
     except (SystemExit, Exception):
         return None
-    return {"elf": GAME_ELF_SHA256, "cpu": cpu, "abi": module_abi() if abi is None else abi, "clang": clang}
+    return {"elf": GAME_ELF_SHA256, "cpu": cpu, "abi": module_abi() if abi is None else abi, "clang": clang, "lifter": lifter}
 
 
 def kit_pgo_cached(out, cpu, abi=None, llvm=None):

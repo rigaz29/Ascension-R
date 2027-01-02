@@ -21,6 +21,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -133,6 +134,16 @@ class Bar(unittest.TestCase):
         self.assertLess(on.ORDER.index("merge"), on.ORDER.index("compile"))
         self.assertEqual(set(on.w), set(on.ORDER))
 
+    def test_a_reused_profile_takes_the_training_off_the_bar(self):
+        off = gowa.KitProgress(io.StringIO(), 4, gowa.KIT_CHUNKS)
+        on = gowa.KitProgress(io.StringIO(), 4, gowa.KIT_CHUNKS, pgo=True)
+        off.closed = on.closed = True
+        on.no_training()
+        self.assertEqual((on.ORDER, on.w, on.total, on.base), (off.ORDER, off.w, off.total, off.base))
+        for p in (off, on):
+            p.phase("compile", "Compiling")
+        self.assertEqual(on.base, off.base)
+
 
 class ProfileCache(unittest.TestCase):
     def setUp(self):
@@ -181,6 +192,13 @@ class ProfileCache(unittest.TestCase):
         gowa.GAME_ELF_SHA256 = "f" * 64
         self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
         gowa.GAME_ELF_SHA256 = self.elf_sha
+        # So does another lifter.
+        with mock.patch.object(gowa, "kit_lifter", lambda: "0" * 16):
+            self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
+        self.assertRegex(gowa.kit_lifter(), "^[0-9a-f]{16}$")
+        # The launcher looks for these two as they stand here (kit_refresh).
+        self.assertIn('"abi": 7, ', Path(self.out, gowa.PGO_CACHE_META).read_text(encoding="utf-8"))
+        self.assertIn('"cpu": "avx2"', Path(self.out, gowa.PGO_CACHE_META).read_text(encoding="utf-8"))
         # Corrupted profile bytes fail the SHA-256 check.
         Path(prof).write_bytes(b"BAD!" * 2048)
         self.assertEqual(gowa.kit_pgo_cached(self.out, "avx2", abi=7, llvm="unused"), (None, None))
