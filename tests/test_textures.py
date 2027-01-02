@@ -28,6 +28,7 @@ DRIVER = r'''
 #include "mods.h"
 #include "textures.h"
 #include "rsx_tex_replace.h"
+#include "button_icons.h"
 #include "ps3emu/ps3_settings.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,7 +70,9 @@ int main(int argc, char** argv)
             const u64 id = _strtoui64(argv[++a], NULL, 16);
             printf("has %016llx %d\n", (unsigned long long)id, hk->has ? hk->has(id) : -1);
         } else if (!strcmp(argv[a], "icons")) {
-            Sleep(1500);
+            /* drawn on a thread of their own, seconds on a busy PC; then shown, at once or (auto) at its next look */
+            for (int t = 0; t < 12000 && !icons_kind(ICONS_XBOX, 0x660940394f9aee54ull); t++) Sleep(5);
+            for (int t = 0; t < 200 && icons_now() == ICONS_OWN; t++) Sleep(5);
         } else if (!strcmp(argv[a], "state")) {
             printf("state %u\n", hk->state ? hk->state(_strtoui64(argv[++a], NULL, 16)) : 0u);
         } else if (!strcmp(argv[a], "size")) {
