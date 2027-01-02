@@ -1674,7 +1674,35 @@ static std::wstring anr_find(const std::wstring& dir, const wchar_t* name, int d
     return hit;
 }
 
-/* ANR FG's files from the zip of one of its releases (anr-fg-*-addon.zip or -full.zip): the folder in it that holds
+/* ANR FG's own settings (nr_fg.ini beside its DLL), from 0.2.0 on: its status panel over the game, its recorder on F6 and
+ * F7, and a dump at every access fault, which are part of how the game's memory works here. Off. */
+static void anr_quiet(const std::wstring& dir)
+{
+    const std::wstring ini = dir + L"\\nr_fg.ini";
+    std::string s, out;
+    FILE* f = _wfopen(ini.c_str(), L"rb");
+    if (!f) return;
+    char b[4096];
+    for (size_t n; (n = fread(b, 1, sizeof b, f)) > 0 && s.size() < 65536;) s.append(b, n);
+    fclose(f);
+    for (size_t at = 0; at < s.size();) {
+        size_t end = s.find('\n', at);
+        end = end == std::string::npos ? s.size() : end + 1;
+        std::string l = s.substr(at, end - at);
+        for (const char* k : { "overlay", "record", "auto_dumps" }) {
+            const size_t n = strlen(k), eq = l.find('=');
+            if (l.compare(0, n, k) || eq == std::string::npos || l.find_first_not_of(" \t", n) != eq) continue;
+            l = std::string(k) + " = 0" + (l.size() > 1 && l[l.size() - 2] == '\r' ? "\r\n" : "\n");
+        }
+        out += l;
+        at = end;
+    }
+    if (out == s || !(f = _wfopen(ini.c_str(), L"wb"))) return;
+    fwrite(out.data(), 1, out.size(), f);
+    fclose(f);
+}
+
+/* ANR FG's files from the zip of one of its releases (anr-...-addon.zip or -full.zip): the folder in it that holds
  * the DLL (Apex Neural Rendering FG\dlssg) put where dll points (graphics.anr_dll), in place of what is there, with
  * the release's name in ascension-r-anr.txt beside it ("V.B20", from label or the zip's name). Unpacked as a mod's zip
  * is (mods_unzip). ANR has no licence: the project ships nothing of it; the player picks the zip or has the launcher
@@ -1713,6 +1741,7 @@ static std::string anr_install_to(const wchar_t* zip, const std::wstring& dll, s
     }
     mods_remove_tree(old, parent);
     mods_remove_tree(tmp, parent);
+    anr_quiet(dir);
     if (label.empty()) {
         char z[MAX_PATH * 3];
         const wchar_t* base = wcsrchr(zip, L'\\');
@@ -1749,14 +1778,13 @@ static std::string anr_label(void)
     return v;
 }
 
-/* ANR FG fetched for the player (anr_get.cpp): the newest release's zip into dll's folder.download, checked, unpacked
+/* ANR FG fetched for the player (anr_get.cpp): anr_release's zip into dll's folder.download, checked, unpacked
  * (anr_install_to), and the DLL's signature checked; tag gets the release's name as soon as it is known. "" when done,
  * else why not. On the download thread, or for --anr-get. */
 static std::string anr_dl_run(const std::wstring& dll, GameProgress* p, char* tag, size_t tn)
 {
-    AnrRelease r;
-    std::string why = anr_latest(&r);
-    if (!why.empty()) return why;
+    const AnrRelease r = anr_release();
+    std::string why;
     snprintf(tag, tn, "%s", anr_version_of(r.tag).c_str());
     const size_t sl = dll.find_last_of(L'\\');
     if (sl == std::wstring::npos) return "graphics.anr_dll names no folder";
@@ -6903,7 +6931,7 @@ extern "C" int gowa_anr_zip(const char* zip, char* why, size_t n)
 static void anr_zip_pick(void)
 {
     wchar_t zip[MAX_PATH];
-    if (!pick_file(L"ANR FG's zip (anr-fg-...-addon.zip, or -full.zip)", L"Zip files", L"*.zip", zip, MAX_PATH)) return;
+    if (!pick_file(L"ANR FG's zip (anr-...-addon.zip, or -full.zip)", L"Zip files", L"*.zip", zip, MAX_PATH)) return;
     const std::string why = anr_install(zip);
     if (why.empty()) toast("ANR FG is in place: the game uses it from the next start");
     else toast_bad(("ANR FG: " + why).c_str());
@@ -6918,8 +6946,8 @@ static void anr_offer(void)
     static const wchar_t what[] =
         L"ANR FG is Apex Neural Rendering's frame generation, by Apex Compute, in beta. It is not part of Ascension-R and "
         L"has no licence of its own, so it is not in the download.\n\n"
-        L"Ascension-R can download the newest release's addon zip (about 4 MB) from Apex Compute's own releases on "
-        L"GitHub (github.com/apex-compute/ANR), check it against the SHA-256 GitHub lists and Apex Compute's signature, "
+        L"Ascension-R can download FG V.B20, the release it is tested with (about 4 MB), from Apex Compute's own releases "
+        L"on GitHub (github.com/apex-compute/ANR), check its SHA-256 and Apex Compute's signature, "
         L"and set it up in the anr folder beside the program. Nothing else is sent or installed.";
     int pressed = 0;
     const task_dialog_fn td = task_dialog();

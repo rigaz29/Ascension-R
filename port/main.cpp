@@ -2057,7 +2057,7 @@ int main(int argc, char** argv)
      * the launcher's Report a problem).
      * --anr-zip <zip>: ANR FG's files from the zip of one of its releases into the folder of
      * graphics.anr_dll ("anr" beside the exe), and quit (the launcher's Choose a zip, launcher.cpp).
-     * --anr-get: the newest ANR FG release fetched from Apex Compute's GitHub releases and set up so,
+     * --anr-get: the ANR FG release the port is tested with fetched from Apex Compute's GitHub releases and set up so,
      * and quit (the launcher's Download and set up, anr_get.cpp).
      * --dlss-get: NVIDIA's DLSS DLLs (scaling and frame generation) fetched from NVIDIA's own DLSS
      * repository on GitHub into the dlss folder beside the exe, and quit (the launcher's Download and set
